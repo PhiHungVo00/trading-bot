@@ -27,6 +27,20 @@ def _amount(x):
     return finite_number("simulation amount", x)
 
 
+def next_open_after(when: datetime, step: timedelta, *, origin: datetime | None = None) -> datetime:
+    """First open on the given fixed-duration grid *strictly* after when.
+
+    The paper ledger uses the UTC epoch grid; a research dataset can specify
+    its first bar as the grid origin. A coincident opening timestamp is never
+    assumed executable after observing the close.
+    """
+    when = _utc(when, "observation")
+    base = datetime(1970, 1, 1, tzinfo=timezone.utc) if origin is None else _utc(origin, "origin")
+    if not isinstance(step, timedelta) or step <= timedelta(0):
+        raise ValueError("step must be a positive timedelta")
+    return base + ((when - base) // step + 1) * step
+
+
 @dataclass(frozen=True, slots=True)
 class FuturesConfig:
     """Units: fees/slippage in bps; allocation, maintenance, drawdown as fractions."""
@@ -105,13 +119,21 @@ class FuturesResult:
     funding_events: int
     trades: tuple[FuturesFill, ...]
     equity_curve: tuple[EquityPoint, ...]
+    observation_lag_seconds: float | None = None
+    observation_start: datetime | None = None
 
     def to_dict(self):
         def rows(items):
             return [{**asdict(item), "timestamp": item.timestamp.isoformat()} for item in items]
-        return {**{k: getattr(self, k) for k in self.__dataclass_fields__
-                   if k not in ("trades", "equity_curve")},
-                "trades": rows(self.trades), "equity_curve": rows(self.equity_curve)}
+        result = {**{k: getattr(self, k) for k in self.__dataclass_fields__
+                     if k not in ("trades", "equity_curve", "observation_lag_seconds", "observation_start")},
+                  "trades": rows(self.trades), "equity_curve": rows(self.equity_curve)}
+        if self.observation_lag_seconds is not None:
+            result.update(execution_policy="observed-lag-strict-next-open",
+                          observation_lag_seconds=self.observation_lag_seconds,
+                          observation_start=(self.observation_start.isoformat()
+                                             if self.observation_start is not None else None))
+        return result
 
 
 @dataclass(slots=True)
@@ -191,6 +213,15 @@ class _Account:
             self.funding_net = _amount(self.funding_net + signed)
             self.nfund += 1
 
+    def settle_and_check(self, when, event):
+        # Funding reference marks can differ from the published mark stream.
+        # A receipt cannot rescue a position already below maintenance there;
+        # an outgoing payment can itself breach maintenance.
+        if self.pos and self.pos.side * event.rate <= 0:
+            self.check_liquidation(when, event.mark_price)
+        self.settle(event)
+        self.check_liquidation(when, event.mark_price)
+
     def sample_equity(self, px):
         eq = _amount(self.cash + (self.pos.margin_equity(px) if self.pos else 0.))
         self.peak = max(self.peak, eq)
@@ -225,7 +256,8 @@ def run_futures(
     candles: Iterable[Candle], strategy: Callable[[Sequence[Candle]], int] | Strategy,
     config: FuturesConfig | None = None, *, funding: Iterable[_Funding] = (),
     marks: Iterable[Candle] | None = None, trade_start: datetime | None = None,
-    settle_at_end: bool = False,
+    settle_at_end: bool = False, observation_lag: timedelta | None = None,
+    observation_start: datetime | None = None,
 ) -> FuturesResult:
     """Simulate signed target directions (+1 long, 0 flat, -1 short), no pyramids.
 
@@ -235,12 +267,30 @@ def run_futures(
     aligned; if omitted, trade OHLC is an explicitly labeled proxy. Exact open
     funding belongs to the pre-existing position. Inside a candle, intrabar
     ordering is unknown: debit funding before the adverse mark extreme, grant
-    credits only if the position survives. A breached opening gap liquidates
+    credits only if the position survives both bar extremes and an adverse
+    funding-reference mark. A funding settlement reference may differ from
+    published mark OHLC (the provider documents that difference), so it is
+    an additional conservative maintenance check, not an OHLC equality test
+    or the venue's exact liquidation calculation. Exact-open funding checks
+    both the open and settlement reference before a discretionary fill.
+    A breached opening gap liquidates
     before a discretionary exit/reversal. Liquidation halts all new entries;
     drawdown is sampled at closes, latches, and exits at the next available open.
     A halt is not a guaranteed loss cap. An open position is marked at the end
     unless settle_at_end=True (known simulation boundary, costed trade close).
     Price recorded on liquidation is the triggering observed mark, not a fill.
+
+    By default preserve the idealized next-open historical research policy.
+    Opt in to observation_lag (timedelta from zero up to, but strictly below,
+    one bar interval): simulate one successful poll of each closed bar at
+    its close + lag, then schedule its target at the first grid open strictly
+    after observation, never a coincident open. At least two initial bars are
+    required for warm-up. Set observation_start to the first allowed receipt
+    time (the strategy sees warm-up history but is not called before then).
+    This matches the paper watch's regular fresh-poll timing, not a tick feed,
+    market order, or irregular/missed-poll history. A real delayed poll that
+    skips observations is represented by the persisted paper intents instead.
+    trade_start still gates executions and is independent of observation_start.
     """
     cfg = FuturesConfig() if config is None else config
     if not isinstance(cfg, FuturesConfig) or type(settle_at_end) is not bool:
@@ -257,17 +307,31 @@ def run_futures(
         raise ValueError("mark and trade candle times must match exactly")
     groups = _group_funding(funding, bars)
     start = None if trade_start is None else _utc(trade_start, "trade_start")
+    observe_from = None if observation_start is None else _utc(observation_start, "observation_start")
+    step = None
+    if observation_lag is not None:
+        if len(bars) < 2:
+            raise ValueError("observed-lag replay requires at least two completed bars")
+        step = bars[1].timestamp - bars[0].timestamp
+        if (not isinstance(observation_lag, timedelta) or
+                not timedelta(0) <= observation_lag < step):
+            raise ValueError("observation_lag must be a nonnegative timedelta below one bar interval")
+    elif observe_from is not None:
+        raise ValueError("observation_start requires observation_lag")
+    scheduled: dict[datetime, int] = {}
     account = _Account(cfg)
     curve: list[EquityPoint] = []
     history: list[Candle] = []
     target = 0
     for i, (b, m, events) in enumerate(zip(bars, mark_bars, groups)):
         t = b.timestamp
+        if t in scheduled:
+            target = scheduled.pop(t)
         # First check the carry at the opening mark; a gap cannot be escaped.
         account.check_liquidation(t, m.open)
         j = 0
         if events and events[0].timestamp == t:
-            account.settle(events[0])
+            account.settle_and_check(t, events[0])
             account.check_liquidation(t, m.open)
             j = 1
         if i and (start is None or t >= start):
@@ -282,22 +346,41 @@ def run_futures(
             later = events[j:]
             for event in later:
                 if p.side * event.rate > 0:
-                    account.settle(event)
-                    account.check_liquidation(t, event.mark_price)
+                    account.settle_and_check(t, event)
                     if not account.pos:
                         break
             account.check_liquidation(t, m.low if p.side > 0 else m.high)
             if account.pos:
+                # Unknown intrabar event order: evaluate *all* potentially
+                # adverse credit-reference marks before counting any credit.
+                # Treating a credit as risk-free would miss between-sample
+                # liquidation when the funding mark differs from bar OHLC.
                 for event in later:
                     if p.side * event.rate <= 0:
-                        account.settle(event)
+                        account.check_liquidation(t, event.mark_price)
+                        if not account.pos:
+                            break
+            if account.pos:
+                for event in later:
+                    if p.side * event.rate <= 0:
+                        account.settle_and_check(t, event)
         if settle_at_end and i == len(bars) - 1:
             account.close(t, b.close, "terminal")
         curve.append(EquityPoint(t, account.sample_equity(m.close)))
         history.append(b)
-        target = decide(_History(history))
-        if type(target) is not int or target not in (-1, 0, 1):
-            raise ValueError("futures strategy must give integer target -1, 0 or 1")
+        if observation_lag is None:
+            target = decide(_History(history))
+            if type(target) is not int or target not in (-1, 0, 1):
+                raise ValueError("futures strategy must give integer target -1, 0 or 1")
+        elif i and not account.halt:
+            assert step is not None
+            observed_at = t + step + observation_lag
+            if observe_from is None or observed_at >= observe_from:
+                desired = decide(_History(history))
+                if type(desired) is not int or desired not in (-1, 0, 1):
+                    raise ValueError("futures strategy must give integer target -1, 0 or 1")
+                eligible = next_open_after(observed_at, step, origin=bars[0].timestamp)
+                scheduled[eligible] = desired
     final = curve[-1].equity
     return FuturesResult(cfg.initial_cash, final, _amount(final/cfg.initial_cash-1),
                          account.drawdown, account.fees, account.funding_net,
@@ -305,4 +388,6 @@ def run_futures(
                          account.wins/account.closed if account.closed else None,
                          bool(account.halt), account.halt, account.pos.side if account.pos else 0,
                          "trade-price proxy" if marks is None else "mark-price candles",
-                         account.nfund, tuple(account.fills), tuple(curve))
+                         account.nfund, tuple(account.fills), tuple(curve),
+                         observation_lag.total_seconds() if observation_lag is not None else None,
+                         observe_from)

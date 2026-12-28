@@ -218,3 +218,47 @@ class FuturesPaperTests(unittest.TestCase):
             self.poll(sample(1,5),5.25,lambda _:True)
         self.assertEqual(old,futures_paper_status(self.db))
         self.assertEqual(self.poll(sample(1,5),5.25)["processed_bars"],3)
+
+    def test_observed_lag_research_matches_regular_persisted_watch(self):
+        from dataclasses import replace
+        from tradebot.futures import run_futures
+        config=replace(CFG,fee_bps=5,slippage_bps=10)
+        prices=[100,98,100,110,109,105,100,108,107,109]
+        bars=tuple(bar(i,p) for i,p in enumerate(prices))
+        marks=tuple(bar(i,p+.1) for i,p in enumerate(prices))
+        events=(FundingEvent(T+3*H,.001,110.1),
+                FundingEvent(T+4*H+timedelta(milliseconds=1),-.002,109.1),
+                FundingEvent(T+6*H,.001,100.1))
+        def rule(history):
+            return (-1,1,0)[len(history)%3]
+        for initial in (2,4):
+            for lag in (timedelta(0),timedelta(seconds=5)):
+                with self.subTest(initial=initial,lag=lag):
+                    db=Path(self.temp.name)/f"parity-{initial}-{lag.total_seconds()}.db"
+                    last=None
+                    for end in range(initial,len(bars)+1):
+                        # Simulate frequent restarts; always send the immutable
+                        # prefix, not any bar/funding event after observation.
+                        ds=FuturesDataset("BTCUSDT","1h",bars[:end],marks[:end],
+                            tuple(e for e in events if e.timestamp < T+end*H),"synthetic")
+                        last=run_futures_paper(ds,rule,db,config=config,strategy_id="parity-v1",
+                                              as_of=T+end*H+lag)
+                        research=run_futures(ds.trades,rule,config,marks=ds.marks,funding=ds.funding,
+                                             observation_lag=lag,observation_start=T+initial*H+lag)
+                        report=research.to_dict()
+                        for key in report:
+                            if key not in ("execution_policy","observation_lag_seconds","observation_start"):
+                                self.assertEqual(last[key],report[key],key)
+                    self.assertGreater(last["closed_trades"],0)
+                    self.assertGreater(last["funding_events"],0)
+
+    def test_conservative_funding_reference_risk_survives_restarts(self):
+        self.poll(sample(0,2),2.25)
+        event=FundingEvent(T+3*H+timedelta(milliseconds=1),-.05,49)
+        halted=self.poll(sample(1,4,events=[event]),4.25)
+        self.assertEqual(halted["liquidations"],1)
+        self.assertEqual(halted["final_equity"],500)
+        self.assertEqual(halted["funding_net"],0)
+        again=self.poll(sample(3,5,events=[event]),5.25,lambda _:self.fail("signal after liquidation"))
+        self.assertEqual(again["trade_count"],2)
+        self.assertTrue(again["risk_halted"])
