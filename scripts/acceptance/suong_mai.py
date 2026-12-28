@@ -205,3 +205,21 @@ def test_suong_mai_mascot_fallback(size, failure, launch, open_page, tmp_path, p
         page.reload()
         assert decoded_mascot(page) == asset
         expect(page.locator("#session")).to_be_visible()
+
+@pytest.mark.parametrize("size", SIZES)
+def test_suong_mai_absent_from_installed_resources(size, launch, open_page, tmp_path, pytestconfig):
+    state = tmp_path / "private-suong-mai-state"
+    with launch(
+        "tradebot.paper_control", "--root", str(state), missing_mascot=True,
+    ) as (origin, log, _), open_page(origin, size) as page:
+        page.goto(origin)
+        expect(brand(page).locator("img:visible")).to_have_count(0)
+        in_viewport(page.locator("#code"))
+        axe(page, pytestconfig)
+        pair(page, origin, log)
+        for tab, _, _ in TABS:
+            if tab != "bot":
+                activate(page, nav_control(page, tab))
+            current_tab(page, tab)
+            expect(brand(page).locator("img:visible")).to_have_count(0)
+            measure(page, size[0], ["#lang", nav_control(page, tab)])

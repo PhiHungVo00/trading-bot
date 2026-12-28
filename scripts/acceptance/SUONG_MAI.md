@@ -32,4 +32,5 @@ Supply `--chromium /path/to/chromium` to use an existing executable. Set
 The hosted browser job uploads those screenshots with the resolved revisions,
 wheel hashes and test XML. The image-fault cases replace only the local mascot
 response while the installed server and the rest of the application continue
-to run normally.
+to run normally. Separate startup cases at all three widths make the installed
+resource reads raise `FileNotFoundError` and verify that the app remains usable.
