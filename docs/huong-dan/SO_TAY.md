@@ -4,7 +4,7 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.4 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.5 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
 Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
 
@@ -182,6 +182,8 @@ Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đ�
 
 1.4 / 28.12.2026. Cập nhật gộp lõi nghiên cứu, kiểm E2E giả lập Android và hướng dẫn nguồn tin có kiểm chứng.
 
+1.5 / 28.12.2026. Cập nhật tùy chọn thu tin tự động, locale tích hợp, E2E và bài bàn giao đầy đủ.
+
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
 ## Thử danh mục nhiều mã dùng chung một ví
@@ -324,6 +326,8 @@ Bản điện thoại và web xem/điều khiển phiên chạy trên PC, không
 Đọc tiếp: [APK Android V3 thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18037769379)
 
 Đọc tiếp: [4/4 job và E2E Android đúng APK tải được](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264)
+
+Đọc tiếp: [Video E2E Android giả lập có thuyết minh](https://github.com/PhiHungVo00/trading-bot/pull/47)
 
 ## Trạm điều khiển: Bot, Thị trường, Cài đặt
 
@@ -570,11 +574,13 @@ Windows và web rộng cần dành chỗ cho biểu đồ, vị thế, số dư,
 
 Android ưu tiên một việc mỗi màn: xem vốn ảo và độ mới dữ liệu, xem chi tiết hoặc mở cài đặt. Nút cần nhãn dễ hiểu và dễ chạm; không dùng riêng màu xanh/đỏ để báo trạng thái. Kích thước web mô phỏng không thay thế việc thử ghép nối, USB và cảm ứng trên điện thoại thật.
 
-Robot nhỏ đội vương miện là hình V3 đã thử, đang chờ thay theo ý kiến chủ dự án, dùng ở các màn mới mà không che số liệu. Ảnh ở mục 14, 22 và sau đây là từ phần mềm đã chạy; ảnh giao diện cũ ở mục 3 và 11 dùng để đối chiếu. iOS chưa thuộc phạm vi.
+Robot nhỏ đội vương miện là hình V3 đã thử, bị chủ dự án yêu cầu thay. Concept SVG anime SD #46 cũng chưa được duyệt; đang nghiên cứu nét mới, không ghi là đã hoàn thiện, dùng ở các màn mới mà không che số liệu. Ảnh ở mục 14, 22 và sau đây là từ phần mềm đã chạy; ảnh giao diện cũ ở mục 3 và 11 dùng để đối chiếu. iOS chưa thuộc phạm vi.
 
-Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cuối (E2E) trên luồng thật trước khi gộp. Ảnh chứng minh màn chạy được, không chứng minh mọi luồng đã hoàn tất, đã được chủ dự án duyệt hoặc đã phát hành. Thu thập tin, đánh giá sự kiện, màn tin và bộ E2E độc lập vẫn đang phát triển; chưa liệt kê là tính năng đã dùng được.
+Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cuối (E2E) trên luồng thật trước khi gộp. Ảnh chứng minh màn chạy được, không chứng minh mọi luồng đã hoàn tất, đã được chủ dự án duyệt hoặc đã phát hành. Bộ thu, màn tin và E2E cục bộ đã có minh chứng tại các nhánh; tình trạng tin thật, UI và tích hợp cuối đọc ở mục 27–31.
 
 Đọc tiếp: [Video và hình đã quay của giao diện trước](https://github.com/PhiHungVo00/trading-bot/tree/52791f7e2c62deb20f473b108b8562a1edb6d3ff/docs/qa/walkthrough)
+
+Đọc tiếp: [Hai hướng bố cục nghiên cứu, chưa có tranh và chưa duyệt](https://github.com/PhiHungVo00/trading-bot/pull/49)
 
 ## Sổ trên màn rộng: đọc vốn, giá và vị thế
 
@@ -605,7 +611,7 @@ py -3 -m tradebot.official_news --once
 py -3 -m tradebot.official_news --every 300
 ```
 
-Mỗi vòng lưu SQLite hữu hạn, tự loại lịch sử quá 14 ngày và thay snapshot JSON nguyên tử trong run/market-news.json. Gọi sau ít nhất 5 phút, phụ thuộc thời điểm nguồn đưa thông báo; không gọi là tức thời. Cờ --offline chỉ lấy cache; Ctrl+C dừng. Không đưa SQLite của bạn lên GitHub.
+Mỗi vòng lưu SQLite hữu hạn, tự loại lịch sử quá 14 ngày và thay snapshot JSON nguyên tử trong run/market-news.json. Gọi sau ít nhất 5 phút, phụ thuộc thời điểm nguồn đưa thông báo; không gọi là tức thời. Cờ --offline chỉ lấy cache; Ctrl+C dừng. Không đưa SQLite của bạn lên GitHub. Mỗi nguồn có deadline tiến trình 12 giây gồm DNS/TLS/header/body, từ chối IP riêng, reserved và địa chỉ IPv6 chuyển đổi; DNS mock và header chậm đã có test hồi quy. Không tự thử lại hoặc dùng mirror khi nguồn bị chặn.
 
 ### Đọc đúng trạng thái trước khi phân tích
 
@@ -637,7 +643,7 @@ Mẫu qua HTTP cục bộ là dữ liệu synthetic, không bấm vào như bài
 
 Bộ đánh giá sự kiện ở #39 chỉ đọc metadata có bằng chứng: nguồn chính thức đúng loại sự kiện, phạm vi sàn/mã, thời điểm công bố, quan sát, diễn ra và hết hiệu lực. Tiêu đề hoặc một từ khóa không đủ để kết luận mua bán hay rủi ro thấp. Nếu thiếu, trả không đủ bằng chứng; mẫu synthetic chỉ dùng học cách đọc.
 
-Lõi nghiên cứu #43 đã gộp #29–32, #34–35 sau kiểm combined 558 test, 441 subtest và từng E2E. Bộ thu #44 đã kiểm 608 test/441 subtest trên kết hợp main mới; CI và security đúng head b2620415 xanh. Tin, bộ đánh giá và UI vẫn từng PR và chờ kiểm tích hợp. Quy tắc repo yêu cầu E2E trước gộp.
+Lõi nghiên cứu #43 đã gộp #29–32, #34–35 sau kiểm combined 558 test, 441 subtest và từng E2E. Bộ thu #44 hardening head 6ce8274 kiểm 75 ca riêng, 633 test +441 subtest trên main kết hợp; hosted CI và security xanh. Chặn NAT64/IPv6 special và deadline child 12s. Không có lần đọc nguồn chính thức thành công từ cloud. Tin, bộ đánh giá và UI vẫn từng PR và chờ kiểm tích hợp. Quy tắc repo yêu cầu E2E trước gộp.
 
 ### Hiểu nguyên tắc đánh giá ngoài mẫu
 
@@ -651,7 +657,7 @@ Cảnh báo sự kiện và điều kiện thị trường chỉ là bộ lọc 
 
 ## Một trạm duy nhất: phiên ghép nối và năm tab
 
-PR #45 là bản tích hợp nháp, chưa gộp và chưa được chủ dự án duyệt nhận diện. Mục tiêu là giữ người dùng trong một trạm, tránh phải mở các port khác khi muốn xem nhiều tính năng. Các lệnh chạy Lab và News ở mục trước vẫn dùng để thử các mô-đun độc lập.
+PR #45 tích hợp nháp; chưa được duyệt nhận diện. Head 1989972c đã qua E2E trình duyệt độc lập 41/41, CI và security GitHub. Workflow app của #45 còn đỏ ở native; gate thiết bị riêng #50 đã sửa và qua trên commit riêng, không dùng thay kết quả #45.
 
 ### Năm điểm đến trong cùng phiên
 
@@ -659,7 +665,67 @@ Bot: bật hoặc tạm dừng quan sát và xem trạng thái worker. Thị tr�
 
 Nhánh đang dùng một origin cùng phiên ghép nối, giữ trạng thái quyền và kiểm logout. Không công khai token, không đưa địa chỉ websocket hay đường truyền tùy ý vào trình duyệt. E2E trình duyệt 320/390/1280 px đã chạy; kiểm từ chối xác thực, Origin/JSON và báo cáo. Chưa có chứng cứ chạy Windows/Android trên chính phiên bản tích hợp.
 
-Lab/News ở bản nháp này chưa đầy đủ tiếng Anh. Cần hoàn thành thiết kế được chọn, E2E toàn luồng và bộ CI của đúng commit trước khi gộp. Không dùng một ảnh đẹp thay cho kiểm chức năng, không chuyển mô phỏng thành giao dịch thật.
+Đã đồng bộ VI/EN Lab và News, kiểm 320/390/1280 px. Ca lỗi trước là body GET/HEAD không hợp lệ, locator tên VI bị bỏ sót và màu trung gian thiếu tương phản khi đổi theme. Đã sửa đúng nguyên nhân, giữ assertions; hosted E2E đúng head 1989972c xanh. Kiểm kỹ thuật không thay cho phê duyệt thiết kế. Khi có bản package khác, kiểm lại Windows/Android trên cùng SHA; không chuyển mô phỏng thành giao dịch thật.
 
 Đọc tiếp: [Phạm vi và trạng thái tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/45)
+
+Đọc tiếp: [Bằng chứng E2E/CI của bản tích hợp](https://github.com/PhiHungVo00/trading-bot/actions/runs/52273691324)
+
+Đọc tiếp: [Cổng kiểm package native tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/50)
+
+## Tự cập nhật tin: chỉ khi chủ máy chủ động bật
+
+PR #48 giữ mặc định không gọi tin trực tiếp. Head 38744d4 đã đồng bộ P1 snapshot, #44 hardening, ràng buộc nguồn và khóa host. Local đúng tree 715 test +441 subtest, coverage 92,02%/87,59% branch; browser 320/390/1280 qua fixture synthetic. Hosted unit và browser E2E xanh. Paper-apps 3/4 (Windows, APK build, web) xanh; Android giả lập đỏ vì smoke chưa thấy nhãn Bắt đầu. Chưa xác nhận native bản auto-news; #50 là gate offline riêng.
+
+### Bật trên host, không phải trên từng điện thoại
+
+```console
+py -3 -m tradebot.paper_control --root run/practice --open --collect-news
+```
+
+Lệnh trên cấu hình riêng khâu tin; muốn worker bot đồng thời, xem mục 13 về --worker và tránh hai worker cùng sổ. Windows có Start-Paper-Lab-with-News.cmd riêng. Launcher thường không bật tin. Android/Web ghép nối vào host đã chọn, không tự thu thập và không được nhập URL/đường dẫn bất kỳ. Không chạy --collect-news cùng --news-file; không dùng cùng một thư mục cho nhiều collector.
+
+Khi host đã bật tùy chọn, Cài đặt mới hiện công tắc thật Bật/Tạm dừng; nếu chưa provision thì chỉ hiện hướng dẫn. Tạm dừng chặn nguồn tiếp theo; yêu cầu đã bắt đầu có thể hoàn tất. Tiếp tục giữ khoảng cách tối thiểu 300 giây, cả khi khởi động lại. Có thể thêm --news-every 300 (hoặc lâu hơn).
+
+Tệp lưu ở ROOT/news: sổ headline, feed JSON, dấu lượt chưa hoàn tất và khóa host. Một collector mỗi root. Lượt mới lỗi vẫn giữ ngày gốc; bỏ nhãn sự kiện nếu SHA/timestamp không khớp. Dấu lỗi còn qua restart/crash. Giao diện đọc snapshot mỗi 30 giây. Nguồn thật vẫn lỗi; mẫu local ghi synthetic.
+
+Đọc tiếp: [Cấu hình và giới hạn tính năng](https://github.com/PhiHungVo00/trading-bot/pull/48)
+
+Đọc tiếp: [Bằng chứng browser E2E đúng bản auto-news](https://github.com/PhiHungVo00/trading-bot/actions/runs/52276445296)
+
+Đọc tiếp: [Kiểm app/Windows/APK của nhánh auto-news](https://github.com/PhiHungVo00/trading-bot/actions/runs/52276445521)
+
+## Bản bàn giao để người khác tiếp tục không trùng việc
+
+Bảng PR, mốc CI, file ảnh/video, gói tải thử và vấn đề còn mở được giữ cạnh sổ tay. Các gói #33 đã dùng trên emulator để kiểm chức năng, chưa có bản phát hành cửa hàng, chưa thử điện thoại vật lý hoặc VPN.
+
+Lõi nghiên cứu ở main. Giao diện hợp nhất và tin tự cập nhật chỉ tiếp tục theo các PR đang mở. Không gộp một nhánh vì test cũ xanh, không chọn lại UI bị từ chối và không dùng giá dựng sẵn làm thành tích giao dịch. Gate #50 exact 4159f514 đã qua 4/4 app jobs, browser và code: cài đúng APK trên Android API35 giả lập, đi đủ 5 tab rồi logout; Windows portable và web từ wheel sạch. Đây là gate offline riêng với hình V3 cũ, chưa duyệt và không phải máy vật lý/VPN. #48 optional news bên ngoài phạm vi đó.
+
+### Ưu tiên bàn giao
+
+1. Duyệt nhận diện và kiểm bố cục thật trên Windows/web/Android; iOS để sau.
+
+2. Chạy E2E/CI trên đúng tree hợp nhất, lưu bằng chứng package và kết quả thật.
+
+3. Test nguồn tin từ môi trường được phép; báo lỗi thay cho tin giả.
+
+4. Cập nhật Word/PDF/Markdown theo SHA mới và ghi rõ phần chưa kiểm.
+
+Đọc tiếp: [Nhật ký bàn giao và từng PR](https://github.com/PhiHungVo00/trading-bot/blob/dots/product-manual-vi/docs/huong-dan/BAN_GIAO.md)
+
+Đọc tiếp: [Video Android giả lập](https://github.com/PhiHungVo00/trading-bot/pull/47)
+
+Đọc tiếp: [Bộ kiểm độc lập](https://github.com/PhiHungVo00/trading-bot/pull/42)
+
+Đọc tiếp: [4/4 gate native của năm tab #50](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811)
+
+Đọc tiếp: [Gói Windows tích hợp thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18040572678)
+
+Đọc tiếp: [APK tích hợp thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18041971276)
+
+Đọc tiếp: [Video Android chạy đủ năm tab](https://github.com/PhiHungVo00/trading-bot/pull/52)
+
+Đọc tiếp: [Rà độc lập security/reliability](https://github.com/PhiHungVo00/trading-bot/pull/51)
+
+Đọc tiếp: [Video năm tab và tùy chọn News #48](https://github.com/PhiHungVo00/trading-bot/pull/53)
 
