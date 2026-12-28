@@ -502,9 +502,10 @@ def test_visual_accessibility(size, view, launch, open_page, tmp_path, pytestcon
         axe(page,pytestconfig)
         # The release explicitly supports Vietnamese and English, not just English nav labels.
         if view in ("lab","news"):
-            toggle=page.get_by_role("button",name=re.compile("Switch language|English|^EN$",re.I))
+            toggle=page.get_by_role("button",name="Chuyển sang tiếng Anh")
             expect(toggle).to_be_visible()
             toggle.click()
+            expect(page.get_by_role("button",name="Switch to Vietnamese")).to_be_visible()
         else:
             page.locator("#lang").click()
         expect(page.locator("html")).to_have_attribute("lang","en")

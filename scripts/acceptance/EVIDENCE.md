@@ -49,3 +49,25 @@ new 41-test run; full EN and final visual integration still pending.
 
 The hash-locked extra Python acceptance dependencies passed pip-audit:
 no known vulnerabilities found at the time of check.
+
+## Exact bilingual integrated candidate
+
+PR #45 published head `8e106af217ef201f92c4b0a9e34b2368434015f1`, checked
+tree `96d3e1592573eaa7432dd0c076a36842e8a58eec`, wheel built from the identical
+local 7f7a054 tree; wheel SHA-256
+`2d06529aff05a6ecf4c3823f47a360c9fd941497da4770438e5ac7a637ebc2eb`.
+
+- Independent exact-tree full suite initially 35/41: 8/8 standalone+installed,
+  9/9 functional, 9/9 populated result/dark, 9/15 visual. Six red were the
+  harness itself looking up an obsolete English accessible language-toggle name;
+  the actual localized Vietnamese name is "Chuyển sang tiếng Anh". No product
+  modification was needed.
+- That selector was corrected to the actual accessible Vietnamese name, with
+  additional assertion of the English accessible name "Switch to Vietnamese"
+  after switching. The same six then passed **6/6** on the identical wheel
+  (13.06s), retaining 44px, no overflow, WCAG axe and translated content
+  headings in both languages.
+- Union of independent verified cases on identical artifact: **41/41 green**
+  using corrected harness. The published candidate must still include the
+  corrected harness and rerun full hosted and final exact-tree E2E; no claim
+  of hosted green yet. No native Android conclusion.

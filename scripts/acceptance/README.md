@@ -40,7 +40,7 @@ The candidate contains 41 tests. Parallel shards are acceptable if together
 they run all 41 without overlap or omissions, each in a separate basetemp:
 
 - `-k 'installed_wheel or dashboard or futures_stale'` (8)
-- `-k 'controller or strategy_lab or test_news'` (9)
+- `-k '(controller and not theme_persistence) or strategy_lab or test_news'` (9)
 - `-k 'visual_accessibility'` (15)
 - `-k 'result_accessibility or theme_persistence'` (9)
 
