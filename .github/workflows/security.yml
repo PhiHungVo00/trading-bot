@@ -48,10 +48,10 @@ jobs:
         run: '"$RUNNER_TEMP/gitleaks" git --log-opts="--all" --redact=100 --no-banner .'
       - name: Validate all Actions workflows
         run: '"$RUNNER_TEMP/actionlint" -color'
-      - name: Install Python static analysis tools into an isolated environment
+      - name: Install hash-locked static analysis tools into an isolated environment
         run: |
           python -m venv "$RUNNER_TEMP/audit-tools"
-          "$RUNNER_TEMP/audit-tools/bin/python" -m pip --disable-pip-version-check install --only-binary=:all: 'ruff==0.17.8' 'bandit==1.9.4' 'pip-audit==2.10.1'
+          "$RUNNER_TEMP/audit-tools/bin/python" -m pip --disable-pip-version-check install --require-hashes --only-binary=:all: -r requirements/security.lock.txt
       - name: Python correctness and security checks
         run: |
           "$RUNNER_TEMP/audit-tools/bin/ruff" check --no-cache --select E9,F tradebot tests
@@ -78,6 +78,12 @@ jobs:
           (tmp/'resolved.txt').write_text('\n'.join(sorted(deps)) + '\n')
           PY
           "$RUNNER_TEMP/audit-tools/bin/pip-audit" --strict --no-deps --disable-pip --progress-spinner=off --requirement "$RUNNER_TEMP/resolved.txt" --format cyclonedx-json --output "$RUNNER_TEMP/dependencies.cdx.json"
+      - name: Audit actual locked CI and scanner dependencies
+        id: lock_advisories
+        run: |
+          set -eu
+          "$RUNNER_TEMP/audit-tools/bin/pip-audit" --strict --disable-pip --require-hashes --progress-spinner=off --requirement requirements/ci.lock.txt --format cyclonedx-json --output "$RUNNER_TEMP/ci-lock.cdx.json"
+          "$RUNNER_TEMP/audit-tools/bin/pip-audit" --strict --disable-pip --require-hashes --progress-spinner=off --requirement requirements/security.lock.txt --format cyclonedx-json --output "$RUNNER_TEMP/security-lock.cdx.json"
       - name: Retain dependency inventory for 7 days
         if: ${{ !cancelled() && steps.advisories.outcome != 'skipped' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -86,5 +92,7 @@ jobs:
           path: |
             ${{ runner.temp }}/resolved.txt
             ${{ runner.temp }}/dependencies.cdx.json
+            ${{ runner.temp }}/ci-lock.cdx.json
+            ${{ runner.temp }}/security-lock.cdx.json
           retention-days: 7
           if-no-files-found: warn

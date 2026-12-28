@@ -13,3 +13,5 @@ run/
 
 *.ndjson
 *.ndjson.errors.log
+.coverage
+coverage.json

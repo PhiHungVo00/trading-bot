@@ -1,0 +1,6 @@
+# Direct CI dependencies; pyproject.toml remains the broad package metadata.
+# Regenerate the hashed universal lock with the command in docs/QUALITY.md.
+pytest>=8,<10
+build>=1,<2
+setuptools>=68
+coverage>=7,<8
