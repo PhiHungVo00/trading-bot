@@ -143,3 +143,58 @@ if(pairedDetailNav&&pairedDetailMain)pairedDetailMain.prepend(pairedDetailNav);
 
 def normalize(value):
     return value.replace("\r\n", "\n").replace("\r", "\n").encode()
+
+
+def news_settings(raw):
+    """Add accurate provision/pause controls to the existing Settings page."""
+    marker = '<div class="footer"><button class="simple" id="logout"'
+    if marker not in raw:
+        raise ValueError("controller settings markup changed")
+    markup = """
+<section class="panel pad" id="newsPollingPanel">
+<h2><span class="paper-vi" lang="vi">Tự cập nhật tin tức</span><span class="paper-en" lang="en">Automatic news updates</span></h2>
+<p class="hint" id="newsPollHint"></p>
+<p id="newsPollStatus" role="status" aria-live="polite" class="hint"></p>
+<div class="actions"><button type="button" class="simple" id="newsPollRefresh">↻</button>
+<button type="button" class="action" id="newsPollToggle" hidden></button></div>
+</section>
+"""
+    script = """
+let newsPollBusy=false,newsPollState=null;
+const pollSpeak=(vi,en)=>document.documentElement.lang==='en'?en:vi;
+function paintNewsPolling(){
+ const p=newsPollState,button=$('newsPollToggle'),refresh=$('newsPollRefresh');
+ refresh.textContent=pollSpeak('Làm mới trạng thái','Refresh status');
+ button.hidden=!p?.provisioned;button.disabled=newsPollBusy;refresh.disabled=newsPollBusy;
+ $('newsPollHint').textContent=pollSpeak('Chỉ đọc RSS chính thức miễn phí; không gửi lệnh. Mỗi vòng cách ít nhất 5 phút.',
+ 'Read free official RSS only; never place orders. At least five minutes between cycles.');
+ if(!p){$('newsPollStatus').textContent=pollSpeak('Chưa kiểm tra hoặc mất kết nối.','Not checked or disconnected.');return}
+ if(!p.provisioned){$('newsPollStatus').textContent=pollSpeak('Chủ máy chưa bật. Khởi động máy chủ với --collect-news để cho phép.',
+ 'Not provisioned. Start the host with --collect-news to allow collection.');return}
+ button.textContent=p.enabled?pollSpeak('Tạm dừng cập nhật','Pause updates'):pollSpeak('Bật cập nhật','Enable updates');
+ let status=p.running?(p.enabled?pollSpeak('Đang đọc các nguồn','Reading sources'):pollSpeak('Đang dừng: chờ yêu cầu đã bắt đầu','Stopping: finishing admitted request'))
+ :p.enabled?pollSpeak('Đang bật','Enabled'):pollSpeak('Đã tạm dừng','Paused');
+ const sourceLabels={ok:pollSpeak('Đọc được nguồn','Source available'),partial:pollSpeak('Thiếu một phần','Partial'),
+ stale:pollSpeak('Dữ liệu cũ','Stale'),error:pollSpeak('Nguồn báo lỗi','Source error'),offline:pollSpeak('Ngoại tuyến','Offline')};
+ if(p.next_in_seconds!==null)status+=' · '+pollSpeak('Lần sau: ','Next: ')+Math.ceil(p.next_in_seconds/60)+' '+pollSpeak('phút','min');
+ if(p.last_source_status)status+=' · '+pollSpeak('Lần gần nhất: ','Last: ')+(sourceLabels[p.last_source_status]||pollSpeak('Không rõ','Unknown'));
+ $('newsPollStatus').textContent=status;
+}
+async function loadNewsPolling(enabled){
+ if(newsPollBusy||!token()||$('settingsPage').hidden)return;
+ newsPollBusy=true;paintNewsPolling();
+ try{newsPollState=await (enabled===undefined?api('news/status'):api('news/poll',{enabled}));}
+ catch{newsPollState=null}
+ finally{newsPollBusy=false;paintNewsPolling()}
+}
+$('newsPollToggle').addEventListener('click',()=>{if(newsPollState?.provisioned)loadNewsPolling(!newsPollState.enabled)});
+$('newsPollRefresh').addEventListener('click',()=>loadNewsPolling());
+$('lang').addEventListener('click',paintNewsPolling);
+document.querySelector('[data-tab=settings]').addEventListener('click',()=>loadNewsPolling());
+window.addEventListener('hashchange',()=>loadNewsPolling());
+new MutationObserver(()=>{if(!document.body.classList.contains('unpaired'))loadNewsPolling()}).observe($('session'),{attributes:true,attributeFilter:['hidden']});
+setInterval(()=>{if(!document.hidden)loadNewsPolling()},15000);
+paintNewsPolling();
+"""
+    style = "#newsPollingPanel{margin-top:14px}#newsPollingPanel .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#newsPollStatus{margin-top:10px}"
+    return raw.replace(marker, markup+marker, 1).replace("</style>", style+"</style>", 1).replace("</script>", script+"</script>", 1)

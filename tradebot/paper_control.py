@@ -18,9 +18,10 @@ import webbrowser
 from .dashboard import _demo_result, _policy, _snapshot
 from .futures_dashboard import read_futures_snapshot
 from .experiment_config import _reject_constant, _unique_object
-from .paired_app import mount_doc, normalize, root_nav
+from .paired_app import mount_doc, news_settings, normalize, root_nav
 from .strategy_lab import MAX_BODY as LAB_MAX_BODY, build_catalog, catalog_payload, run_lab
 from .market_news_ui import read_news
+from .news_polling import NewsPolling, unprovisioned_status
 
 SAFE_MARKET = re.compile(r"[A-Z0-9]{1,24}USDT")
 FORM = {"markets", "strategy", "interval", "initial_cash", "allocation", "max_drawdown", "leverage"}
@@ -104,11 +105,15 @@ def market_doc():
 
 
 def create_control(root, *, supervisor, port=8770, public_origin=None, announce=print,
-                   lab_catalog=None, news_file=None, news_events=None, news_stale_after=600):
+                   lab_catalog=None, news_file=None, news_events=None, news_stale_after=600, news_poller=None):
     external = checked_origin(public_origin)
     # Paths/catalog are selected by the local process owner, never clients.
     lab_catalog = build_catalog() if lab_catalog is None else lab_catalog
     read_news(None, stale_after=news_stale_after)
+    if news_poller is not None:
+        if news_file is not None:
+            raise ValueError("autocollected news uses its own dedicated snapshot")
+        news_file = news_poller.feed_path
     lab_slot = BoundedSemaphore(1)
     pairing = Pairing(announce)
     root = Path(root)
@@ -127,7 +132,7 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
     assets["/sample/"] = (demo_html, "text/html; charset=utf-8")
     assets["/sample/result"] = (demo_json, "application/json")
     # Normalize HTML CRLF for browser CSP hashing on Windows.
-    assets["/"] = (normalize(root_nav(assets["/"][0].decode("utf-8"))), assets["/"][1])
+    assets["/"] = (normalize(news_settings(root_nav(assets["/"][0].decode("utf-8")))), assets["/"][1])
     policies = {"/": _policy(assets["/"][0]) + "; manifest-src 'self'; worker-src 'self'",
                 "market": _policy(market_html), "/sample/": _policy(demo_html),
                 "/sw.js": "default-src 'none'; connect-src 'self'"}
@@ -182,6 +187,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
             try:
                 if self.path == "/api/lab/catalog":
                     return self.write(200, catalog_payload(lab_catalog))
+                if self.path == "/api/news/status":
+                    return self.write(200, news_poller.status() if news_poller is not None else unprovisioned_status())
                 if self.path == "/api/news":
                     return self.write(200, read_news(news_file, events_path=news_events, stale_after=news_stale_after))
                 state = supervisor.status(root)
@@ -218,6 +225,10 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
                     return self.write(*pairing.pair(body["code"]))
                 if not self.authorized():
                     return self.write(401)
+                if self.path == "/api/news/poll" and set(body) == {"enabled"} and type(body["enabled"]) is bool:
+                    if news_poller is None:
+                        return self.write(409, {"error":"news-polling-not-provisioned"})
+                    return self.write(200, news_poller.set_enabled(body["enabled"]))
                 if self.path == "/api/lab/backtest":
                     if not lab_slot.acquire(blocking=False):
                         return self.write(429, {"error": "one-paper-replay-at-a-time"})
@@ -255,19 +266,29 @@ def main(argv=None):
     p.add_argument("--news-file", type=Path, help="preselected normalized local JSON")
     p.add_argument("--news-events", type=Path, help="optional preselected events JSON")
     p.add_argument("--news-stale-after", type=int, default=600)
+    p.add_argument("--collect-news", action="store_true", help="opt in to bounded official RSS collection")
+    p.add_argument("--news-every", type=int, default=300, help="poll interval (at least 300 seconds)")
     p.add_argument("--worker", action="store_true", help="run a paper supervisor with this process")
     p.add_argument("--open", action="store_true", help="open the control center in your browser")
     a = p.parse_args(argv)
     checked_origin(a.private_https_origin)
+    if a.collect_news and a.news_file is not None:
+        p.error("--collect-news uses a dedicated snapshot, not --news-file")
+    if not 300 <= a.news_every <= 86400:
+        p.error("--news-every must be 300–86400 seconds")
     if not (a.root / "control.sqlite").exists():
         supervisor.initialize(a.root, {})
     def show(code):
         print(f"Pairing code (one use, keep private): {code}", flush=True)
     catalog = build_catalog(spot_csv=a.lab_spot_csv, spot_symbol=a.lab_spot_symbol,
                             spot_interval=a.lab_spot_interval, futures_dataset=a.lab_futures_dataset)
+    poller = NewsPolling(a.root, every=a.news_every) if a.collect_news else None
     with create_control(a.root, supervisor=supervisor, port=a.port, public_origin=a.private_https_origin,
                         announce=show, lab_catalog=catalog, news_file=a.news_file,
-                        news_events=a.news_events, news_stale_after=a.news_stale_after) as server:
+                        news_events=a.news_events, news_stale_after=a.news_stale_after,
+                        news_poller=poller) as server:
+        if poller is not None:
+            poller.start()
         if a.worker:
             Thread(target=supervisor.serve, args=(a.root,), daemon=True).start()
         url = f"http://127.0.0.1:{server.server_port}/"
@@ -278,6 +299,9 @@ def main(argv=None):
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            if poller is not None:
+                poller.close()
 
 
 if __name__ == "__main__":

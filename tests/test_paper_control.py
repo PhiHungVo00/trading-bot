@@ -286,3 +286,43 @@ def test_unified_markup_guard():
         root_nav("<body></body>")
     with pytest.raises(ValueError):
         mount_doc("<body></body>","lab",{})
+
+
+def test_news_poller_requires_owner_provisioning(service):
+    call,codes,_,_=service
+    assert call("/api/news/status")[0]==401
+    assert call("/api/news/poll",method="POST",body={"enabled":True})[0]==401
+    token=json.loads(call("/api/pair",method="POST",body={"code":codes[-1]})[1])["session"]
+    h={"Authorization":"Bearer "+token}
+    assert json.loads(call("/api/news/status",headers=h)[1])["provisioned"] is False
+    assert call("/api/news/poll",method="POST",headers=h,body={"enabled":True})[0]==409
+    assert call("/api/news/poll",method="POST",headers=h,body={"enabled":True,"path":"private"})[0]==400
+    assert call("/api/news/poll",method="POST",headers=h,body={"enabled":1})[0]==400
+    assert b'id="newsPollToggle"' in call("/")[1]
+
+
+def test_provisioned_news_control_uses_same_pair_and_snapshot(tmp_path):
+    from tradebot.news_polling import NewsPolling
+    p=NewsPolling(tmp_path,enabled=False)
+    codes=[]
+    with m.create_control(tmp_path,supervisor=Fake(),port=0,announce=codes.append,news_poller=p) as server:
+        loop=threading.Thread(target=server.serve_forever,daemon=True);loop.start()
+        def call(path,body=None,token=None,origin=None):
+            c=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=3)
+            h={"Origin":origin or f"http://127.0.0.1:{server.server_port}","Content-Type":"application/json"}
+            if token:h["Authorization"]="Bearer "+token
+            c.request("GET" if body is None else "POST",path,None if body is None else json.dumps(body),h)
+            r=c.getresponse();n,b=r.status,r.read();c.close();return n,json.loads(b or b"{}")
+        try:
+            _,auth=call("/api/pair",{"code":codes[0]});token=auth["session"]
+            assert call("/api/news/status",token=token)[1]["enabled"] is False
+            assert call("/api/news/poll",{"enabled":True},token,origin="https://unknown.invalid")[0]==403
+            assert call("/api/news/poll",{"enabled":True},token)[1]["enabled"] is True
+            assert call("/api/news/poll",{"enabled":False},token)[1]["enabled"] is False
+            assert not p.feed_path.exists()  # no collector started in this HTTP test
+            assert call("/api/news",token=token)[1]["state"]=="offline"
+            assert call("/api/logout",{},token)[0]==200
+            assert call("/api/news/status",token=token)[0]==401
+        finally:server.shutdown();loop.join(4);p.close()
+    with pytest.raises(ValueError):
+        m.create_control(tmp_path,supervisor=Fake(),port=0,announce=lambda _:None,news_poller=p,news_file=tmp_path/"other.json")
