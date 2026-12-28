@@ -1,13 +1,14 @@
 """Exercise actual packaged server and worker on loopback; cash strategy, no network polls."""
 import json
-from importlib.resources import files
-from urllib.error import HTTPError
-from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+from importlib.resources import files
+from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 
@@ -33,6 +34,16 @@ def smoke():
                     with urlopen(req, timeout=5) as r:
                         return r.read()
                 assert "Vua Cờ Bạc".encode() in call("")
+                manifest = json.loads(call("manifest.webmanifest"))
+                assert manifest["name"] == manifest["short_name"] == "Vua Cờ Bạc"
+                assert manifest["id"] == manifest["scope"] == manifest["start_url"] == "/"
+                assert manifest["display"] == "standalone"
+                assert any("maskable" in icon["purpose"].split() for icon in manifest["icons"])
+                for icon in manifest["icons"]:
+                    payload = call(icon["src"].lstrip("/"))
+                    assert payload[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+                    width, height = struct.unpack(">II", payload[16:24])
+                    assert icon["sizes"] == f"{width}x{height}"
                 token = json.loads(call("api/pair", {"code":code}))["session"]
                 state = json.loads(call("api/status", token=token))
                 assert state["money"] == "simulated" and state["exchange_orders"] is False
