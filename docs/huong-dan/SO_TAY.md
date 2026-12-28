@@ -1,10 +1,12 @@
-# Sổ tay vận hành Trading Bot
+# Vua Cờ Bạc · Sổ tay mô phỏng
 
 [Word](So-tay-Trading-Bot.docx) · [PDF có hình](So-tay-Trading-Bot.pdf)
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.2 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.3 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+
+Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
 
 Lần đầu dùng, hãy chạy ví dụ không cần mạng, mở bảng tổng quan rồi xem một lần khớp lệnh. Bạn không cần nạp tiền hay cung cấp khóa API. Khi đã hiểu cách đọc số liệu, mới chuyển sang dữ liệu thị trường công khai.
 
@@ -75,7 +77,7 @@ Sau khi tạo sổ futures ở mục 4, giữ nguyên đường dẫn đó. Từ
 py -3 -m tradebot dashboard --futures-db run/btc-paper.sqlite --port 8766
 ```
 
-*Ảnh chụp từ sổ BTCUSDT 5 phút: vốn ảo không đổi; một ý định chờ không đồng nghĩa đã khớp lệnh. (ảnh trong bản PDF/Word).*
+*Ảnh giao diện cũ của sổ BTCUSDT 5 phút: vốn ảo không đổi; một ý định chờ không đồng nghĩa đã khớp lệnh. (ảnh trong bản PDF/Word).*
 
 Đọc ba chi tiết trước: nguồn và mốc cập nhật; vốn hiện có so với vốn đầu kỳ; số giao dịch đã đóng. Nếu dữ liệu cũ, coi mọi con số là ảnh chụp quá khứ. Không có giao dịch đã đóng thì tỷ lệ thắng chưa xác định, không phải 0% hay 100%.
 
@@ -166,7 +168,7 @@ Nếu cần đánh giá tiếp, tách chi phí từng chiều; giữ cả giai �
 
 Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đã được kiểm bằng Chromium ở chiều rộng 320, 390 và 1280 px. Thử kích thước trình duyệt không tương đương cài ứng dụng lên điện thoại thật. Địa chỉ 127.0.0.1 trên Android trỏ tới điện thoại, không phải PC.
 
-Bản Windows, web và Android đang ở PR #33; chưa phát hành trên cửa hàng. Chi phí truy cập Internet/điện và thời gian bật Windows tùy môi trường của bạn. Dự án không cung cấp hosting 24/7. iOS chưa thuộc bản này.
+GitHub Actions đã tạo gói thử Windows x64 và Android debug để tải tại mục 12. Trạm điều khiển bản Paper Lab cũ đang được thay diện mạo; không phải bản cửa hàng. Máy chủ phải còn chạy để điều khiển từ xa. Không cung cấp hosting 24/7; iOS chưa triển khai.
 
 ### Nhật ký hướng dẫn
 
@@ -175,6 +177,8 @@ Bản Windows, web và Android đang ở PR #33; chưa phát hành trên cửa h
 1.1  /  28.12.2026. Thêm hướng dẫn ví chung, cấu hình, điều phối và dashboard.
 
 1.2  /  28.12.2026. Bổ sung cách cài và điều khiển trên các nền tảng; xem mục 12 trở đi để biết giới hạn thực tế.
+
+1.3 / 28.12.2026. Thêm Phòng thử chiến lược trên web, kiểm kết nối Binance Demo và bằng chứng sản phẩm có thể tải.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -265,7 +269,9 @@ worker thể hiện tiến trình có phản hồi hay không; dữ liệu mới
 
 Đọc tiếp: [Theo dõi PR #23](https://github.com/PhiHungVo00/trading-bot/pull/23)
 
-## Giao diện mới: tìm thông tin trên điện thoại
+## Dashboard Paper Lab trước khi đổi nhận diện
+
+Ảnh QA dưới đây từ bản Paper Lab trước đợt thiết kế lại, chưa phải giao diện Vua Cờ Bạc đã nghiệm thu. Các số liệu là của sổ tại lúc quay.
 
 Đã chạy thử trên nhánh, chưa gộp vào main tại mốc tài liệu. Nhánh để đối chiếu: dots/dashboard-v2.
 
@@ -283,7 +289,7 @@ Trong tùy chỉnh, chọn giao diện sáng hoặc tối, bố cục gọn và 
 
 ## Cài Paper Lab và ghép nối thiết bị
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #33). Đã đóng gói cục bộ bản Windows x64 và APK debug Android 8+, xác thực chữ ký APK và kiểm luồng ghép nối, tùy chỉnh, bật/tạm dừng, xem sổ, đăng xuất và mở ví dụ trong Chromium ở 320/390/1280 px. Chưa kiểm trên điện thoại vật lý. Kiểm trạng thái runner và tải đúng gói từ lần chạy hoàn tất.
+Đã có hai gói thử của bản Paper Lab, chỉ dùng tiền ảo. Job Windows x64 kiểm được khởi động trạm, ghép nối, trạng thái worker và ngắt phiên. APK debug đã được đóng gói và xác thực chữ ký. Đã kiểm UI bằng Chromium 320/390/1280 px; job emulator ở chính lần chạy này chưa đạt; chưa kiểm trên máy Android vật lý. Hình, video và gói ở trang này minh họa phiên bản trước khi thay giao diện.
 
 ### Windows x64: ứng dụng, web hoặc PWA
 
@@ -313,7 +319,13 @@ Bản điện thoại và web xem/điều khiển phiên chạy trên PC, không
 
 Đọc tiếp: [Chi tiết Windows, Android, web và kết nối](https://github.com/PhiHungVo00/trading-bot/blob/dd663ecf9c334e0950795c74d48bcd96c0f72c16/docs/PAPER_LAB_APPS.md)
 
-## Cấu hình qua giao diện: bắt đầu, tạm dừng và khôi phục
+Đọc tiếp: [Lần chạy CI đóng gói Windows và Android](https://github.com/PhiHungVo00/trading-bot/actions/runs/52264928643)
+
+Đọc tiếp: [Gói Windows kiểm thử (có thời hạn)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52264928643/artifacts/18036793098)
+
+Đọc tiếp: [APK Android kiểm thử (có thời hạn)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52264928643/artifacts/18035819078)
+
+## Trạm điều khiển: Bot, Thị trường, Cài đặt
 
 Phần điều khiển dùng tiền ảo. Chỉ người có phiên ghép nối mới được thấy dữ liệu riêng và thay đổi trạng thái. Cổng mặc định 8770 cho trạm điều khiển khác với 8766 của dashboard chỉ đọc.
 
@@ -321,9 +333,9 @@ Phần điều khiển dùng tiền ảo. Chỉ người có phiên ghép nối 
 
 1. Ghép nối trình duyệt hoặc Android với máy chủ. Kiểm đúng tên và nguồn cài đặt. Nếu dùng hai thiết bị, cần ghép riêng; mã đã dùng không đăng nhập được lần thứ hai.
 
-2. Trước khi bắt đầu, chọn Cài đặt mô phỏng. Chọn các mã, khung nến, chiến lược, vốn, phân bổ và giới hạn rủi ro; thành phần giao diện chỉ cho đặt các trường đã được xác thực. Những tham số kỹ thuật khác dùng cấu hình cục bộ theo mục 10.
+2. Trước khi bắt đầu, mở tab Cài đặt rồi chọn Cài đặt mô phỏng. Chọn các mã, khung nến, chiến lược, vốn, phân bổ và giới hạn rủi ro; thành phần giao diện chỉ cho đặt các trường đã được xác thực. Những tham số kỹ thuật khác dùng cấu hình cục bộ theo mục 10.
 
-3. Bắt đầu quan sát. Xem đồng thời yêu cầu chạy, trạng thái worker và thời điểm dữ liệu gần nhất của từng thị trường. Khi có sổ, mở Xem chi tiết để đọc đường giá/vốn. Chưa có nến mới hoặc đang giữ tiền mặt có thể khiến màn hình không có giao dịch.
+3. Bắt đầu quan sát. Xem đồng thời yêu cầu chạy, trạng thái worker và thời điểm dữ liệu gần nhất của từng thị trường. Khi có sổ, vào Thị trường → Mở sổ để đọc đường giá/vốn. Chưa có nến mới hoặc đang giữ tiền mặt có thể khiến màn hình không có giao dịch.
 
 4. Tạm dừng để ngừng nhận quan sát mới. Ngắt ghép nối chỉ đăng xuất trình duyệt. Không nút nào trong trạm điều khiển đặt lệnh tiền thật hoặc tự đóng vị thế khi không có giá.
 
@@ -337,19 +349,21 @@ Cấu hình bị khóa sau lần bắt đầu đầu tiên để tránh đổi l
 
 Đọc tiếp: [Nguồn và bằng chứng nền tảng](https://github.com/PhiHungVo00/trading-bot/pull/33)
 
-## Nhận biết màn ghép nối và trạng thái phiên
+## Ghép nối và đọc trạng thái trên giao diện mới
 
-Màn bên trái chưa ghép nối: không có tên thị trường hoặc số dư cá nhân. Mã ghép nối được lấy từ máy chủ, không phải mã API của sàn. Sau khi ghép nối, màn phải hiển thị các thị trường của phiên tiền ảo đã chọn.
+Hai ảnh từ giao diện web thực tế mang tên Vua Cờ Bạc. Ở màn trước ghép nối, ví dụ công khai được đánh dấu dữ liệu tổng hợp; số vốn của ví dụ này không phải số dư của bạn. Ở màn sau ghép nối, mở tab Bot để xem sổ của phiên và nút hành động chính.
 
-*Hai ảnh từ Chromium rộng 390 px: ô mã để trống; phiên sau ghép nối đang tạm dừng và chưa có worker chạy. Không phải ảnh chụp máy Android vật lý. (ảnh trong bản PDF/Word).*
+*Vùng đầu màn. Trái: ghép nối, mã để trống. Phải: một phiên mô phỏng trên sổ DEMOUSDT kiểm thử. Ảnh chụp từ Chromium rộng 390 px; không phải ảnh máy Android vật lý. (ảnh trong bản PDF/Word).*
 
-Nếu phiên yêu cầu bật mà worker tắt, chạy worker trên máy chủ hoặc khởi động bằng tùy chọn --worker. Bấm Làm mới và đợi mốc quan sát đầu tiên; không hiểu Chờ dữ liệu là tài khoản đã bị mất hoặc đã có giao dịch.
+Bấm Bắt đầu hoặc Tạm dừng trên tab Bot. Trạng thái yêu cầu và trạng thái tiến trình là hai thông tin khác nhau. Nếu đang chờ hoặc hiển thị dữ liệu cũ, đọc dấu thời gian thay vì giả định bot đang nhận giá. Không có thao tác đặt lệnh thật.
 
-Đọc tiếp: [Ảnh QA đầy đủ theo ba chiều rộng](https://github.com/PhiHungVo00/trading-bot/tree/dd663ecf9c334e0950795c74d48bcd96c0f72c16/docs/screenshots/paper-control)
+Đọc tiếp: [Trạm điều khiển, mã nguồn và kiểm chứng](https://github.com/PhiHungVo00/trading-bot/pull/33)
+
+Đọc tiếp: [Video quay trước khi thay nhận diện](https://github.com/PhiHungVo00/trading-bot/tree/52791f7e2c62deb20f473b108b8562a1edb6d3ff/docs/qa/walkthrough)
 
 ## Dùng bản mẫu có giao dịch khi không có mạng
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #27). Đọc hình và số liệu ví dụ theo nhãn synthetic.
+Đã vào main (PR #27). Đọc hình và số liệu ví dụ theo nhãn synthetic.
 
 Nếu không muốn chờ nến công khai mới để thấy giao dịch, tạo một thư mục mẫu mới. Công cụ tạo cả bộ nến giả, sổ futures, báo cáo và tệp hướng dẫn START_HERE.md. Không nạp hay cấp bất kỳ khóa nào.
 
@@ -444,6 +458,8 @@ Dùng kết quả để loại bỏ kết luận thiếu căn cứ, không chọ
 
 Đọc tiếp: [Giao thức, 180 ca và dữ liệu tái lập](https://github.com/PhiHungVo00/trading-bot/pull/31)
 
+Đọc tiếp: [Video giải thích 180 ca và các mức đòn bẩy](https://github.com/PhiHungVo00/trading-bot/tree/676476ef0ac0421706e9db53bc0a6f14873c7ea3/docs/qa/risk-study)
+
 ## Khi nào nên đứng ngoài trong nghiên cứu?
 
 Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #34). Bộ lọc ngoại tuyến trả về họ chiến lược đủ điều kiện nghiên cứu tại một thời điểm, không đưa khuyến nghị giao dịch. Nó chỉ dùng nến đã đóng và bằng chứng có trước hoặc đúng mốc đánh giá.
@@ -485,4 +501,98 @@ py -3 -m tradebot.candidate_gate select manifest.json development.json
 4. Đọc kết quả sau phí cạnh chiến lược hiện hành và phương án giữ tiền. Xem số giao dịch, mức sụt giảm, lần dừng rủi ro và thanh lý. Dữ liệu tổng hợp hoặc tự tạo không thể tạo đề nghị thay cấu hình. Người xem duyệt đúng bằng chứng; chương trình không tự triển khai, tự đặt lệnh hoặc thay cấu hình.
 
 Đọc tiếp: [Hướng dẫn chuẩn bị manifest và sổ kiểm chứng](https://github.com/PhiHungVo00/trading-bot/blob/a5e4db3cc24f3f6bd73f56bff4a5d5e9384e105c/docs/CANDIDATE_GATE.md)
+
+## So sánh các quy tắc trong Strategy Lab
+
+Đang ở nhánh PR #37 tại mốc 16:28 ICT ngày 28/12/2026. Đây là phòng thử trong trình duyệt, không phải màn điều khiển phiên đang chạy. Màn Lab có tên Vua Cờ Bạc và nhân vật chibi; đây là riêng màn thử chiến lược, không xác nhận diện mạo của các màn khác. Có thể phát lại ngoại tuyến. Windows cũng có thể mở scripts\Open-Strategy-Lab.cmd.
+
+```console
+py -3 -m tradebot.strategy_lab --port 8767
+```
+
+Mở http://127.0.0.1:8767/lab/ trên chính máy vừa chạy lệnh. Chọn Spot hoặc Futures và một bộ dữ liệu. Bộ mặc định là nến tổng hợp, không phải thị trường trực tiếp.
+
+### Thử công bằng trong ba bước
+
+1. Chọn tối đa bốn quy tắc khác nhau trong cùng một chế độ. Spot: mua và giữ, SMA, RSI. Futures: theo xu hướng, luôn long, luôn short hoặc giữ tiền mặt. Không so spot và futures như một sổ chung.
+
+2. Điền vốn ban đầu, phân bổ, phí và trượt giá; với futures còn có đòn bẩy, ký quỹ và ngưỡng sụt giảm. Mỗi quy tắc có ví ảo riêng. Chọn cùng số nến làm nóng, ít nhất bằng mức lớn nhất các quy tắc cần.
+
+3. Chạy mô phỏng. Đọc cả vốn, mức sụt giảm, số giao dịch thắng/đã đóng, phí, funding và thanh lý. So với giữ tiền; đừng chỉ chọn ô lãi cao nhất. Kết quả giữ nguyên thứ tự đã chọn, không tự xếp hạng, nâng đòn bẩy hoặc đưa vào bot.
+
+Chủ máy có thể nạp CSV spot hoặc JSON futures khi khởi động. Web không tự mở đường dẫn hệ thống, không cần khóa, không gọi sàn. Tải JSON để lưu kết quả. Ctrl+C để kết thúc. Phòng thử hiện mở cục bộ; đừng mở cổng ra Internet để dùng trên điện thoại.
+
+Đọc tiếp: [Cú pháp đầu vào, dữ liệu và giới hạn Strategy Lab](https://github.com/PhiHungVo00/trading-bot/blob/9b8ce81aa0794356d259eee0fe29159953072597/docs/STRATEGY_LAB.md)
+
+## Thực hành đọc biểu đồ so sánh trên web
+
+Ảnh dưới chụp trực tiếp Strategy Lab trên Chromium rộng 1.280 px. Mẫu DEMOUSDT dùng nến giá giả lập, vốn ảo, warmup chung. Không phải ảnh tài khoản, dữ liệu trực tiếp hay bản phát hành cuối trên Android.
+
+*Quan sát nhãn mô phỏng, nguồn dữ liệu và đường vốn của từng quy tắc trước khi đọc kết quả ròng. Hình được cắt ở phần đầu màn để chữ và biểu đồ rõ khi in. (ảnh trong bản PDF/Word).*
+
+Đừng nhìn riêng màu xanh của số dương: đọc số giao dịch đã đóng, drawdown, phí/funding, điều kiện thanh lý và thời gian của mẫu. Với quy tắc chưa có vị thế đóng, tỷ lệ thắng hiển thị dấu gạch thay vì 100%.
+
+Đọc tiếp: [Hướng dẫn làm lại trên máy của bạn](https://github.com/PhiHungVo00/trading-bot/pull/37)
+
+## Kiểm kết nối sàn Demo, không đặt lệnh
+
+Sổ paper trên máy khác với ví ảo do sàn cấp. Dự án có một cổng chỉ đọc để kiểm endpoint Binance USDⓈ-M Demo; không tự chuyển qua sàn thật nếu endpoint bị chặn, mất mạng hoặc trả lỗi.
+
+### Không tài khoản, không khóa
+
+```console
+py -3 -m tradebot.demo_exchange
+```
+
+Lệnh chỉ đọc đồng hồ và mark price của BTCUSDT. Xem thời gian quan sát, giá còn mới không, account_checked và orders_submitted. Mốc kiểm trong repo ngày 28/12/2026 lúc 07:30 UTC ghi nhận endpoint công khai có trả dữ liệu; không đọc ví riêng và không gửi lệnh. Đó không phải bằng chứng giá hiện tại.
+
+### Tùy chọn cho chủ tài khoản Demo
+
+Chỉ khi sàn cho phép ở nơi bạn sử dụng: tự đăng nhập Binance Demo và dùng khóa riêng cho Demo, chỉ cấp quyền đọc. Trên máy của chính bạn chạy lệnh dưới và điền vào các ô nhập ẩn; không đưa khóa vào câu lệnh, log, GitHub hay chat. Nếu không dùng nữa, thu hồi khóa.
+
+```console
+py -3 -m tradebot.demo_exchange --account
+```
+
+Ví thiếu dòng USDT khác với số dư 0; kiểm số dư thành công cũng không phải chứng minh đã khớp giao dịch. Dự án không cung cấp quyền rút tiền và không đặt lệnh demo hoặc thật qua cổng này.
+
+Đọc tiếp: [Hướng dẫn và giới hạn của cổng chỉ đọc](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/DEMO_EXCHANGE.md)
+
+Đọc tiếp: [Tài liệu chính thức: môi trường thử Futures USDⓈ-M](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info)
+
+## Nhận diện đã chọn và phạm vi bản minh họa
+
+Vua Cờ Bạc là tên chủ dự án chọn cho sản phẩm mô phỏng. Tên không thay đổi mục đích: không có chức năng nạp tiền, mua bán thật hoặc bảo đảm thắng. Ảnh và bản tải mang nhãn Paper Lab trong sổ tay này là bằng chứng chức năng ở phiên bản trước, không phải bản vẽ lại đã hoàn thành.
+
+### Máy tính, web và điện thoại không dùng một bố cục kéo giãn
+
+Windows và web rộng cần dành chỗ cho biểu đồ, vị thế, số dư, giới hạn rủi ro cùng dấu thời gian. Điều khiển thiết yếu phải dễ tìm bằng chuột và bàn phím, có trạng thái đang chờ/đã áp dụng và không che khuất thông tin.
+
+Android ưu tiên một việc mỗi màn: xem vốn ảo và độ mới dữ liệu, xem chi tiết hoặc mở cài đặt. Nút cần nhãn dễ hiểu và dễ chạm; không dùng riêng màu xanh/đỏ để báo trạng thái. Kích thước web mô phỏng không thay thế việc thử ghép nối, USB và cảm ứng trên điện thoại thật.
+
+Robot nhỏ đội vương miện là hình chibi được thiết kế riêng cho dự án, dùng ở các màn mới mà không che số liệu. Ảnh ở mục 14, 22 và sau đây là từ phần mềm đã chạy; ảnh giao diện cũ ở mục 3 và 11 dùng để đối chiếu. iOS chưa thuộc phạm vi.
+
+Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cuối (E2E) trên luồng thật trước khi gộp. Ảnh chứng minh màn chạy được, không chứng minh mọi luồng đã hoàn tất, đã được chủ dự án duyệt hoặc đã phát hành. Thu thập tin, đánh giá sự kiện, màn tin và bộ E2E độc lập vẫn đang phát triển; chưa liệt kê là tính năng đã dùng được.
+
+Đọc tiếp: [Video và hình đã quay của giao diện trước](https://github.com/PhiHungVo00/trading-bot/tree/52791f7e2c62deb20f473b108b8562a1edb6d3ff/docs/qa/walkthrough)
+
+## Sổ trên màn rộng: đọc vốn, giá và vị thế
+
+Dashboard Vua Cờ Bạc là màn chỉ đọc; trạm ghép nối là nơi quản lý trạng thái bot. Tại màn tổng quan, chọn Giá để xem nến; chọn Vốn để xem đường vốn của sổ. Hai loại đường này không trả lời cùng một câu hỏi.
+
+*Ảnh chụp Chromium 1.280 px. Dữ liệu DEMOUSDT là một sổ mẫu, có 240 nến giả, 17 lần khớp và 8 vị thế đóng; không phải BTC đang giao dịch trên sàn. (ảnh trong bản PDF/Word).*
+
+Đổi số nến hiển thị để xem một đoạn ngắn hoặc dài mà không thay kết quả mô phỏng. Mở lịch sử để xem từng khớp; mở trang rủi ro để đọc drawdown, phí, thanh lý và funding. Chế độ sáng/tối và VI/EN chỉ đổi cách trình bày.
+
+Đọc tiếp: [Mã dashboard và ảnh QA theo phiên bản](https://github.com/PhiHungVo00/trading-bot/pull/24)
+
+## Điện thoại: tìm sổ và điều chỉnh phiên chưa bắt đầu
+
+Thanh tab dưới giúp chuyển giữa Bot, Thị trường và Cài đặt. Trong Thị trường, mỗi mã có một sổ mô phỏng riêng. Không cộng các dòng như thể các mã dùng chung một ví; xem mục 8 nếu cần nghiên cứu ví dùng chung.
+
+*Hai ảnh Chromium rộng 390 px: danh sách thị trường và cấu hình mô phỏng. Đây là màn web thích ứng trong môi trường kiểm thử; ghép nối trên máy vật lý phải kiểm riêng. (ảnh trong bản PDF/Word).*
+
+Trong Cài đặt, chọn khung nến và chiến lược, rồi mở Giới hạn rủi ro nâng cao khi cần thay phân bổ hoặc ngưỡng. Chỉ thay cấu hình trước lần bắt đầu đầu tiên. Khi sổ đã hoạt động, giữ lịch sử và dùng thư mục mới cho phương án khác.
+
+Đọc tiếp: [Hướng dẫn các thao tác của trạm](https://github.com/PhiHungVo00/trading-bot/pull/33)
 

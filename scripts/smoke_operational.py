@@ -55,13 +55,14 @@ def run(args, root, env):
     return result.stdout
 
 
-def dashboard_smoke(cli, root, env):
+def dashboard_smoke(python, root, env):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
 
+    # Track the Python server directly so cleanup also works with Windows launchers.
     server = subprocess.Popen(
-        [cli, "dashboard", "--port", str(port)],
+        [python, "-I", "-m", "tradebot", "dashboard", "--port", str(port)],
         cwd=root,
         env=env,
         stdout=subprocess.DEVNULL,
@@ -147,7 +148,7 @@ def smoke(wheel, root, env):
     check(report("status", "--db", ledger)["halted"] is True, "halt did not survive restart")
     check(report("resume", "--db", ledger)["halted"] is False, "resume did not clear halt")
 
-    dashboard_smoke(cli, root, env)
+    dashboard_smoke(python, root, env)
 
     def watch(start, end, as_of):
         return json.loads(run(
