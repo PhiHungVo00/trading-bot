@@ -1,4 +1,7 @@
 """Runner-only UI smoke on an Android emulator: source has no keys or exchange calls."""
+from datetime import datetime, timedelta, timezone
+import json
+import os
 import re
 import subprocess
 import sys
@@ -7,26 +10,67 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+# Use the installed wheel, never the checkout under this QA path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]/"tests"))
+from tradebot import paper_supervisor
 from tradebot.paper_supervisor import status
+from browser_futures_dashboard import seed
+
+assert os.environ.get("PAPER_QA_INSTALLED") == "1", "Use wheel installed in a clean environment"
+package = Path(paper_supervisor.__file__).resolve()
+assert Path(__file__).resolve().parents[2] not in package.parents, "source checkout is not the installed wheel"
 
 
 def adb(*args):
     return subprocess.check_output(["adb","shell",*args], text=True, timeout=15)
 
 
-def node(pattern, *, klass=None, tries=16):
+def node(pattern, *, klass=None, tries=16, bottom=False):
+    nav_floor=int(re.findall(r"(?:size: )\d+x(\d+)", adb("wm","size"))[-1]) - 138 if bottom else None
     for _ in range(tries):
         try:
             adb("uiautomator","dump","/sdcard/paper-ui.xml")
             root=ET.fromstring(adb("cat","/sdcard/paper-ui.xml"))
             for item in root.iter("node"):
-                title=item.get("text","")+" "+item.get("content-desc","")
-                if (klass is None or item.get("class")==klass) and re.search(pattern,title,re.I):
+                titles=(item.get("text",""), item.get("content-desc",""))
+                if not visible(item):
+                    continue
+                if nav_floor is not None and list(map(int,re.findall(r"\d+",item.get("bounds",""))))[1] < nav_floor:
+                    continue
+                if (klass is None or item.get("class")==klass) and any(re.search(pattern,title,re.I) for title in (*titles," ".join(titles))):
                     return item
         except (ET.ParseError,subprocess.CalledProcessError,subprocess.TimeoutExpired):
             pass
         time.sleep(1)
     raise AssertionError(f"App did not show expected accessible label: {pattern}")
+
+
+def visible(item):
+    if item is None:
+        return False
+    coords = list(map(int, re.findall(r"\d+", item.get("bounds", ""))))
+    return len(coords)==4 and coords[2]>coords[0] and coords[3]>coords[1]
+
+
+def seek(pattern, *, klass=None):
+    # The phone's real page is scrolled by touch. No script injection, no
+    # browser API replacing a user action. Five common tabs stay pinned.
+    for _ in range(6):
+        try:
+            found=node(pattern, klass=klass, tries=2)
+            if visible(found):
+                return found
+        except AssertionError:
+            pass
+        adb("input","swipe","195","670","195","270","350")
+        time.sleep(.25)
+    raise AssertionError(f"Cannot find a reachable Android control: {pattern}")
+
+
+def tab(pattern):
+    # All five tabs carry text and have a 44px+ touch zone; match the accessible
+    # label, irrespective of whether the WebView exposes link or button.
+    tap(node(r"^\s*(?:"+pattern+r")\s*$", bottom=True))
 
 
 def tap(item):
@@ -42,7 +86,16 @@ def shot(path):
 
 def run():
     with tempfile.TemporaryDirectory() as d:
-        with subprocess.Popen([sys.executable,"-m","tradebot.paper_control","--root",d,"--port","8770"],
+        fixture=Path(d)
+        root=fixture/"practice"
+        paper_supervisor.initialize(root,{})
+        stale=(datetime.now(timezone.utc)-timedelta(hours=2)).isoformat()
+        feed=fixture/"news.json"
+        feed.write_text(json.dumps({"schema_version":1,"generated_at":stale,"source_status":"ok",
+            "items":[{"id":"android-smoke","title":"Synthetic Android QA only","source":"QA fixture",
+                      "url":"https://www.sec.gov/news","category":"market","symbols":["BTCUSDT"],
+                      "published_at":stale,"observed_at":stale,"is_synthetic":True}]}), encoding="utf-8")
+        with subprocess.Popen([sys.executable,"-m","tradebot.paper_control","--root",str(root),"--port","8770","--news-file",str(feed)],
                               stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True) as p:
             try:
                 line=p.stdout.readline().rstrip()
@@ -58,7 +111,12 @@ def run():
                 shot(target)
                 # No code is printed, written to artifacts, or present when screenshots are captured.
                 tap(node(r".*",klass="android.widget.EditText"))
-                adb("input","text",code)
+                # A failing adb command must not put the one-use code in a traceback.
+                try:
+                    entered=subprocess.run(["adb","shell","input","text",code],capture_output=True,timeout=15,check=False)
+                except subprocess.TimeoutExpired:
+                    raise AssertionError("Timeout typing pairing code") from None
+                assert entered.returncode==0, "Could not type pairing code"
                 adb("input","keyevent","66")
                 start=node(r"start observing|bắt đầu quan sát")
                 # Start only AFTER the password field and one-use code have disappeared.
@@ -69,11 +127,11 @@ def run():
                 time.sleep(2)
                 tap(start)
                 stop=node(r"^\s*(pause|tạm dừng)\s*$",klass="android.widget.Button")
-                assert status(Path(d))["enabled"] is True
+                assert status(root)["enabled"] is True
                 time.sleep(2)
                 tap(stop)
                 node(r"start observing|bắt đầu quan sát")
-                assert status(Path(d))["enabled"] is False
+                assert status(root)["enabled"] is False
                 time.sleep(2)
                 shot(target.with_name("android-control.png"))
                 if recorder.poll() is None:
@@ -86,7 +144,37 @@ def run():
                     print("Optional device video not available; functional gate and screenshots are independent.")
                     recorder.terminate()
 
-                print("Installed APK: native launch, USB-forwarded WebView, one-use pairing, real SQLite start/pause. No exchange orders or market network.")
+                # Seed an explicitly synthetic ledger only after both real
+                # intents were proven (worker intentionally never polls data).
+                seed(root/"BTCUSDT.sqlite",datetime(2026,1,1,tzinfo=timezone.utc))
+                tap(node(r"^\s*(làm mới|refresh)\s*$",klass="android.widget.Button"))
+                tab("Thị trường|Markets")
+                # Open the real detail for the seeded market from the tab.
+                click_market = seek(r"BTC\s*/\s*USDT")
+                tap(click_market)
+                seek(r"dữ liệu (giả lập|tổng hợp)|synthetic data")
+                shot(target.with_name("android-market.png"))
+                tab("Chiến lược|Strategy")
+                # The quick Lab uses two built-in strategies on the same
+                # synthetic dataset. Scroll by touch to its actual CTA.
+                tap(seek(r"chạy thử ngay|quick run|run sample", klass="android.widget.Button"))
+                seek(r"(?:warmup|khởi động).*(?:dữ liệu giả|dữ liệu tổng hợp|synthetic)")
+                shot(target.with_name("android-lab.png"))
+                tab("Tin tức|News")
+                seek(r"mẫu kiểm thử|nguồn cũ|dữ liệu cũ|mock fixture|stale|not real news")
+                seek(r"synthetic Android QA only")
+                shot(target.with_name("android-news.png"))
+                tab("Cài đặt|Settings")
+                seek(r"thiết lập|cài đặt mô phỏng|simulation settings|chiến lược")
+                shot(target.with_name("android-settings.png"))
+                # Return across mounted pages without another pairing request.
+                tab("Bot")
+                node(r"bắt đầu quan sát|start observing")
+                assert status(root)["enabled"] is False
+                tab("Cài đặt|Settings")
+                tap(seek(r"ngắt ghép nối|unpair", klass="android.widget.Button"))
+                node(r"ghép nối máy chạy bot|pair your bot host")
+                print("Installed APK + wheel: native launch, one-use pair, real SQLite start/pause, market ledger, synthetic Lab, local News, settings, return, revoke. No exchange orders or market network.")
             finally:
                 p.terminate()
                 p.wait(timeout=10)
