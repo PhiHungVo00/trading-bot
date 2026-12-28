@@ -47,16 +47,38 @@ if module == 'tradebot.paper_control':
     from tradebot import paper_control, paper_supervisor
     from types import SimpleNamespace
 
-    # Replace the feed and pairing clock only. HTTP, authentication, persistence,
-    # the supervisor and the browser all execute the product implementation.
+    # Replace just external price retrieval and pairing clock. Real HTTP,
+    # supervisor scheduling, SQLite, signal engine and UI all remain active.
+    from tradebot.data import INTERVALS
+    from tradebot.futures_data import FuturesDataset
+    from tradebot.models import Candle
+    from datetime import datetime, timedelta, timezone
+
     class OfflineFeed:
-        def __init__(self, *_args, **_kwargs):
-            pass
+        def __init__(self, symbol, interval, *, lookback):
+            self.symbol, self.interval = symbol, interval
+            self.lookback = lookback
 
         def poll(self):
-            return SimpleNamespace(status='error', retry_in=0)
-
+            mode = Path(os.environ['E2E_FEED_MODE']).read_text(encoding='ascii')
+            if mode == 'error':
+                return SimpleNamespace(status='error', retry_in=0)
+            step = INTERVALS[self.interval]
+            anchor = int(Path(os.environ['E2E_FEED_TIME']).read_text(encoding='ascii'))
+            end = datetime.fromtimestamp(anchor - anchor % step, timezone.utc)
+            # Repeat a fixed immutable sample for restart/overlap verification.
+            bars = tuple(Candle(end-timedelta(seconds=step*(self.lookback-i)),
+                                100+i, 101+i, 99+i, 100+i, 10)
+                         for i in range(self.lookback))
+            ds = FuturesDataset(self.symbol, self.interval, bars, bars, (), 'synthetic')
+            return SimpleNamespace(status='warming', retry_in=0, dataset=ds,
+                                   observed_at=end+timedelta(seconds=1))
     paper_supervisor.ClosedBarFeed = OfflineFeed
+    # Only test harness startup uses shortened valid poll interval; immutable
+    # settings remain governed by the actual supervisor/config API.
+    root = Path(argv[argv.index('--root')+1])
+    if not (root / 'control.sqlite').exists():
+        paper_supervisor.initialize(root, {'poll_seconds':5, 'lookback':30})
     pairing = paper_control.Pairing
     time_file = Path(os.environ['E2E_PAIR_TIME'])
     paper_control.Pairing = lambda announce: pairing(announce, lambda: int(time_file.read_text()))
@@ -94,7 +116,9 @@ def browser(pytestconfig):
 
     with sync_playwright() as playwright:
         executable = pytestconfig.getoption("--chromium")
-        instance = playwright.chromium.launch(executable_path=executable)
+        instance = playwright.chromium.launch(
+            executable_path=str(executable.resolve(strict=True)) if executable else None,
+            headless=True, args=["--disable-gpu", "--disable-software-rasterizer"])
         yield instance
         instance.close()
 
@@ -142,10 +166,17 @@ def launch(installed, tmp_path):
         egress = tmp_path / "external-network"
         clock = tmp_path / "pairing-clock"
         clock.write_text("100", encoding="ascii")
+        feed_mode = tmp_path / "feed-mode"
+        feed_time = tmp_path / "feed-anchor"
+        if not feed_mode.exists():
+            feed_mode.write_text("healthy", encoding="ascii")
+        if not feed_time.exists():
+            feed_time.write_text(str(int(time.time()) - 1800), encoding="ascii")
         with (tmp_path / "server.log").open("w+", encoding="utf-8") as output:
             process = subprocess.Popen(
                 [python, "-I", "-c", SERVER_BOOTSTRAP, module, *args, "--port", str(port)],
-                cwd=root, env={**env, "E2E_EXTERNAL": str(egress), "E2E_PAIR_TIME": str(clock)},
+                cwd=root, env={**env, "E2E_EXTERNAL": str(egress), "E2E_PAIR_TIME": str(clock),
+                     "E2E_FEED_MODE": str(feed_mode), "E2E_FEED_TIME": str(feed_time)},
                 stdout=output, stderr=output,
             )
             try:
@@ -172,5 +203,12 @@ def launch(installed, tmp_path):
                         process.kill()
                         process.wait(timeout=5)
                 assert not egress.exists(), "Installed server attempted non-loopback network access"
+                # Pairing codes are ephemeral; avoid putting them in retained artifacts.
+                output.seek(0)
+                remaining = [line for line in output.read().splitlines()
+                             if "Pairing code" not in line and "Bearer " not in line]
+                output.seek(0)
+                output.write("\n".join(remaining))
+                output.truncate()
 
     return server
