@@ -12,7 +12,6 @@ import ipaddress
 import json
 import os
 from pathlib import Path
-import re
 import socket
 import sqlite3
 import ssl
@@ -96,10 +95,17 @@ class _PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 
+class HTTPFeedError(OSError):
+    """Expose a status code, never an external response or exception message."""
+    def __init__(self, status):
+        self.status = status
+        super().__init__("publisher HTTP response")
+
+
 def _read_response(connection, deadline):
     with connection.getresponse() as response:
         if response.status != 200:
-            raise OSError(f"HTTP {response.status}")
+            raise HTTPFeedError(response.status)
         if response.getheader("Content-Encoding", "identity").lower() != "identity":
             raise ValueError("unexpected compression")
         size = response.getheader("Content-Length")
@@ -181,6 +187,8 @@ def _parse_xml(raw):
             seen_container = True
         if stack in (["rss", "channel", "item"], ["feed", "entry"]):
             state = {"depth": len(stack), "data": {}}
+        if state is not None and len(stack) == state["depth"] + 2 and stack[-2] == "title":
+            state["data"]["title"] = "<embedded>"
         if state is not None and len(stack) == state["depth"] + 1 and tag in fields:
             if tag == "link" and "href" in attrs:
                 if attrs.get("rel", "alternate") == "alternate":
@@ -224,8 +232,7 @@ def normalize(source, raw, observed):
         try:
             title = _title(item.get("title", ""))
             link = source_link(source, item.get("link", "").strip())
-            published = _date((item.get("pubDate") or item.get("published") or item.get("updated")
-                               or item.get("date") or "").strip())
+            published = _date((item.get("pubDate") or item.get("published") or "").strip())
             if published is not None and published > stamp(observed):
                 raise ValueError("future publication")
         except (ValueError, TypeError, OverflowError):
@@ -249,24 +256,23 @@ def _atomic(path, payload):
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
     if len(raw) > MAX_SNAPSHOT:
         raise ValueError("snapshot too large")
-    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".news-", delete=False) as f:
-        name = Path(f.name)
-        try:
+    name = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".news-", delete=False) as f:
+            name = Path(f.name)
             f.write(raw)
             f.flush()
             os.fsync(f.fileno())
-        finally:
-            f.close()
-    try:
         os.replace(name, path)
     finally:
-        name.unlink(missing_ok=True)
+        if name is not None:
+            name.unlink(missing_ok=True)
 
 
 def collect(db_path, out_path, *, selected=SOURCES, offline=False, fetcher=fetch, clock=utc_now):
     """One bounded transaction. Only a test caller may inject a transport or clock."""
     db_path, out_path = Path(db_path), Path(out_path)
-    if db_path.resolve() == out_path.resolve():
+    if db_path.resolve() == out_path.resolve() or (db_path.exists() and out_path.exists() and db_path.samefile(out_path)):
         raise ValueError("snapshot and archive paths must differ")
     if not selected or len(set(selected)) != len(selected) or any(s not in SOURCES for s in selected):
         raise ValueError("invalid publisher selection")
@@ -277,7 +283,7 @@ def collect(db_path, out_path, *, selected=SOURCES, offline=False, fetcher=fetch
         db.execute("BEGIN IMMEDIATE")
         states = []
         for source in selected:
-            status, rejected, n = "offline", 0, 0
+            status, rejected, n, issue = "offline", 0, 0, None
             before = db.execute("SELECT last_success FROM publishers WHERE source_key=?", (source.key,)).fetchone()
             last = before[0] if before else None
             if not offline:
@@ -291,13 +297,27 @@ def collect(db_path, out_path, *, selected=SOURCES, offline=False, fetcher=fetch
                         last = stamp(observed)
                         db.execute("INSERT INTO publishers VALUES (?,?) ON CONFLICT(source_key) DO UPDATE SET last_success=excluded.last_success", (source.key, last))
                     for row in rows:
+                        if fetcher is not fetch:
+                            row["is_synthetic"] = True
                         t = row["published_at"] or row["observed_at"]
                         db.execute("INSERT OR IGNORE INTO headlines VALUES (?,?,?,?,?)",
                                    (row["id"], source.key, row["observed_at"], t, json.dumps(row, ensure_ascii=False)))
-                except (OSError, ValueError, http.client.HTTPException):
+                except (OSError, ValueError, http.client.HTTPException) as exc:
                     # Never export response bodies, URLs with credentials, or exception text.
                     status = "error"
-            states.append(dict(source=source.key, status=status, last_success=last, accepted=n, rejected=rejected))
+                    if isinstance(exc, HTTPFeedError):
+                        issue = "http_" + str(exc.status)
+                    elif isinstance(exc, socket.gaierror):
+                        issue = "dns"
+                    elif isinstance(exc, ssl.SSLError):
+                        issue = "tls"
+                    elif isinstance(exc, TimeoutError):
+                        issue = "timeout"
+                    elif isinstance(exc, ValueError):
+                        issue = "invalid_feed"
+                    else:
+                        issue = "network_or_protocol"
+            states.append(dict(source=source.key, status=status, last_success=last, accepted=n, rejected=rejected, issue=issue))
         now = clock()
         generated = stamp(now)
         cutoff = stamp(now - timedelta(days=HISTORY_DAYS))
