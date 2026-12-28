@@ -15,6 +15,8 @@ from pathlib import Path
 import socket
 import sqlite3
 import ssl
+import subprocess
+import sys
 import tempfile
 import time
 import unicodedata
@@ -133,18 +135,90 @@ def _read_response(connection, deadline):
         return bytes(out)
 
 
-def fetch(source):
+def _fetch_https(source):
+    """Child-only network request; parent owns the absolute process deadline."""
     if source not in SOURCES:
         raise ValueError("unknown official feed")
     u = urlsplit(source.url)
     deadline = time.monotonic() + NETWORK_TIMEOUT
+    # Construct a verified client explicitly; do not inherit SSLKEYLOGFILE.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_default_certs()
     with closing(_PinnedHTTPS(u.hostname, port=443, timeout=NETWORK_TIMEOUT,
-                              context=ssl.create_default_context())) as conn:
+                              context=context)) as conn:
         # No redirect, custom URL, proxy, cookies or credentials.
         conn.request("GET", u.path, headers={"User-Agent": "TradingBot-PaperNews/1.0 (public RSS headlines)",
                                               "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
                                               "Accept-Encoding": "identity", "Connection": "close"})
         return _read_response(conn, deadline)
+
+
+
+_ALLOWED_ISSUES = {"dns", "tls", "timeout", "invalid_feed", "network_or_protocol"}
+
+
+class FetchProcessError(OSError):
+    def __init__(self, issue):
+        self.issue = issue
+        super().__init__("official feed worker unavailable")
+
+
+def _issue(exc):
+    if isinstance(exc, HTTPFeedError):
+        return "http_" + str(exc.status)
+    if isinstance(exc, FetchProcessError):
+        return exc.issue
+    if isinstance(exc, socket.gaierror):
+        return "dns"
+    if isinstance(exc, ssl.SSLError):
+        return "tls"
+    if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
+        return "timeout"
+    if isinstance(exc, ValueError):
+        return "invalid_feed"
+    return "network_or_protocol"
+
+
+def _bounded_process(command, timeout):
+    # A subprocess (not a timed-out thread) bounds DNS, connect/TLS, headers
+    # and body together. subprocess.run kills/reaps the direct child on timeout.
+    return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          timeout=timeout, check=False)
+
+
+def fetch(source):
+    if source not in SOURCES:
+        raise ValueError("unknown official feed")
+    # Command and source are constants; never accept a URL, shell string or path.
+    try:
+        result = _bounded_process([sys.executable, "-m", "tradebot.official_news",
+                                   "--fetch-source-internal", source.key], NETWORK_TIMEOUT)
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError("official feed worker deadline") from exc
+    if result.returncode or not result.stdout or len(result.stdout) > MAX_FEED + 1:
+        raise FetchProcessError("network_or_protocol")
+    marker, payload = result.stdout[:1], result.stdout[1:]
+    if marker == b"O":
+        return payload
+    if marker == b"E":
+        try:
+            issue = payload.decode("ascii")
+            if issue in _ALLOWED_ISSUES or (len(issue) == 8 and issue.startswith("http_")
+                    and issue[5:].isdigit() and 100 <= int(issue[5:]) <= 599):
+                raise FetchProcessError(issue)
+        except UnicodeDecodeError:
+            pass
+    raise FetchProcessError("network_or_protocol")
+
+
+def _child_payload(key):
+    source = next((s for s in SOURCES if s.key == key), None)
+    if source is None:
+        return b"Enetwork_or_protocol"
+    try:
+        return b"O" + _fetch_https(source)
+    except (OSError, ValueError, http.client.HTTPException) as exc:
+        return b"E" + _issue(exc).encode("ascii")
 
 
 def _date(text):
@@ -314,18 +388,7 @@ def collect(db_path, out_path, *, selected=SOURCES, offline=False, fetcher=fetch
                 except (OSError, ValueError, http.client.HTTPException) as exc:
                     # Never export response bodies, URLs with credentials, or exception text.
                     status = "error"
-                    if isinstance(exc, HTTPFeedError):
-                        issue = "http_" + str(exc.status)
-                    elif isinstance(exc, socket.gaierror):
-                        issue = "dns"
-                    elif isinstance(exc, ssl.SSLError):
-                        issue = "tls"
-                    elif isinstance(exc, TimeoutError):
-                        issue = "timeout"
-                    elif isinstance(exc, ValueError):
-                        issue = "invalid_feed"
-                    else:
-                        issue = "network_or_protocol"
+                    issue = _issue(exc)
             states.append(dict(source=source.key, status=status, last_success=last, accepted=n, rejected=rejected, issue=issue))
         now = clock()
         generated = stamp(now)
@@ -381,4 +444,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # Only the parent process uses this fixed source selector. No arbitrary input.
+    if len(sys.argv) == 3 and sys.argv[1] == "--fetch-source-internal":
+        sys.stdout.buffer.write(_child_payload(sys.argv[2]))
+        raise SystemExit(0)
     raise SystemExit(main())

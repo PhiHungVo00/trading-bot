@@ -6,6 +6,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import http.client
 import json
 import sqlite3
+import subprocess
+import sys
 import ssl
 import threading
 import time
@@ -255,7 +257,7 @@ def test_public_error_reason(paths,error,reason):
 def test_fetch_fixed_path():
     conn=MagicMock()
     with patch.object(news,"_PinnedHTTPS",return_value=conn) as make, patch.object(news,"_read_response",return_value=b"rss"):
-        assert news.fetch(FED)==b"rss"
+        assert news._fetch_https(FED)==b"rss"
     make.assert_called_once()
     assert make.call_args.args==("www.federalreserve.gov",)
     assert conn.request.call_args.args==("GET","/feeds/press_monetary.xml")
@@ -271,3 +273,76 @@ def test_native_public_ipv6_and_mixed_dns_fail_closed():
     mixed = dns("8.8.8.8")+dns("64:ff9b::a00:1")
     with patch.object(news.socket,"getaddrinfo",return_value=mixed), pytest.raises(OSError):
         news.public_address("www.federalreserve.gov")
+
+def test_child_success_and_fixed_process_boundary():
+    with patch.object(news,"_fetch_https",return_value=b"rss"):
+        assert news._child_payload("fed")==b"Orss"
+        assert news._child_payload("bad")==b"Enetwork_or_protocol"
+    with patch.object(news,"_fetch_https",side_effect=news.HTTPFeedError(403)):
+        assert news._child_payload("fed")==b"Ehttp_403"
+    with patch.object(news,"_bounded_process",return_value=subprocess.CompletedProcess([],0,stdout=b"Orss")) as call:
+        assert news.fetch(FED)==b"rss"
+    assert call.call_args.args==([sys.executable,"-m","tradebot.official_news","--fetch-source-internal","fed"],news.NETWORK_TIMEOUT)
+
+
+@pytest.mark.parametrize("payload,code,reason",[(b"Ehttp_403",0,"http_403"),(b"Etls",0,"tls"),(b"",1,"network_or_protocol"),
+    (b"Ehttp_999",0,"network_or_protocol"),(b"E\xff",0,"network_or_protocol"),(b"Xanything",0,"network_or_protocol"),
+    (b"Epayload never exported",0,"network_or_protocol")])
+def test_process_failure_reason_is_safe(payload,code,reason):
+    with patch.object(news,"_bounded_process",return_value=subprocess.CompletedProcess([],code,stdout=payload)):
+        with pytest.raises(news.FetchProcessError) as e:
+            news.fetch(FED)
+    assert news._issue(e.value)==reason
+
+
+def test_timeout_mapped():
+    with patch.object(news,"_bounded_process",side_effect=subprocess.TimeoutExpired("cmd",1)),pytest.raises(TimeoutError):
+        news.fetch(FED)
+
+
+def test_absolute_deadline_kills_header_trickle_process(tmp_path):
+    # A real socketpair isolated in the child. Header fragments arrive within
+    # per-read timeout but the assembled header exceeds the parent deadline.
+    marker=tmp_path/"began"
+    script=r"""
+import http.client,socket,threading,time,sys
+from pathlib import Path
+from tradebot import official_news
+a,b=socket.socketpair()
+a.settimeout(.5)
+def slow():
+    try:
+        for part in [b"HTTP/1.1 200 OK\r\n",b"X-Test: a\r\n",b"X-Test: b\r\n",b"Content-Length: 2\r\n",b"\r\n",b"OK"]:
+            b.sendall(part);time.sleep(.25)
+    except OSError:
+        pass
+threading.Thread(target=slow,daemon=True).start()
+Path(sys.argv[1]).touch()
+class FromSocket:
+    def getresponse(self):
+        r=http.client.HTTPResponse(a);r.begin();return r
+official_news._read_response(FromSocket(),time.monotonic()+.6)
+"""
+    started=time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        news._bounded_process([sys.executable,"-c",script,str(marker)],.65)
+    assert marker.exists()
+    assert time.monotonic()-started<1.8
+
+
+def test_resolution_stall_process_reaped(tmp_path):
+    marker=tmp_path/"resolving"
+    script=r"""
+from pathlib import Path
+import socket,sys,time
+from tradebot import official_news
+Path(sys.argv[1]).touch()
+def never(*a,**k): time.sleep(10)
+socket.getaddrinfo=never
+official_news.public_address("www.federalreserve.gov")
+"""
+    started=time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        news._bounded_process([sys.executable,"-c",script,str(marker)],.65)
+    assert marker.exists()
+    assert time.monotonic()-started<1.8
