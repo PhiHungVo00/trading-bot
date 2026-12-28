@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from .dashboard import _demo_result, _policy, _snapshot
-from .brand_art import BRAND_ART
+from .brand_art import BRAND_ART, load_brand_art
 from .futures_dashboard import read_futures_snapshot
 from .experiment_config import _reject_constant, _unique_object
 from .paired_app import mount_doc, news_settings, normalize, root_nav
@@ -120,7 +120,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
     pairing = Pairing(announce)
     root = Path(root)
     assets = {k: (files("tradebot").joinpath("resources", name).read_bytes(), mime)
-              for k, (name, mime) in ASSETS.items()}
+              for k, (name, mime) in ASSETS.items() if k not in BRAND_ART}
+    assets.update(load_brand_art())
     market_html = market_doc()
     lab = mount_doc(files("tradebot").joinpath("resources", "strategy_lab.html").read_text(encoding="utf-8"),
                     "lab", {"/lab/catalog": "/api/lab/catalog", "/lab/backtest": "/api/lab/backtest"})
@@ -196,6 +197,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
             if self.path in assets:
                 data, mime = assets[self.path]
                 return self.write(200, data, mime, policies.get(self.path, "default-src 'none'"))
+            if self.path in BRAND_ART:
+                return self.write(404)
             m = re.fullmatch(r"/market/([A-Z0-9]{1,24}USDT)/(result)?", self.path)
             if m and not m[2]:
                 return self.write(200, market_html, "text/html; charset=utf-8", policies["market"])

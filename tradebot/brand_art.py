@@ -9,7 +9,12 @@ BRAND_ART = {
 
 def load_brand_art():
     resources = files("tradebot").joinpath("resources")
-    return {
-        route: (resources.joinpath(name).read_bytes(), mime)
-        for route, (name, mime) in BRAND_ART.items()
-    }
+    art = {}
+    for route, (name, mime) in BRAND_ART.items():
+        try:
+            art[route] = (resources.joinpath(name).read_bytes(), mime)
+        except FileNotFoundError:
+            # Artwork is decoration: an incomplete local installation still
+            # serves the wordmark and all paper-only controls.
+            continue
+    return art
