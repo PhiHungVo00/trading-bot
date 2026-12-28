@@ -2,7 +2,7 @@
 
 Chế độ spot một tài sản dùng để **kiểm thử chiến lược, giao dịch bằng vốn ảo và xem kết quả**. Không cần API key. Không có chức năng gửi lệnh tiền thật hoặc nạp/rút. Spot không vay hay bán khống. Đây là công cụ nghiên cứu, không phải lời khuyên đầu tư.
 
-**Futures:** chạy `python -m tradebot futures demo` để thử long/short bằng vốn ảo, hoặc xem [hướng dẫn kiểm định futures ngoài mẫu](docs/FUTURES.md) và [kết nối sàn demo](docs/DEMO_EXCHANGE.md). Có thể [theo dõi dữ liệu đang chạy bằng vốn ảo](docs/FUTURES_WATCH.md); mặc định đứng ngoài. Không có bảo đảm lợi nhuận.
+**Futures:** chạy `python -m tradebot futures demo` để thử long/short bằng vốn ảo, hoặc xem [hướng dẫn kiểm định futures ngoài mẫu](docs/FUTURES.md) và [kết nối sàn demo](docs/DEMO_EXCHANGE.md). Có thể [theo dõi dữ liệu đang chạy bằng vốn ảo](docs/FUTURES_WATCH.md); mặc định đứng ngoài. [Điều khiển nhiều sổ mô phỏng từ một máy](docs/PAPER_SUPERVISOR.md). Không có bảo đảm lợi nhuận.
 
 ## Chạy thử trong một phút
 
@@ -96,3 +96,9 @@ CI định nghĩa ma trận Python 3.11/3.12/3.13, chạy toàn bộ test offlin
 **Tài liệu gốc:** [Spot public market data](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints) · [Market-data-only endpoint](https://developers.binance.com/docs/binance-spot-api-docs/faqs/market_data_only) · [SQLite transaction control](https://docs.python.org/3/library/sqlite3.html#transaction-control).
 
 **Docker:** xem [hướng dẫn build, chạy với volume, và chế độ không mạng](docs/OPERATIONS.md). Dashboard nên mở trực tiếp trên máy chạy bot; không cần công khai cổng.
+
+### Tùy chỉnh chiến lược và vốn ảo
+
+Dùng [manifest thí nghiệm](docs/EXPERIMENT_RUNNER.md) để chọn cặp, khung nến,
+chiến lược, warmup, vốn, phí, trượt giá và các giới hạn rủi ro trong một file JSON.
+Thử ngay, không cần tài khoản: `python -m tradebot experiment replay examples/paper-experiment-futures.json --synthetic`.
