@@ -3,13 +3,14 @@ from __future__ import annotations
 
 from contextlib import closing
 from datetime import datetime, timezone
+import json
 import math
 from pathlib import Path
 import sqlite3
 from threading import Condition, Thread
 import time
 
-from .official_news import MIN_POLL, collect
+from .official_news import MIN_POLL, collect, _atomic
 from .market_news_ui import read_news
 
 
@@ -20,7 +21,7 @@ def _utc_now():
 def _safe_paths(root):
     """Use only a dedicated news folder, never a user ledger or redirected file."""
     folder = Path(root) / "news"
-    paths = folder / "headlines.sqlite", folder / "feed.json"
+    paths = folder / "headlines.sqlite", folder / "feed.json", folder / "incomplete-poll.json"
     if folder.is_symlink() or any(p.is_symlink() for p in paths):
         raise ValueError("news workspace must not be redirected by symlinks")
     folder.mkdir(parents=True, exist_ok=True)
@@ -31,9 +32,26 @@ def _safe_paths(root):
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
         if tables - {"headlines", "publishers"}:
             raise ValueError("refusing to reuse a non-news database")
-        if paths[1].exists() and db.samefile(paths[1]):
-            raise ValueError("archive and news snapshot must differ")
+    for i, left in enumerate(paths):
+        if left.exists() and any(right.exists() and left.samefile(right) for right in paths[i+1:]):
+            raise ValueError("news files must differ")
     return paths
+
+
+def _incomplete(path, now):
+    """A crash during collection is an incomplete attempt, never fresh data."""
+    try:
+        with path.open("rb") as stream:
+            data = json.loads(stream.read(1024))
+        stamp = datetime.fromisoformat(data["at"])
+        if stamp.utcoffset() is None or stamp > now:
+            raise ValueError("invalid attempt timestamp")
+        return stamp.astimezone(timezone.utc).isoformat()
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        # Corrupt/unreadable state cannot certify a finished attempt.
+        return now.isoformat()
 
 
 def unprovisioned_status():
@@ -58,7 +76,7 @@ class NewsPolling:
             raise ValueError("expected explicit news-enabled flag")
         self.interval, self.clock, self.wall_clock = every, clock, wall_clock
         self.collector = collector
-        self.db_path, self.feed_path = _safe_paths(root)
+        self.db_path, self.feed_path, self.attempt_path = _safe_paths(root)
         self.condition = Condition()
         self.enabled, self.running, self.closed, self.epoch = enabled, False, False, 0
         self.thread = None
@@ -71,6 +89,11 @@ class NewsPolling:
             remaining = every if last_age is None else max(0, every-last_age)
         else:
             remaining = 0
+        self.last_poll_failed_at = _incomplete(self.attempt_path, self.wall_clock())
+        if self.last_poll_failed_at is not None:
+            self.last_checked_at, self.last_source_status = self.last_poll_failed_at, "error"
+            elapsed = (self.wall_clock()-datetime.fromisoformat(self.last_poll_failed_at)).total_seconds()
+            remaining = max(remaining, every-max(0, elapsed))
         self.deadline = self.clock() + remaining
 
     def _status_locked(self):
@@ -84,6 +107,22 @@ class NewsPolling:
     def status(self):
         with self.condition:
             return self._status_locked()
+
+    def read_snapshot(self, *, events_path=None, stale_after=600):
+        # Read under the status lock so a completed failure cannot be hidden
+        # by an older successful archive. Unchanged source timestamps and rows
+        # are historical, not evidence of a newer successful fetch.
+        with self.condition:
+            data = read_news(self.feed_path, events_path=events_path, stale_after=stale_after,
+                             now=self.wall_clock())
+            if self.last_poll_failed_at is None:
+                return data
+            data.update(state="stale" if data["items"] else "error",
+                        source_status="error", last_poll_failed_at=self.last_poll_failed_at)
+            data["sources"] = [{**row, "status": "stale"} for row in data["sources"]]
+            data["event_context"] = {"state":"error", "generated_at":None, "items":{},
+                                     "symbol":None, "venue":None}
+            return data
 
     def set_enabled(self, enabled):
         if type(enabled) is not bool:
@@ -109,18 +148,35 @@ class NewsPolling:
             self.running = True
             epoch = self.epoch
         state, stamp = "error", self.wall_clock().isoformat()
+        failed = stamp
         try:
+            # Persist an incomplete-attempt marker *before* admitting network
+            # requests. A process crash or failed publication keeps it; only
+            # successful collector completion clears it.
+            _atomic(self.attempt_path, {"at": stamp})
             result = self.collector(self.db_path, self.feed_path, may_fetch=lambda: self._admit(epoch))
             state = result["source_status"]
             stamp = result["generated_at"]
+            self.attempt_path.unlink(missing_ok=True)
+            failed = None
         except (OSError, ValueError, TypeError, KeyError, sqlite3.Error):
             # Do not invent headlines, leak paths, or retry in a tight loop.
             state, stamp = "error", self.wall_clock().isoformat()
+            failed = stamp
+            try:
+                _atomic(self.attempt_path, {"at": stamp})
+            except (OSError, ValueError):
+                # The previous durable marker, if writable at admission,
+                # already records that the attempt did not complete.
+                pass
         finally:
+            if failed is not None:
+                state, stamp = "error", failed
             with self.condition:
                 self.running = False
                 self.deadline = self.clock() + self.interval
                 self.last_source_status, self.last_checked_at = state, stamp
+                self.last_poll_failed_at = failed
                 self.condition.notify_all()
         return True
 

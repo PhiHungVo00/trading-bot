@@ -26,7 +26,8 @@ cầu đã được cho phép; khi tạm dừng không được bắt đầu yê
 Khi không provision, Cài đặt nêu cách chạy host và không hiện nút giả. Có thể
 dùng `--news-file` với snapshot có sẵn nhưng không đồng thời với
 `--collect-news` để tránh ghi đè dữ liệu khác. News auto chỉ ghi
-`ROOT/news/headlines.sqlite` và `ROOT/news/feed.json`; không nhận đường dẫn
+`ROOT/news/headlines.sqlite`, `ROOT/news/feed.json` và dấu lượt chưa hoàn tất
+`ROOT/news/incomplete-poll.json`; không nhận đường dẫn
 tùy ý từ trình duyệt. Không dùng cùng thư mục dữ liệu cho nhiều tiến trình
 thu thập; cooldown trên host giữ khi tắt/mở, và dựa trên thời điểm snapshot gần
 nhất khi khởi động lại.
@@ -38,6 +39,11 @@ nhất khi khởi động lại.
 - Khi nguồn lỗi, snapshot ghi trạng thái lỗi/thiếu dữ liệu hoặc nguồn cũ đúng
   như collector. Không đổi nguồn để né chặn và không ghép tin tổng hợp vào
   kết quả thật. Giữ chế độ offline bằng cách không provision hoặc pause.
+- Nếu lượt mới lỗi trước khi xuất snapshot, API báo trạng thái lỗi mới,
+  bản tin giữ lại chỉ là **nguồn cũ** với thời điểm gốc (không thay timestamp),
+  nhãn sự kiện bị loại. Dấu lượt chưa hoàn tất ghi trước khi xin nguồn và giữ
+  qua restart hoặc crash, nên dữ liệu cũ không được trở lại trạng thái tốt.
+  Khi lượt sau hoàn tất, dấu này mới được xóa; cooldown vẫn được giữ.
 - Không đánh đồng vừa đọc snapshot với giá/tin mới. Giao diện đọc lại local
   snapshot mỗi 30 giây, theo dõi riêng thời điểm nguồn và thời điểm đọc.
 - Tin chỉ để xem. Không được chuyển headline thành tín hiệu mua/bán, không có

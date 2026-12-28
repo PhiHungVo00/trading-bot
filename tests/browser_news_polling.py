@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from datetime import datetime, timezone
 from pathlib import Path
 import threading
+import time
 import tempfile
 
 from playwright.sync_api import expect, sync_playwright
@@ -21,15 +22,18 @@ def main():
         try:
             for width in (320,390,1280):
                 root=Path(tmp)/str(width);paper_supervisor.initialize(root,{})
-                calls=[];collected=threading.Event()
+                calls=[];collected=threading.Event();failed=threading.Event()
+                offset=[0.]
                 def fixture(source):
                     calls.append(source.key)
                     return f'<rss version="2.0"><channel><title>QA fixture</title><item><title>Synthetic test {source.key}</title><link>{source.url}</link></item></channel></rss>'.encode()
                 def scan(db,out,*,may_fetch):
+                    if failed.is_set():
+                        raise OSError("QA publication failure")
                     result=collect(db,out,fetcher=fixture,clock=lambda:datetime.now(timezone.utc),may_fetch=may_fetch)
                     collected.set()
                     return result
-                poller=NewsPolling(root,collector=scan,enabled=False)
+                poller=NewsPolling(root,collector=scan,enabled=False,clock=lambda:time.monotonic()+offset[0])
                 codes=[]
                 poller.start()
                 with paper_control.create_control(root,supervisor=paper_supervisor,port=0,announce=codes.append,news_poller=poller) as server:
@@ -60,6 +64,17 @@ def main():
                         expect(page.locator("#visibleCount")).to_contain_text("3 / 3")
                         expect(page.locator("#state")).to_contain_text("MẪU")
                         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                        # Next cycle fails before publishing a replacement.
+                        # Keep the old synthetic rows but mark all of them stale.
+                        old_stamp=page.locator("#freshness").text_content()
+                        failed.set();offset[0]+=300
+                        assert poller.step()
+                        page.locator("#refresh").click()
+                        expect(page.locator("#items")).to_contain_text("Nguồn cũ")
+                        expect(page.locator("#riskState")).to_have_text("Lỗi")
+                        expect(page.locator("#visibleCount")).to_contain_text("3 / 3")
+                        expect(page.locator("#freshness")).to_have_text(old_stamp)
+                        assert poller.status()["last_source_status"]=="error" and len(calls)==3
                         page.locator('#paper-app-nav [data-app-tab="settings"]').click()
                         expect(page.locator("#newsPollToggle")).to_have_text("Tạm dừng cập nhật")
                         page.locator("#lang").click()

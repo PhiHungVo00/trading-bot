@@ -354,3 +354,72 @@ def test_read_body_rejected_and_fully_delivered(service):
     assert call("/",method="GET",headers={"Content-Length":"5000"})[0]==400
     assert call("/",method="GET",headers={"Content-Length":"invalid"})[0]==400
     assert "redacted" in repr(_OpaqueCodes(["ephemeral"]))
+
+
+def test_failed_collection_preserves_only_stale_archived_headlines(tmp_path):
+    """A newer collector failure must not leave a fresh-looking bulletin."""
+    from datetime import datetime, timedelta, timezone
+    from tradebot.news_polling import NewsPolling
+    from tradebot.official_news import collect
+
+    now=datetime.now(timezone.utc)
+    earlier=(now-timedelta(seconds=1)).isoformat()
+    folder=tmp_path/"news"
+    folder.mkdir()
+    feed=folder/"feed.json"
+    archived={"schema_version":1, "generated_at":earlier, "source_status":"ok",
+              "sources":[{"source":"fed","status":"ok","accepted":1,"rejected":0,"last_success":earlier}],
+              "items":[{"id":"fixture","title":"Archived test headline","source":"Federal Reserve",
+                        "url":"https://www.federalreserve.gov/example.htm","observed_at":earlier,
+                        "published_at":earlier,"category":"macro","symbols":[], "is_synthetic":False}]}
+    feed.write_text(json.dumps(archived))
+    original=feed.read_bytes()
+    events=tmp_path/"events.json"
+    events.write_text(json.dumps({"schema_version":1,"as_of":earlier,"paper_only":True,
+        "is_synthetic":False,"symbol":"BTCUSDT","source_status":"ok",
+        "events":[{"item_id":"fixture","risk_level":"critical","status":"active"}]}))
+    attempted=[]
+    clock=[100.]
+    def fail(*args,**kwargs):
+        attempted.append(True)
+        raise OSError("simulated publication failure")
+    poller=NewsPolling(tmp_path,clock=lambda:clock[0],collector=fail,enabled=False)
+    codes=_OpaqueCodes()
+    with m.create_control(tmp_path,supervisor=Fake(),port=0,announce=codes.append,
+                          news_poller=poller,news_events=events) as server:
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        def call(path,body=None,token=None):
+            c=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=3)
+            h={"Origin":f"http://127.0.0.1:{server.server_port}","Content-Type":"application/json"}
+            if token:h["Authorization"]="Bearer "+token
+            try:
+                c.request("GET" if body is None else "POST",path,None if body is None else json.dumps(body),h)
+                r=c.getresponse()
+                return r.status,json.loads(r.read() or b"{}")
+            finally:c.close()
+        try:
+            token=call("/api/pair",{"code":codes[0]})[1]["session"]
+            assert call("/api/news")[0]==401
+            before=call("/api/news",token=token)[1]
+            assert before["state"]=="ok" and before["items"][0]["id"]=="fixture"
+            assert before["event_context"]["state"]=="ok"
+            call("/api/news/poll",{"enabled":True},token)
+            clock[0]+=300
+            assert poller.step() and attempted==[True] and feed.read_bytes()==original
+            status=call("/api/news/status",token=token)[1]
+            after=call("/api/news",token=token)[1]
+            assert status["last_source_status"]=="error"
+            assert after["state"]=="stale" and after["source_status"]=="error"
+            assert after["last_poll_failed_at"]==status["last_checked_at"]
+            assert after["generated_at"]==before["generated_at"] and after["age_seconds"]<600
+            assert after["items"]==before["items"] and after["sources"][0]["status"]=="stale"
+            assert after["event_context"]["state"]=="error" and after["event_context"]["items"]=={}
+            # A successful new cycle recovers, but not before the cooldown.
+            assert not poller.step()
+            def succeed(db,path,*,may_fetch):
+                return collect(db,path,offline=True)
+            poller.collector=succeed;clock[0]+=300
+            assert poller.step()
+            recovery=call("/api/news",token=token)[1]
+            assert recovery["state"]=="offline" and "last_poll_failed_at" not in recovery
+        finally:server.shutdown();thread.join(4);poller.close()

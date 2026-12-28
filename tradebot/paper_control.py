@@ -208,7 +208,10 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
                 if self.path == "/api/news/status":
                     return self.write(200, news_poller.status() if news_poller is not None else unprovisioned_status())
                 if self.path == "/api/news":
-                    return self.write(200, read_news(news_file, events_path=news_events, stale_after=news_stale_after))
+                    data = (news_poller.read_snapshot(events_path=news_events, stale_after=news_stale_after)
+                            if news_poller is not None else
+                            read_news(news_file, events_path=news_events, stale_after=news_stale_after))
+                    return self.write(200, data)
                 state = supervisor.status(root)
                 if self.path == "/api/status":
                     for mkt in state["markets"]:

@@ -102,3 +102,25 @@ def test_worker_threads_and_errors(tmp_path):
     p.close()
     assert p.status()["last_source_status"]=="error" and not p.status()["enabled"]
     with pytest.raises(ValueError):p.start()
+
+
+def test_interrupted_or_failed_attempt_keeps_archive_stale_after_restart(tmp_path):
+    folder=tmp_path/"news";folder.mkdir()
+    feed=folder/"feed.json"
+    t=(NOW-timedelta(seconds=60)).isoformat()
+    feed.write_text(json.dumps({"schema_version":1,"generated_at":t,"source_status":"ok","items":[]}))
+    p=NewsPolling(tmp_path,enabled=True,clock=lambda:100.,wall_clock=lambda:NOW)
+    # Advance through the previous snapshot's cooldown without sleeping.
+    p.clock=lambda:400.
+    def fail(db,out,*,may_fetch):
+        assert p.attempt_path.exists() and may_fetch()
+        raise OSError("failed before atomic publication")
+    p.collector=fail
+    assert p.step()
+    assert p.read_snapshot()["source_status"]=="error"
+    p.close()
+    r=NewsPolling(tmp_path,clock=lambda:500.,wall_clock=lambda:NOW+timedelta(seconds=5))
+    assert r.read_snapshot()["state"]=="error" and r.status()["next_in_seconds"]==295
+    assert r.status()["last_source_status"]=="error"
+    assert not r.step()
+    r.close()
