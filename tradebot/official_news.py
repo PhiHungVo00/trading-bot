@@ -28,6 +28,12 @@ MAX_SNAPSHOT = 512 * 1024
 HISTORY_DAYS = 14
 MIN_POLL = 300
 NETWORK_TIMEOUT = 12
+# IPv6 transport must be native public unicast: globally classified transition
+# addresses can encapsulate loopback/private IPv4 on a deployment's NAT route.
+_IPV6_LOCAL_OR_TRANSITION = tuple(ipaddress.ip_network(prefix) for prefix in (
+    "::/96", "::ffff:0:0/96", "64:ff9b::/96", "64:ff9b:1::/48",
+    "2001::/32", "2002::/16", "fec0::/10",
+))
 
 
 @dataclass(frozen=True)
@@ -79,8 +85,11 @@ def public_address(host):
         raise OSError("no publisher address")
     for peer in peers:
         ip = ipaddress.ip_address(peer)
-        if not ip.is_global or ip.is_multicast:
-            raise OSError("non-public publisher address")
+        if (not ip.is_global or ip.is_multicast or ip.is_reserved
+                or (isinstance(ip, ipaddress.IPv6Address) and
+                    (ip.scope_id is not None or ip.ipv4_mapped is not None
+                     or any(ip in block for block in _IPV6_LOCAL_OR_TRANSITION)))):
+            raise OSError("non-public or translated publisher address")
     return sorted(peers, key=lambda x: (":" in x, x))[0]
 
 

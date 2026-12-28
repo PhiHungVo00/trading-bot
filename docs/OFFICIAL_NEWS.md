@@ -35,9 +35,9 @@ SQLite chỉ lưu tiêu đề/link/dấu thời gian và trạng thái nguồn. 
 
 ## Bảo vệ và bằng chứng
 
-Client chỉ cho phép endpoint nguồn cố định với chứng chỉ TLS chuẩn, DNS một lần và từ chối IP private/special, pin IP kết nối, không proxy/redirect, giới hạn phản hồi 2 MiB, giới hạn cấp XML/số nút, chặn DTD/entity khai báo. Mỗi request dùng deadline đọc và timeout socket 12 giây; DNS còn tùy bộ phân giải hệ điều hành. Phản hồi không đọc thêm mã nhúng. HTTP không nhận đường dẫn/tệp/URL từ UI. Fixture HTTP trong test được đánh dấu synthetic khi tiêm transport kiểm thử; CLI không có cờ nhập fixture tùy ý.
+Client chỉ cho phép endpoint nguồn cố định với chứng chỉ TLS chuẩn, DNS một lần, từ chối IP private/special/reserved và IPv6 có scope, IPv4-mapped, dải NAT64/6to4/Teredo hoặc site-local; khi có một địa chỉ rủi ro trong tập DNS thì từ chối cả tập, pin IP public native đã kiểm, không proxy/redirect, giới hạn phản hồi 2 MiB, giới hạn cấp XML/số nút, chặn DTD/entity khai báo. Mỗi request dùng deadline đọc và timeout socket 12 giây; DNS còn tùy bộ phân giải hệ điều hành. Phản hồi không đọc thêm mã nhúng. HTTP không nhận đường dẫn/tệp/URL từ UI. Fixture HTTP trong test được đánh dấu synthetic khi tiêm transport kiểm thử; CLI không có cờ nhập fixture tùy ý.
 
-Mốc kiểm thật 28/12/2026 09:38:06 UTC: collector thử ba nguồn và báo **error, 0 bài**, ba nguồn chưa có last_success. Chưa xác định được lỗi DNS/TLS/HTTP từ lượt cũ; mã mới bổ sung mã lỗi tổng quát cho lần kiểm sau. Không dùng nguồn khác để né truy cập. Đây không phải bằng chứng có tin trực tiếp. Kiểm thử HTTP localhost có phân tích RSS thật, cơ sở dữ liệu SQLite và JSON thực; không phải giá/tin hiện tại.
+Mốc kiểm thật 28/12/2026 09:38:06 UTC: collector thử ba nguồn và báo **error, 0 bài**, ba nguồn chưa có last_success. Chưa xác định được lỗi DNS/TLS/HTTP từ lượt cũ; mã mới bổ sung mã lỗi tổng quát cho lần kiểm sau. Không dùng nguồn khác để né truy cập. Kiểm mock DNS xác nhận địa chỉ NAT64 có thể được Python phân loại is_global nhưng vẫn phải từ chối; đây là lớp phòng thủ, chưa chứng minh khai thác SSRF. Đây không phải bằng chứng có tin trực tiếp. Kiểm thử HTTP localhost có phân tích RSS thật, cơ sở dữ liệu SQLite và JSON thực; không phải giá/tin hiện tại.
 
 ```console
 python -m pytest -q tests/test_official_news.py

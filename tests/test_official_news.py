@@ -138,7 +138,11 @@ def dns(peer):
     return [(2,1,6,"",(peer,443))]
 
 
-@pytest.mark.parametrize("peer",["10.0.0.1","127.0.0.1","::1","169.254.169.254","100.64.0.1","224.0.0.1"])
+@pytest.mark.parametrize("peer",["10.0.0.1","127.0.0.1","::1","169.254.169.254","100.64.0.1","224.0.0.1","240.0.0.1",
+    "64:ff9b::7f00:1","64:ff9b::a00:1","64:ff9b:1::7f00:1","2002:7f00:1::1",
+    "2001:0:4136:e378:8000:63bf:3fff:fdd2","fec0::1","::ffff:10.0.0.1",
+    "::ffff:8.8.8.8","::8.8.8.8","2001:db8::1","ff02::1",
+    "2606:4700:4700::1111%eth0"])
 def test_non_public_dns(peer):
     with patch.object(news.socket,"getaddrinfo",return_value=dns(peer)), pytest.raises(OSError):
         news.public_address("www.federalreserve.gov")
@@ -258,3 +262,12 @@ def test_fetch_fixed_path():
     headers=conn.request.call_args.kwargs["headers"]
     assert headers["Accept-Encoding"]=="identity" and "Authorization" not in headers
     conn.close.assert_called_once()
+
+def test_native_public_ipv6_and_mixed_dns_fail_closed():
+    # Pure DNS fixtures: no sockets opened to these addresses.
+    public = "2606:4700:4700::1111"
+    with patch.object(news.socket,"getaddrinfo",return_value=dns(public)):
+        assert news.public_address("www.federalreserve.gov")==public
+    mixed = dns("8.8.8.8")+dns("64:ff9b::a00:1")
+    with patch.object(news.socket,"getaddrinfo",return_value=mixed), pytest.raises(OSError):
+        news.public_address("www.federalreserve.gov")
