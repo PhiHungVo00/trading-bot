@@ -155,3 +155,29 @@ def test_cli_routes_to_readonly_server_and_rejects_csv(tmp_path, monkeypatch):
     assert calls == [((p,),{"host":"127.0.0.1","port":8764})]
     assert cli.main(["dashboard","--futures-db",str(p),"--csv","unused.csv"]) == 2
     assert len(calls) == 1
+
+
+def test_price_chart_shows_recorded_marks_not_trade_prices_or_equity(tmp_path):
+    db = tmp_path / "paper.sqlite"
+    account(db)
+    s = read_futures_snapshot(db, now=T+7*H)
+    assert [p["price"] for p in s["price_curve"]] == [101, 101, 101, 102, 105, 99]
+    assert [p["timestamp"] for p in s["price_curve"]] == [(T+i*H).isoformat() for i in range(6)]
+    assert s["price_curve"][-1]["price"] == s["position"]["mark_price"]
+    assert all(set(p) == {"timestamp", "price"} for p in s["price_curve"])
+
+
+def test_price_curve_is_bounded_and_rejects_bad_marks():
+    from tradebot.futures_dashboard import _price_curve
+
+    with sqlite3.connect(":memory:") as c:
+        c.row_factory = sqlite3.Row
+        c.execute("CREATE TABLE futures_bars(stamp TEXT, mark TEXT)")
+        c.executemany("INSERT INTO futures_bars VALUES(?,?)", [
+            ((T+i*H).isoformat(), json.dumps([1,1,1,i+1,0])) for i in range(140)])
+        rows = _price_curve(c)
+        assert len(rows) == 120 and rows[0]["price"] == 21 and rows[-1]["price"] == 140
+        for mark in ([], [1, 1, 1, -1, 0]):
+            c.execute("UPDATE futures_bars SET mark=?", (json.dumps(mark),))
+            with pytest.raises(ValueError):
+                _price_curve(c)
