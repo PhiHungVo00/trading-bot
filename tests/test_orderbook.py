@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from tradebot.orderbook import (
-    BookReconciler, DepthDiff, DepthError, DepthRecorder, StreamReset,
+    BookReconciler, DepthError, DepthRecorder, StreamReset,
     capture_depth_snapshot, estimate_taker_fill, load_tape,
     parse_depth_diff, parse_depth_snapshot,
 )
