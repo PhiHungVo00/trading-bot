@@ -1,1 +1,16 @@
-{"id":"/","name":"Vua Cờ Bạc · Giao dịch mô phỏng","short_name":"Vua Cờ Bạc","lang":"vi","start_url":"/","scope":"/","display":"standalone","background_color":"#f5f7f2","theme_color":"#f5f7f2","icons":[{"src":"/icon192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/icon512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "id": "/",
+  "name": "Vua Cờ Bạc",
+  "short_name": "Vua Cờ Bạc",
+  "description": "Giao dịch mô phỏng",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffbf7",
+  "theme_color": "#fffbf7",
+  "icons": [
+    {"src": "/icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
