@@ -492,17 +492,17 @@ def test_visual_accessibility(size, view, launch, open_page, tmp_path, pytestcon
             elif view=="lab":
                 page.locator('#nav [data-app-tab="lab"]').click()
                 expect(page.locator("#run")).to_be_enabled()
-                controls=["#dataset","#run"]
+                controls=["#dataset","#run","#lang"]
             else:
                 page.locator('#nav [data-app-tab="news"]').click()
                 expect(page.locator("#refresh")).to_be_visible()
-                controls=["#query","#category","#symbol","#refresh"]
+                controls=["#query","#category","#symbol","#refresh","#lang"]
             assert_nav(page,mounted=view in ("lab","news"))
         measure(page,size[0],controls)
         axe(page,pytestconfig)
         # The release explicitly supports Vietnamese and English, not just English nav labels.
         if view in ("lab","news"):
-            toggle=page.get_by_role("button",name=re.compile("English|^EN$"))
+            toggle=page.get_by_role("button",name=re.compile("Switch language|English|^EN$",re.I))
             expect(toggle).to_be_visible()
             toggle.click()
         else:
@@ -510,8 +510,10 @@ def test_visual_accessibility(size, view, launch, open_page, tmp_path, pytestcon
         expect(page.locator("html")).to_have_attribute("lang","en")
         if view=="lab":
             expect(page.locator("#run")).to_have_text(re.compile("run|simulate|compare",re.I))
+            expect(page.get_by_role("heading",name="Compare strategies")).to_be_visible()
         elif view=="news":
             expect(page.locator("#refresh")).to_have_text(re.compile("refresh",re.I))
+            expect(page.get_by_role("heading",name="Market pulse")).to_be_visible()
         measure(page,size[0],controls)
         axe(page,pytestconfig)
 
@@ -536,7 +538,7 @@ def test_result_accessibility(size, view, launch, open_page, tmp_path, pytestcon
                 controls += ["#navSetup","#navResults"]
         else:
             expect(page.locator("#items")).to_contain_text("Fixture BTC")
-            controls=["#query","#category","#symbol","#refresh"]
+            controls=["#query","#category","#symbol","#refresh","#lang"]
         measure(page,size[0],controls)
         axe(page,pytestconfig)
 
