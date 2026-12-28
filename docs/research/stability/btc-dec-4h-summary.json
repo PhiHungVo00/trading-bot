@@ -1,0 +1,298 @@
+{
+  "mode": "paper-leverage-parameter-sensitivity",
+  "money": "simulated",
+  "exchange_orders": false,
+  "protocol": {
+    "version": "tradebot.futures-stability-v1",
+    "fast": [
+      6,
+      8,
+      10
+    ],
+    "slow": [
+      18,
+      24,
+      30
+    ],
+    "leverage": [
+      1,
+      2,
+      3,
+      5,
+      10
+    ],
+    "cost_multipliers": [
+      1,
+      2
+    ],
+    "base_config": {
+      "initial_cash": 10000.0,
+      "leverage": 1.0,
+      "allocation": 0.1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "maintenance_margin": 0.005,
+      "max_drawdown": 0.1
+    },
+    "warmup_bars": 30,
+    "min_evaluation_bars": 90,
+    "min_closed_trades": 30,
+    "max_dataset_bars": 5000,
+    "execution": "observed-lag-strict-next-open",
+    "observation_lag_seconds": 0,
+    "terminal_settlement": true,
+    "allocation_basis": "fraction of cash reserved for margin plus entry fee",
+    "subperiod_count": 3,
+    "primary_descriptive_reference": {
+      "fast": 8,
+      "slow": 24,
+      "leverage": 1,
+      "cost_multiplier": 1
+    }
+  },
+  "protocol_sha256": "11774b3c05cbd3c809ad308f7beaea2b0c31a8afb5c3c050669fccce48e1496d",
+  "market": {
+    "symbol": "BTCUSDT",
+    "declared_venue": "binance-usdm",
+    "interval": "4h",
+    "first_bar_open": "2026-12-01T00:00:00+00:00",
+    "last_bar_open": "2026-12-26T20:00:00+00:00",
+    "evaluation_first_bar_open": "2026-12-06T00:00:00+00:00",
+    "bars": 156,
+    "funding_events_supplied": 78,
+    "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6"
+  },
+  "inference": {
+    "status": "descriptive_only",
+    "selection_allowed": false,
+    "independent_validation": false,
+    "total_predeclared_cases": 90,
+    "sensitivity_cases_excluding_reference": 89,
+    "cases_with_insufficient_samples": 90,
+    "p_values": null,
+    "confidence_intervals": null
+  },
+  "reference": {
+    "fast": 8,
+    "slow": 24,
+    "leverage": 1,
+    "cost_multiplier": 1,
+    "causal_target_sha256": "9b1bc6d6ebecf1d4a929a1e49c933a32f3981a1f310f5cafceb7e3f97c0e8a6d",
+    "fee_bps": 5.0,
+    "slippage_bps": 5.0,
+    "initial_cash": 10000.0,
+    "initial_entry_notional_fraction_of_cash": 0.09995002498750626,
+    "evaluation_bars": 126,
+    "final_equity": 9860.439743909841,
+    "total_return": -0.013956025609015876,
+    "max_drawdown": 0.022373665588306012,
+    "fees_paid": 7.9610962302513855,
+    "funding_net": -0.756922814186482,
+    "funding_events_applied": 62,
+    "liquidations": 0,
+    "halt_reason": null,
+    "closed_trades": 8,
+    "wins": 3,
+    "losses": 5,
+    "break_even": 0,
+    "win_rate": 0.375,
+    "increasing_equity_bars": 60,
+    "decreasing_equity_bars": 65,
+    "unchanged_equity_bars": 1,
+    "consecutive_subperiods": [
+      {
+        "bars": 42,
+        "net_return": -0.010346703041330119,
+        "drawdown": 0.0115907992398108
+      },
+      {
+        "bars": 42,
+        "net_return": 0.0004980593632801789,
+        "drawdown": 0.007946564044678658
+      },
+      {
+        "bars": 42,
+        "net_return": -0.004143053466247992,
+        "drawdown": 0.01242950906252405
+      }
+    ],
+    "sample_status": "insufficient_samples",
+    "insufficient_reasons": [
+      "too_few_closed_trades"
+    ]
+  },
+  "summary": {
+    "cases": 90,
+    "positive_return_cases": 0,
+    "negative_return_cases": 90,
+    "zero_return_cases": 0,
+    "minimum_return": -0.11962157494962322,
+    "median_return": -0.04697034396074934,
+    "maximum_return": -0.008018645093843979,
+    "worst_drawdown": 0.12057695392781623,
+    "liquidation_cases": 18,
+    "halted_cases": 30,
+    "insufficient_sample_cases": 90
+  },
+  "parameter_neighborhoods_by_leverage_and_cost": [
+    {
+      "leverage": 1,
+      "cost_multiplier": 1,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.02174303651792675,
+      "median_return": -0.01633758013976494,
+      "maximum_return": -0.008018645093843979,
+      "worst_drawdown": 0.027685609727117255,
+      "liquidation_cases": 0,
+      "halted_cases": 0,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 1,
+      "cost_multiplier": 2,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.023316561530631996,
+      "median_return": -0.0179214387783444,
+      "maximum_return": -0.009617643302472056,
+      "worst_drawdown": 0.02884895373049711,
+      "liquidation_cases": 0,
+      "halted_cases": 0,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 2,
+      "cost_multiplier": 1,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.04315115571013883,
+      "median_return": -0.03255962999749096,
+      "maximum_return": -0.01603296588096015,
+      "worst_drawdown": 0.0547378300090664,
+      "liquidation_cases": 0,
+      "halted_cases": 0,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 2,
+      "cost_multiplier": 2,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.04621148376364159,
+      "median_return": -0.035660135472397436,
+      "maximum_return": -0.019194944579373097,
+      "worst_drawdown": 0.05697917143137507,
+      "liquidation_cases": 0,
+      "halted_cases": 0,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 3,
+      "cost_multiplier": 1,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.06422687567441865,
+      "median_return": -0.048663991181347455,
+      "maximum_return": -0.024042049309722424,
+      "worst_drawdown": 0.08116850346833443,
+      "liquidation_cases": 0,
+      "halted_cases": 0,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 3,
+      "cost_multiplier": 2,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.06868992248221861,
+      "median_return": -0.05321506134358156,
+      "maximum_return": -0.028731212667957307,
+      "worst_drawdown": 0.0844062903510835,
+      "liquidation_cases": 0,
+      "halted_cases": 0,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 5,
+      "cost_multiplier": 1,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.11962157494962322,
+      "median_return": -0.1000009565143769,
+      "maximum_return": -0.040040925439936315,
+      "worst_drawdown": 0.12057695392781623,
+      "liquidation_cases": 0,
+      "halted_cases": 6,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 5,
+      "cost_multiplier": 2,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.11386865491702103,
+      "median_return": -0.10304297798613338,
+      "maximum_return": -0.047677995025593,
+      "worst_drawdown": 0.11438813111244746,
+      "liquidation_cases": 0,
+      "halted_cases": 6,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 10,
+      "cost_multiplier": 1,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.09999999999999998,
+      "median_return": -0.09999999999999998,
+      "maximum_return": -0.09999999999999998,
+      "worst_drawdown": 0.10194638352460617,
+      "liquidation_cases": 9,
+      "halted_cases": 9,
+      "insufficient_sample_cases": 9
+    },
+    {
+      "leverage": 10,
+      "cost_multiplier": 2,
+      "cases": 9,
+      "positive_return_cases": 0,
+      "negative_return_cases": 9,
+      "zero_return_cases": 0,
+      "minimum_return": -0.09999999999999998,
+      "median_return": -0.09999999999999998,
+      "maximum_return": -0.09999999999999998,
+      "worst_drawdown": 0.10104937990350142,
+      "liquidation_cases": 9,
+      "halted_cases": 9,
+      "insufficient_sample_cases": 9
+    }
+  ],
+  "limitations": [
+    "Historical sensitivity, not independent holdout validation. No winner is selected.",
+    "Cases share historical prices and correlated signals; overlapping datasets are not independent studies.",
+    "No p-values or confidence intervals: assumptions for valid joint inference are not established.",
+    "A fixed margin budget fraction does not fix notional; higher leverage magnifies exposure.",
+    "Fill timing, fees, funding and liquidation use the simplified simulator, not actual exchange execution.",
+    "Sample counts screen sparse descriptions only. No historical result guarantees profits or loss limits."
+  ],
+  "input_file_sha256": "f0bba8dc051c6f57ab629579ee691ed6160f3c2f3ba50b02f4af58e2f58651d0"
+}

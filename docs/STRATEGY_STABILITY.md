@@ -73,3 +73,46 @@ Lưu báo cáo JSON riêng với từng tập dữ liệu/version code. Có th�
 tập đã thấy để kiểm độ nhạy kỹ thuật, nhưng dù bảng có đẹp cũng không phải
 bằng chứng lợi thế giao dịch thực tế. Kết quả tổng hợp bên dưới chỉ được viết
 sau khi đã khóa giao thức nói trên.
+
+## Kết quả chạy trên chính hai tập đã lưu
+
+Giao thức được lưu trong commit cục bộ `ce41a9c` trước khi thực thi ma trận.
+Cả 180 ca đều xuất, không loại ca thua hoặc đổi tham số sau khi thấy kết quả.
+Đây là dữ liệu lịch sử đã thu thập từ API công khai, không phải thử mới trên
+sàn hoặc một bộ dữ liệu forward chưa biết.
+
+- [90 ca BTC 100 ngày 1h (CSV)](research/stability/btc-100d-1h-cases.csv) ·
+  [tóm tắt và hash](research/stability/btc-100d-1h-summary.json)
+- [90 ca BTC tháng 12 4h (CSV)](research/stability/btc-dec-4h-cases.csv) ·
+  [tóm tắt và hash](research/stability/btc-dec-4h-summary.json)
+
+CSV lưu từng ca cùng số lệnh, phí, funding, mức sụt giảm và các phân đoạn,
+không chỉ kết quả thuận lợi; ô rỗng biểu thị giá trị null. JSON tóm tắt có
+danh mục đầy đủ, giới hạn, thông tin dữ liệu và kết quả của từng nhóm.
+
+### Đối chiếu trend 8/24, phí/trượt giá 5 bps mỗi bên
+
+Vốn 10.000 USDT giả lập, allocation 10%. Lợi nhuận đã tính chi phí.
+
+| Leverage | Net 100 ngày 1h | DD | Thắng / đóng | Net tháng 12 4h | DD | Thắng / đóng | Thanh lý tháng 12 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1x | +1,14% | 4,11% | 35/115 | −1,40% | 2,24% | 3/8 | 0 |
+| 2x | +2,17% | 8,07% | 35/115 | −2,78% | 4,44% | 3/8 | 0 |
+| 3x | −8,39% | 10,04% | 17/76 | −4,17% | 6,60% | 3/8 | 0 |
+| 5x | −7,72% | 10,43% | 7/37 | −10,78% | 10,87% | 2/7 | 0 |
+| 10x | −4,76% | 10,16% | 4/17 | −10,00% | 10,19% | 0/1 | 1 |
+
+- Tập 100 ngày: 17/90 dương, 73/90 âm, 59/90 dừng theo drawdown.
+  Cả 45/45 ca với chi phí stress đều âm. Không ca nào thanh lý trong tập này.
+  Có 19/90 ca dưới ngưỡng mẫu mô tả. Ngay ca 1x dương đối chiếu có 1.209
+  nến giảm vốn trên 2.370 nến đánh giá; tỷ lệ thắng lệnh chỉ 30,43%.
+- Tập 4h: 90/90 ca âm, 18/90 thanh lý (cả 18 ca ở 10x), 30/90 dừng do
+  drawdown hoặc thanh lý. Mọi ca có ít hơn 30 giao dịch đóng.
+  Mức 10% chỉ là lệnh dừng theo quan sát; có ca drawdown tới 12,06%.
+- Không đánh giá 180 ca như 180 quan sát độc lập: hai tập chồng lấn và nhiều
+  tham số chia sẻ tín hiệu. Không dùng ca có kết quả cao nhất để chốt cấu hình.
+
+**Kết luận:** phép kiểm này cho thấy tăng đòn bẩy không tạo tỷ lệ thắng cao
+hơn hay xóa thua lỗ. Đòn bẩy và điều kiện chi phí làm thay đổi mạnh đường
+vốn. Không có chứng cứ cho bot lãi liên tục, không lỗ hay đòn bẩy sinh lời
+bền vững. Các kết quả chỉ đúng với mô phỏng và hai tập lịch sử đã mô tả.
