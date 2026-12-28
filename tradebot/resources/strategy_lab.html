@@ -6,35 +6,227 @@
 <title>Vua Cờ Bạc · Strategy Lab</title>
 <link rel="icon" href="data:,">
 <style>
-:root{font:15px/1.5 system-ui,sans-serif;color:#18322c;background:#f5f7f2;--blue:#176b53;--line:#d8e4dc;--green:#08734e;--red:#a23d3d}
-*{box-sizing:border-box}body{margin:0}html{scroll-padding-bottom:80px}header{background:#18322c;color:white;padding:21px max(20px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:850;letter-spacing:.025em;font-size:20px}.brand small{font-size:13px}small,.muted{color:#52665e}.brand small{color:#bbe2c4;display:block;font-weight:500}.badge{border:1px solid #8cb59a;color:#d9f7e0;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:bold}.wrap{max-width:1200px;padding:24px;margin:auto}h1{font-size:clamp(26px,3vw,36px);margin:0 0 4px}h2{font-size:20px;line-height:1.25;margin:0 0 12px}h3{font-size:15px;margin:0 0 10px}p{margin:6px 0 14px}
-.layout{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fffefa;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #18322c0b}
-label{display:block;font-weight:600;margin-bottom:7px}input,select,button{font:inherit;min-height:44px}input[type=number],select{border:1px solid #acbdb0;border-radius:8px;color:#18322c;background:white;padding:9px;width:100%}input[type=checkbox]{min-height:unset;width:20px;height:20px;accent-color:var(--blue);margin:0 10px 0 0}input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #76ba9c;outline-offset:3px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.check{display:flex;align-items:center;min-height:44px;margin:0}.options{border-bottom:1px solid var(--line);padding:8px 0 12px}.options:last-child{border:0}.params{padding-left:30px}.params label{font-size:13px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.hero-text{min-width:0}.heading p{margin-bottom:0}.hero-mascot{flex:0 0 85px;width:85px;height:85px}.hint{border-left:3px solid #5e9877;background:#e3f2e7;border-radius:4px;padding:10px 12px;overflow-wrap:anywhere}.run{border:0;background:var(--blue);color:white;font-weight:bold;border-radius:10px;padding:10px 16px;cursor:pointer;width:100%}.run:disabled{opacity:.55;cursor:wait}.subtle{border:1px solid var(--line);border-radius:10px;background:white;color:var(--blue);padding:8px 13px}.status{margin-top:12px;font-size:14px}.warn{color:var(--red);font-weight:600}.empty{display:grid;place-items:center;text-align:center;min-height:300px;color:#52665e}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.value{font-size:24px;font-weight:800;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.metrics{display:grid;grid-template-columns:1fr auto;gap:5px;margin-top:9px;font-size:13px}.metrics span:nth-child(even){text-align:right;font-weight:650;overflow-wrap:anywhere}.dots{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}.swatch{display:inline-block;height:10px;width:10px;border-radius:50%;margin-right:6px}.chart{display:block;width:100%;height:auto;min-height:160px}.caption{font-size:12px;color:#52665e}.labels{display:flex;justify-content:space-between;gap:8px}.hash{font-family:monospace;overflow-wrap:anywhere;font-size:11px}.foot{color:#52665e;font-size:13px;margin-bottom:20px}.hide{display:none}
-@media(max-width:760px){.hero-mascot{width:65px;height:65px;flex-basis:65px}.wrap{padding:16px}.layout{display:block}.panel{padding:16px}.grid{grid-template-columns:1fr}.row{gap:9px}.empty{min-height:200px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+:root {
+  color-scheme: light;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  --bg: #fffbf7;
+  --surface: #fffefc;
+  --ink: #352d43;
+  --muted: #62576e;
+  --accent: #7654a6;
+  --accent-text: #64428e;
+  --accent-ink: #fff;
+  --wash: #f1eaf9;
+  --peach: #fff4eb;
+  --line: #e1d6e7;
+  --control-line: #93849e;
+  --good: #216242;
+  --mint: #e7f4ec;
+  --danger: #942d48;
+  --red: #fbe9ee;
+  --caution: #744418;
+  --amber: #fff0dd;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #211b28;
+  --surface: #2c2435;
+  --ink: #faf0fc;
+  --muted: #d3c3dc;
+  --accent: #ceb2f2;
+  --accent-text: #e0c9ff;
+  --accent-ink: #30223f;
+  --wash: #3b2d4c;
+  --peach: #3b2930;
+  --line: #584761;
+  --control-line: #a791b2;
+  --good: #a0e7bd;
+  --mint: #263e33;
+  --danger: #ffabbc;
+  --red: #4e2937;
+  --caution: #ffcf9e;
+  --amber: #493327;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px max(16px, calc((100% - 1152px) / 2));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.brand { min-width: 0; font-size: 19px; font-weight: 800; letter-spacing: -.025em }
+.brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: normal }
+.headerActions { display: flex; gap: 8px; align-items: center }
+.badge, .pill {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--wash);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.langBtn, .subtle {
+  background: var(--surface);
+  color: var(--accent-text);
+  border: 1px solid var(--control-line);
+  font-weight: 700;
+}
+.langBtn { min-width: 44px }
+main { max-width: 1200px; margin-inline: auto; padding: 22px 24px }
+h1, h2, h3 { margin: 0; line-height: 1.2; overflow-wrap: anywhere }
+h1 { font-size: clamp(26px, 4vw, 42px); letter-spacing: -.035em }
+h2 { font-size: 20px; letter-spacing: -.018em }
+h3 { font-size: 15px }
+p { margin: 6px 0 }
+.muted { color: var(--muted) }
+.studio-intro {
+  padding: 23px 25px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(105deg, var(--peach), var(--wash));
+}
+.studio-intro p { margin: 7px 0 0; max-width: 62ch; color: var(--muted) }
+.panel {
+  min-width: 0;
+  padding: 18px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+input, select, button, summary, a { font: inherit }
+input, select, button { min-height: 44px }
+input:not([type=checkbox]), select, button {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+input:not([type=checkbox]), select { width: 100%; background: var(--surface); color: var(--ink) }
+input::placeholder { color: var(--muted); opacity: 1 }
+button { cursor: pointer }
+button:disabled { opacity: .55; cursor: default }
+:where(input, select, button, summary, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+html body.paper-app-mounted > header { background: var(--surface); color: var(--ink); border-color: var(--line) }
+html body.paper-app-mounted > header .brand small { color: var(--muted) }
+html body.paper-app-mounted > header :is(.langBtn, .badge, .pill) {
+  background: var(--wash);
+  color: var(--accent-text);
+  border-color: var(--control-line);
+}
+html #paper-app-nav { background: var(--surface); border-color: var(--line) }
+html #paper-app-nav .paper-app-link { color: var(--muted) }
+html #paper-app-nav .paper-app-link[aria-current=page] { background: var(--wash); color: var(--accent-text) }
+html #paper-app-nav a:focus-visible { outline-color: var(--accent) }
+@media (max-width: 760px) {
+  main { padding: 14px 12px }
+  .studio-intro { padding: 17px 14px; margin-bottom: 12px }
+  .studio-intro p { font-size: 13px }
+  .panel { padding: 14px; margin-bottom: 10px }
+}
+@media (prefers-contrast: more) {
+  :root, :root.dark { --line: var(--control-line); --muted: var(--ink) }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; animation: none; transition: none }
+}
 
-.quickHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.quickHead h2{margin:2px 0 0}.eyebrow{font-size:11px;letter-spacing:.08em;font-weight:700;color:#176b53}.sectionLabel{margin-top:14px}.choiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 10px}.choice{border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#f5f7f2;font-size:13px}.choice:has(input:checked){background:#e3f2e7;border-color:#76ba9c}.choice label{margin:0;min-height:44px;line-height:1.25;cursor:pointer}.choice input{flex:0 0 20px}.advanced{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:0 11px;background:#f9fbf7}.advanced summary{font-weight:650;font-size:13px;min-height:44px;display:list-item;padding:12px 0;cursor:pointer}.advanced[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}.advanced .row{margin-top:10px}.paramBlock{padding:8px 0;border-bottom:1px solid var(--line)}.advanced .paramBlock:last-of-type{border:0}.paramBlock h3{margin-bottom:4px}.subtle{white-space:nowrap}.card details{margin-top:8px;border-top:1px solid var(--line);font-size:13px}.card summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:650}.localNav{display:none}#localNav{display:none}
-@media(max-width:760px){body{padding-bottom:68px}header{padding:14px 16px}.wrap{padding-top:12px}.heading{margin-bottom:12px}.heading h1{font-size:25px}.heading p{font-size:13px}.panel{margin-bottom:11px}.quick{padding:14px}.quick h2{font-size:18px}.quickHead .subtle{font-size:13px;padding:8px 11px}.quick .hint{font-size:12px;margin:7px 0 12px}.quick label{font-size:13px}.quick .row{gap:8px}.quick .caption{margin:7px 0}.header .badge{font-size:11px}#localNav{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;justify-content:center;gap:8px;border-top:1px solid var(--line);background:#fffefa;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#localNav button{flex:1;min-height:46px;border:0;border-radius:10px;background:#f0f4ed;color:#52665e;font-weight:750}#localNav button.navActive{background:#e3f2e7;color:#176b53}#localNav button:disabled{opacity:.45}.resultMode #configPane{display:none}.setupMode #output{display:none}.resultMode .heading p{font-size:12px}.grid{gap:8px}.card{padding:12px}.card .value{font-size:22px}.metrics{font-size:13px}.foot{margin-bottom:10px}}
-.headerActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.langBtn{border:1px solid #8cb59a;background:transparent;color:white;border-radius:9px;min-height:44px;min-width:44px;cursor:pointer;font-weight:700}.langBtn:focus-visible{outline:3px solid #9be4b8}
+html { scroll-padding-top: 76px; scroll-padding-bottom: 82px }
+.layout { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); gap: 16px; align-items: start }
+.quickHead { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px }
+.quickHead h2 { margin-top: 3px }
+.eyebrow { color: var(--accent-text); font-size: 11px; font-weight: 750; letter-spacing: .06em }
+label { display: block; font-weight: 650; font-size: 13px }
+label[for] { margin-bottom: 5px }
+.sectionLabel { margin: 15px 0 6px }
+.hint {
+  background: var(--wash);
+  border-inline-start: 3px solid var(--accent);
+  padding: 9px 10px;
+  margin: 9px 0 11px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.choiceGrid, .row, .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.choice {
+  background: var(--bg);
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+}
+.choice:has(input:checked) { border-color: var(--accent); background: var(--wash) }
+.choice label { display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 5px 7px; line-height: 1.2; cursor: pointer }
+.choice:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
+.choice input { flex: 0 0 17px; width: 17px; min-height: 0; height: 17px; margin: 0; accent-color: var(--accent) }
+.advanced { margin: 10px 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg) }
+.advanced[open] { padding-bottom: 10px }
+summary { min-height: 44px; padding: 11px 0; font-size: 13px; font-weight: 700; cursor: pointer }
+.advanced[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 9px }
+.paramBlock + .paramBlock { border-top: 1px solid var(--line); padding-top: 8px }
+.paramBlock h3, .quick > h2 { margin-bottom: 8px }
+.run {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  width: 100%;
+  font-weight: 750;
+}
+.status { margin-top: 9px; color: var(--muted); font-size: 13px }
+.warn, .negative { color: var(--danger) }
+.positive { color: var(--good) }
+.empty { display: grid; place-items: center; text-align: center; min-height: 200px; background: var(--peach); color: var(--muted) }
+.empty h2 { color: var(--ink) }
+.hide, #localNav { display: none }
+#results > .panel > h2 { margin-bottom: 7px }
+.card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg) }
+.value { font-size: 24px; font-weight: 780; font-variant-numeric: tabular-nums }
+.metrics { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; margin-top: 8px; font-size: 13px; overflow-wrap: anywhere }
+.metrics span:nth-child(even) { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums }
+.card details { margin-top: 7px; border-top: 1px solid var(--line) }
+.dots { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px }
+.chart { display: block; width: 100%; height: auto; min-height: 155px }
+.caption, .foot { color: var(--muted); font-size: 13px }
+.hash { color: var(--muted); font: 12px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; margin-block: 10px }
+@media (max-width: 1030px) { .layout { grid-template-columns: minmax(0, 310px) minmax(0, 1fr) } }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 760px) {
+  .layout { display: block }
+  body:not(.paper-app-mounted) main { padding-bottom: calc(76px + env(safe-area-inset-bottom)) }
+  #localNav {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+  }
+  #localNav button { flex: 1; min-height: 44px; color: var(--muted); background: var(--bg); font-weight: 750 }
+  #localNav button.navActive { color: var(--accent-text); background: var(--wash); border-color: var(--accent) }
+  .resultMode #configPane, .setupMode #output { display: none }
+}
+@media (max-width: 680px) {
+  html { scroll-padding-bottom: calc(138px + env(safe-area-inset-bottom)) }
+  html body.paper-app-mounted:has(#localNav) > main { padding-bottom: calc(142px + env(safe-area-inset-bottom)) }
+}
 </style>
 </head>
 <body><header><div class="brand">Vua Cờ Bạc <small>Phòng thử chiến lược · Paper Lab</small></div><div class="headerActions"><span class="badge">MÔ PHỎNG · KHÔNG LỆNH THẬT</span><button type="button" id="lang" class="langBtn" aria-label="Switch language">EN</button></div></header>
-<main class="wrap"><div class="heading"><div class="hero-text"><h1>So sánh chiến lược</h1><p class="muted">Thử cùng dữ liệu và cùng vốn ảo. Kết quả lịch sử, không phải tín hiệu giao dịch tương lai.</p></div><svg class="hero-mascot" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
-  <ellipse cx="48" cy="84" rx="31" ry="5" fill="#dce9dd"/>
-  <path d="M21 61c-6 1-11 6-10 11 1 4 6 6 11 3l8-5M75 61c6 1 11 6 10 11-1 4-6 6-11 3l-8-5" fill="#c5e5ca" stroke="#285c4a" stroke-width="2.5" stroke-linecap="round"/>
-  <rect x="24" y="58" width="48" height="24" rx="15" fill="#b7dcbf" stroke="#285c4a" stroke-width="2.5"/>
-  <path d="M36 78v5m24-5v5" stroke="#285c4a" stroke-width="3" stroke-linecap="round"/>
-  <rect x="14" y="29" width="68" height="42" rx="20" fill="#a8d6b6" stroke="#285c4a" stroke-width="2.5"/>
-  <rect x="21" y="35" width="54" height="30" rx="15" fill="#fff9e9" stroke="#285c4a" stroke-width="2"/>
-  <path d="M18 42v14m60-14v14" stroke="#e7f2dc" stroke-width="3" stroke-linecap="round"/>
-  <path d="m32 31-3-20 11 7 8-12 8 12 11-7-3 20z" fill="#f7d581" stroke="#936b35" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M35 25h26" stroke="#c88e45" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="37" cy="48" r="3.5" fill="#18322c"/><circle cx="59" cy="48" r="3.5" fill="#18322c"/>
-  <ellipse cx="30" cy="55" rx="4" ry="2.5" fill="#f2a5a5"/><ellipse cx="66" cy="55" rx="4" ry="2.5" fill="#f2a5a5"/>
-  <path d="M44 54q4 4 8 0" stroke="#285c4a" stroke-width="2.2" stroke-linecap="round"/>
-  <rect x="41" y="72" width="14" height="5" rx="2.5" fill="#fff9e9" stroke="#569574" stroke-width="1.5"/>
-</svg></div>
+<main class="wrap"><div class="studio-intro"><div class="hero-text"><h1>So sánh chiến lược</h1><p class="muted">Thử cùng dữ liệu và cùng vốn ảo. Kết quả lịch sử, không phải tín hiệu giao dịch tương lai.</p></div></div>
 <div class="layout"><section id="configPane">
 <form id="form" novalidate>
 <div class="panel quick"><div class="quickHead"><div><span class="eyebrow">CHẠY THỬ NHANH</span><h2>Thiết lập mô phỏng</h2></div><button type="button" id="preset" class="subtle">Mặc định</button></div><label for="dataset">1. Dữ liệu &amp; thị trường</label><select id="dataset" required></select><p id="datasetInfo" class="hint" role="status">Đang tải dữ liệu cục bộ…</p>
@@ -52,10 +244,10 @@ label{display:block;font-weight:600;margin-bottom:7px}input,select,button{font:i
 <nav id="localNav" aria-label="Các bước Strategy Lab"><button type="button" id="navSetup" class="navActive" aria-current="step">Thiết lập</button><button type="button" id="navResults" disabled>Kết quả</button></nav>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), colors=['#176b53','#2d5fab','#a25e19','#704695'];
+const $=id=>document.getElementById(id), colors=['#7654a6','#286c92','#9a5725','#97517e'], darkColors=['#ceacf3','#91d0ed','#ffc18b','#f4add9'];
 const TEXT={"Phòng thử chiến lược · Paper Lab":"Paper Strategy Lab","MÔ PHỎNG · KHÔNG LỆNH THẬT":"SIMULATION · NO REAL ORDERS","So sánh chiến lược":"Compare strategies","Thử cùng dữ liệu và cùng vốn ảo. Kết quả lịch sử, không phải tín hiệu giao dịch tương lai.":"Use the same data and virtual capital. Historical results, not future trading signals.","CHẠY THỬ NHANH":"QUICK PAPER REPLAY","Thiết lập mô phỏng":"Simulation setup","Mặc định":"Reset defaults","1. Dữ liệu & thị trường":"1. Data & market","Đang tải dữ liệu cục bộ…":"Loading local data…","2. Quy tắc muốn so sánh":"2. Strategies to compare","Tham số chiến lược & làm nóng":"Strategy parameters & warmup","Số nến làm nóng (tự tính nếu trống)":"Warmup candles (automatic if blank)","Tự tính":"Automatic","Chạy thử ngay":"Run quick replay","3. Vốn & rủi ro":"3. Capital & risk","Chi phí & ký quỹ nâng cao":"Advanced costs & margin","5 bps = 0,05%. Phí và trượt giá tính mỗi bên.":"5 bps = 0.05%. Fees and slippage apply on each side.","Chạy so sánh":"Run comparison","Chọn một hoặc nhiều chiến lược.":"Select one or more strategies.","Kết quả mô phỏng":"Simulation results","Chưa chạy so sánh":"No comparison yet","Chọn dữ liệu và chiến lược, sau đó bấm “Chạy mô phỏng”.":"Choose data and strategies, then run a paper replay.","Đường vốn":"Equity curve","So sánh đường vốn giả lập":"Compare simulated equity curves","Điểm hiển thị lấy mẫu; số liệu bên dưới tính trên toàn bộ nến. Vị thế còn mở được định giá cuối kỳ.":"Chart points are sampled; metrics use all candles. Open positions are marked at the end.","Kết quả từng chiến lược":"Results by strategy","Giữ đúng thứ tự đã chọn, không xếp hạng hay tự kích hoạt.":"In selection order; no ranking or automatic activation.","Dữ liệu và giới hạn":"Data & limitations","Phí và funding tính trong mô hình. Số lệnh ít không chứng minh tỷ lệ thắng ổn định. Giai đoạn lịch sử không bảo đảm lợi nhuận tương lai, ngay cả khi toàn bộ lệnh đóng có lãi.":"Fees and funding are included in the model. Few trades cannot establish a stable win rate. Historical results do not guarantee future profits, even when every closed trade is profitable.","Tải kết quả JSON":"Download JSON results","Không dùng tài khoản sàn, không lấy dữ liệu mới, không lưu lệnh hay thông tin xác thực. Tệp dữ liệu riêng phải được nạp khi chủ máy khởi động.":"No exchange account, new market fetch, order storage or credentials. The host must load private data files at startup.","Các bước Strategy Lab":"Strategy Lab steps","Thiết lập":"Setup","Kết quả":"Results","Mua và giữ":"Buy and hold","Giao cắt SMA":"SMA crossover","Hồi quy RSI":"RSI mean reversion","Theo xu hướng SMA":"SMA trend","Luôn Long":"Always long","Luôn Short":"Always short","Giữ tiền mặt":"Hold cash","SMA nhanh":"Fast SMA","SMA chậm":"Slow SMA","Chu kỳ RSI":"RSI period","Quá bán":"Oversold","Quá mua":"Overbought","Vốn ảo":"Virtual capital","Phân bổ (%)":"Allocation (%)","Phí mỗi bên (bps)":"Fee per side (bps)","Trượt giá (bps)":"Slippage (bps)","Giá trị tối thiểu":"Minimum notional","Đòn bẩy (x)":"Leverage (x)","Ký quỹ duy trì (%)":"Maintenance margin (%)","Ngưỡng giảm vốn (%)":"Drawdown threshold (%)","Dữ liệu mẫu · không phải giá thật.":"Synthetic sample · not actual prices.","File chưa xác thực nguồn.":"User-supplied file; source unverified.","nến":"candles","vốn ảo":"virtual capital","phân bổ":"allocation","ngưỡng giảm vốn":"drawdown threshold","Không bảo đảm giới hạn lỗ.":"Loss limits are not guaranteed.","Đòn bẩy 1–10x. Ngưỡng giảm vốn không bảo đảm chặn lỗ; tăng đòn bẩy có thể thanh lý.":"Leverage 1–10x. Drawdown thresholds cannot guarantee a loss limit; higher leverage can cause liquidation.","Spot không bán khống hoặc đòn bẩy. Vốn và phân bổ đều là tiền ảo.":"Spot has no short selling or leverage. Capital and allocation are simulated.","DỮ LIỆU GIẢ":"SYNTHETIC DATA","FILE CỤC BỘ":"LOCAL FILE","Vốn cuối":"Final equity","Sụt giảm tối đa":"Maximum drawdown","Lệnh thắng / đóng":"Wins / closed trades","Tỷ lệ thắng":"Win rate","Thanh lý":"Liquidation","Dừng rủi ro":"Risk halt","Giảm vốn":"Drawdown","Chi tiết phí, funding, vị thế":"Fees, funding and position details","Phí":"Fees","Funding ròng":"Net funding","Vị thế còn mở":"Open position","Có":"Yes","Không":"No","Mẫu ít hơn 30 lệnh đã đóng.":"Fewer than 30 closed trades in the sample.","Chỉ mô tả lịch sử, chưa kiểm định độc lập.":"Descriptive history, not independent validation.","SHA-256 dữ liệu:":"Data SHA-256:","Cấu hình đã đổi; chạy lại để xem kết quả.":"Settings changed; run again to see results.","Đang chạy mô phỏng…":"Running paper replay…","Chọn ít nhất một chiến lược.":"Select at least one strategy.","Không chạy được. Kiểm tra vốn, đòn bẩy, ngưỡng và số nến làm nóng.":"Replay could not run. Check capital, leverage, risk limits and warmup.","Hoàn thành. Đây là kết quả mô phỏng.":"Done. These are simulated results.","Đã đặt lại tham số mặc định mô phỏng.":"Paper settings reset to defaults.","Mẫu giả lập":"Synthetic sample","Không đọc được danh sách dữ liệu.":"Unable to load the dataset catalog."};
 const REVERSE=Object.fromEntries(Object.entries(TEXT).map(([v,e])=>[e,v]));
-let language='vi';try{if(localStorage.getItem('paperlab.ui.language')==='en')language='en'}catch{}
+let language='vi';try{document.documentElement.classList.toggle('dark',localStorage.getItem('paper-look')==='dark');if(localStorage.getItem('paperlab.ui.language')==='en')language='en'}catch{}
 const tr=text=>{if(typeof text!=='string')return text;return language==='en'?(TEXT[text]||text):(REVERSE[text]||text)};
 function translateTree(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(['SCRIPT','STYLE'].includes(node.parentElement?.tagName))continue;const raw=node.nodeValue,trim=raw.trim();if(trim){const translated=tr(trim);if(translated!==trim)node.nodeValue=raw.replace(trim,translated)}}for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const attr of ['aria-label','placeholder'])if(e.hasAttribute(attr))e.setAttribute(attr,tr(e.getAttribute(attr)))}
 function displayLanguage(next){language=next==='en'?'en':'vi';document.documentElement.lang=language;try{localStorage.setItem('paperlab.ui.language',language)}catch{};translateTree();$('lang').textContent=language==='en'?'VI':'EN';$('lang').setAttribute('aria-label',language==='en'?'Switch to Vietnamese':'Chuyển sang tiếng Anh');if(catalog){const d=selected();if(d){localizeDataset(d);quickSummary();for(const opt of $('dataset').options){const item=catalog.datasets.find(x=>x.id===opt.value);if(item)opt.textContent=optionLabel(item)} }}if(last){const wasResult=document.body.classList.contains('resultMode');show(last,false);mobileView(wasResult)}}
@@ -99,10 +291,10 @@ function show(report,scroll=true){
  const cards=$('cards');cards.replaceChildren();const legend=$('legend');legend.replaceChildren();
  const chart=$('chart');chart.replaceChildren();const w=Math.max(230,Math.round(chart.getBoundingClientRect().width)),left=66,right=w-12;chart.setAttribute('viewBox','0 0 '+w+' 260');
  const points=report.results.flatMap(r=>r.equity_curve.map(p=>p[1]));let low=Math.min(...points),high=Math.max(...points);if(low===high){low*=.995;high*=1.005;}
- const y=v=>16+(high-v)/(high-low)*209;const xStart=svg('text',{x:left,y:249,'font-size':11,fill:'#52665e'}),xEnd=svg('text',{x:right,y:249,'text-anchor':'end','font-size':11,fill:'#52665e'});xStart.textContent=report.input.first_bar_open.slice(0,10);xEnd.textContent=report.input.last_bar_open.slice(0,10);chart.append(xStart,xEnd);
- for(let j=0;j<=4;j++){const yp=16+j*209/4;chart.append(svg('line',{x1:left,y1:yp,x2:right,y2:yp,stroke:'#d8e4dc'}));const t=svg('text',{x:left-6,y:yp+4,'text-anchor':'end','font-size':12,fill:'#52665e'});t.textContent=fmt(high-j*(high-low)/4);chart.append(t);}
+ const y=v=>16+(high-v)/(high-low)*209;const xStart=svg('text',{x:left,y:249,'font-size':11,fill:'var(--muted)'}),xEnd=svg('text',{x:right,y:249,'text-anchor':'end','font-size':11,fill:'var(--muted)'});xStart.textContent=report.input.first_bar_open.slice(0,10);xEnd.textContent=report.input.last_bar_open.slice(0,10);chart.append(xStart,xEnd);
+ for(let j=0;j<=4;j++){const yp=16+j*209/4;chart.append(svg('line',{x1:left,y1:yp,x2:right,y2:yp,stroke:'var(--line)'}));const t=svg('text',{x:left-6,y:yp+4,'text-anchor':'end','font-size':12,fill:'var(--muted)'});t.textContent=fmt(high-j*(high-low)/4);chart.append(t);}
  for(const [i,r] of report.results.entries()){
-  const title=names[r.strategy.name]||r.strategy.name,c=colors[i];
+  const title=names[r.strategy.name]||r.strategy.name,c=(document.documentElement.classList.contains('dark')?darkColors:colors)[i];
   const path=r.equity_curve.map(([_,value],j)=>(j?'L':'M')+(left+j*(right-left)/(r.equity_curve.length-1)).toFixed(2)+' '+y(value).toFixed(2)).join(' ');
   chart.append(svg('path',{d:path,stroke:c,'stroke-width':2.6,fill:'none','stroke-linejoin':'round'}));
   const leg=el('span');const dot=el('i');dot.className='swatch';dot.style.background=c;leg.append(dot,document.createTextNode(tr(title)));legend.append(leg);
