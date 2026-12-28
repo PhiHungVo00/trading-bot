@@ -10,7 +10,7 @@ python -m tradebot futures demo --strategy always-short --json
 python -m tradebot futures research --synthetic --train-bars 120 --test-bars 40 --json
 ```
 
-240 nến của ví dụ là **dữ liệu giả lập**, không phải lịch sử BTC. Mark trong ví dụ bằng giá giao dịch và funding là số giả dùng để kiểm tra đường tính. Vốn là **đơn vị tiền định giá ảo**, không tự quy đổi sang VND. Không dùng kết quả ví dụ làm bằng chứng lợi nhuận. Dashboard và sổ SQLite tại các lệnh `dashboard`, `paper`, `watch` vẫn là **spot**, không phải một tài khoản futures.
+240 nến của ví dụ là **dữ liệu giả lập**, không phải lịch sử BTC. Mark trong ví dụ bằng giá giao dịch và funding là số giả dùng để kiểm tra đường tính. Vốn là **đơn vị tiền định giá ảo**, không tự quy đổi sang VND. Không dùng kết quả ví dụ làm bằng chứng lợi nhuận. Dashboard và sổ SQLite tại các lệnh `dashboard`, `paper`, `watch` (không có tiền tố `futures`) vẫn là **spot**. Sổ theo dõi hợp đồng nằm riêng trong [futures watch](FUTURES_WATCH.md).
 
 ## Kiểm lại với dữ liệu hợp đồng, không dùng nến spot thay thế
 

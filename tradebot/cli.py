@@ -96,8 +96,12 @@ def _report(result, emit_json):
 
 def _execute(a):
     if a.cmd == "futures":
-        from .futures_cli import execute
-        _report(execute(a), a.json)
+        if a.futures_mode in ("watch", "status", "halt", "resume"):
+            from .futures_watch_cli import execute
+            execute(a, _report)
+        else:
+            from .futures_cli import execute
+            _report(execute(a), a.json)
         return
     from .data import INTERVALS, fetch_candles, load_csv, load_demo, save_csv
     if a.cmd == "fetch":

@@ -10,3 +10,6 @@ run/
 *.db
 .env
 .env.*
+
+*.ndjson
+*.ndjson.errors.log
