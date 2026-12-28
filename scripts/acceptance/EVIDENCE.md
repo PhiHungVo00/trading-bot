@@ -9,15 +9,23 @@ This records a draft test pass, not a release approval.
   local Git tree `4f69b0608dc440a60ecefc3ebec8a2652cd185cb`.
 - Chromium 158.0.8127.0, Playwright 1.62.0 (hash-locked), axe-core 4.10.3
   (verified tarball and JS digests). Python 3.12, pytest 9.2.0.
-- First independent controller test confirmed 3/3 widths on real installed
+- Final exact-tree rerun after fixing harness selectors: **26/32 passed,
+  6 failed**. No skipped tests: 8/8 dashboard+wheel, 9/9 functional,
+  9/15 visual accessibility. Tests run in the three documented disjoint shards.
+- Baseline wheel SHA-256:
+  `67e10a44c75d4c1a7e5f57f54dd7c24255c19fb845f88e8e30316d442b3220c0`.
+  Candidate wheel SHA-256:
+  `7d0bab7c3ef0f0558e5bd3f71e55dc045aae9296407073c7032e3de21885b4ee`.
+  Browser binary SHA-256:
+  `78af8b346e62fd075f14f898754c867a217302095cac0efb5560f9307aff3121`.
+- Independent controller test confirmed 3/3 widths on real installed
   supervisor/API/SQLite: invalid and replayed codes, configuration, feed error
   and recovery, ledger, pause, restart, unpair/expiry.
-- First standalone dashboard test passed spot 3/3, stale futures 1/1 and
-  installed wheel 1/1. Updating stale price-line assertion to actual OHLC
-  candle checks passed all 3/3 futures dashboard widths on the same wheel.
-- News functionality 3/3 passed in the first run, including safe rendering
-  and file corruption/recovery. The all-width Lab test is being rerun using
-  actual Setup/Results mobile controls, instead of acting on hidden inputs.
+- Standalone dashboard: spot 3/3, futures 3/3 with actual OHLC candle checks
+  and equity switching, stale futures 1/1 and installed wheel 1/1.
+- Lab 3/3 after clicking actual Setup/Results mobile controls; exported JSON
+  matches API response. Real 503 and offline faults recover to real HTTP 200.
+  News 3/3 including safe text rendering, filtering and file corruption/recovery.
 - Accessibility: **9/15 passed**, login/bot/settings × 3 widths. Six blockers:
   Lab has no English content toggle at all three widths; News axe
   `aria-prohibited-attr` on `#sources` at all three widths, with English
