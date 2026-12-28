@@ -444,3 +444,20 @@ def test_approved_brand_assets_are_local_images_only(service):
     assert b'/art/suong-mai-hero.webp' in call("/")[1]
     assert b'/art/suong-mai-hero.webp' in call("/market/DEMOUSDT/")[1]
     assert b'/art/suong-mai-hero.webp' in call("/sample/")[1]
+
+def test_host_remains_available_when_packaged_art_missing(tmp_path):
+    with mock.patch.object(m, "load_brand_art", return_value={}):
+        with m.create_control(tmp_path, supervisor=Fake(), port=0, announce=lambda _: None) as server:
+            t=threading.Thread(target=server.serve_forever, daemon=True)
+            t.start()
+            try:
+                conn=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=3)
+                conn.request("GET","/")
+                r=conn.getresponse()
+                assert r.status==200 and b"Vua C" in r.read()
+                conn.request("GET","/art/suong-mai-avatar.webp")
+                r=conn.getresponse()
+                assert r.status==404
+                r.read();conn.close()
+            finally:
+                server.shutdown();t.join(4)

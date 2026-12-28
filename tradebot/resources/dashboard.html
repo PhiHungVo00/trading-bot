@@ -36,6 +36,12 @@
 <section class="card"><div class="sectionhead"><div><h2 data-t="riskTitle"></h2><p class="meta" data-t="riskSub"></p></div></div><div class="risk-stats"><div class="risk-metric"><span class="meta" data-t="dd"></span><strong id="dd">—</strong></div><div class="risk-metric"><span class="meta" data-t="fees"></span><strong id="fees">—</strong></div></div><a class="back" href="#history" data-t="fills"></a></section></div></div>
 <div id="history" class="view" hidden><div class="welcome"><div><p class="eyebrow" data-t="activity"></p><h1 data-t="fills"></h1></div></div><section class="card history-card"><div class="sectionhead"><h2 data-t="fills"></h2><span id="count" class="pill"></span></div><div class="scroll" tabindex="0" role="region" aria-label="Giao dịch / Executions"><table><thead><tr><th scope="col" data-t="time"></th><th scope="col" data-t="side"></th><th scope="col" data-t="price"></th><th scope="col" data-t="qty"></th><th scope="col" data-t="fee"></th></tr></thead><tbody id="rows"></tbody></table></div><p class="meta" id="empty"></p></section></div>
 </div><footer><b>Vua Cờ Bạc</b><p data-t="foot"></p></footer></main></div><script>
+// Decorative local artwork is optional; text remains visible if a file is missing or corrupt.
+document.querySelectorAll('img[src^="/art/"]').forEach(img=>{
+ const hide=()=>{img.hidden=true; if(img.parentElement.matches('.mark,.brand-mascot,.rail-robot,.mini-robot,.empty-art'))img.parentElement.hidden=true};
+ img.addEventListener('error',hide,{once:true});if(img.complete&&!img.naturalWidth)hide();
+});
+
 "use strict";
 const $=id=>document.getElementById(id), text=(id,v)=>{$(id).textContent=v};
 const words={
@@ -46,10 +52,10 @@ Object.assign(words.vi,{"paperTag": "Giao dịch mô phỏng", "railText": "Họ
 let lang=preference("language",["vi","en"],"vi"),chartMode=preference("spot-chart",["eq","dd"],"eq"),snapshot=null,busy=false,failed=false;
 const t=k=>words[lang][k],nf=(v,d=2)=>typeof v==="number"&&Number.isFinite(v)?new Intl.NumberFormat(lang==="vi"?"vi-VN":"en-US",{maximumFractionDigits:d}).format(v):"—",pc=v=>nf(v*100)+"%",date=(s,short)=>{const v=new Date(s);if(!Number.isFinite(v.getTime()))return "—";return v.toISOString().slice(0,short?10:19).replace("T"," ")};
 function preference(key,allowed,fallback) {
-  try { const value=localStorage.getItem("paperlab.ui."+key); return allowed.includes(value)?value:fallback; }
+  try { const value=localStorage.getItem("paperlab.ui."+key)||(key==="theme"?localStorage.getItem("paper-look"):null); return allowed.includes(value)?value:fallback; }
   catch { return fallback; }
 }
-function remember(key,value) { try {localStorage.setItem("paperlab.ui."+key,value)} catch { /* Optional on restricted devices. */ } }
+function remember(key,value) { try {localStorage.setItem("paperlab.ui."+key,value);if(key==="theme")localStorage.setItem("paper-look",value)} catch { /* Optional on restricted devices. */ } }
 function appearance() {
   const light = preference("theme",["dark","light"],"light")==="light";
   const compact = preference("density",["compact","normal"],"normal")==="compact";
