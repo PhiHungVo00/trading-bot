@@ -96,6 +96,7 @@ jobs:
           cd "$RUNNER_TEMP"
           PAPER_QA_INSTALLED=1 "$RUNNER_TEMP/wheel-env/bin/python" "$GITHUB_WORKSPACE/apps/android/smoke-emulator.py" "$RUNNER_TEMP/android-pairing.png"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: Paper-Lab-Android-emulator-screen
           path: |
@@ -106,6 +107,8 @@ jobs:
             ${{ runner.temp }}/android-lab.png
             ${{ runner.temp }}/android-news.png
             ${{ runner.temp }}/android-settings.png
+            ${{ runner.temp }}/android-failure.png
+            ${{ runner.temp }}/android-failure.xml
           retention-days: 30
   windows:
     runs-on: windows-2025

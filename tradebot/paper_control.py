@@ -165,9 +165,27 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
             auth = self.headers.get_all("Authorization", [])
             return len(auth) == 1 and pairing.authorized(auth[0])
 
+        def empty_read_request(self):
+            """This API has no GET/HEAD bodies; drain only bounded invalid ones."""
+            lengths = self.headers.get_all("Content-Length", [])
+            if self.headers.get_all("Transfer-Encoding", []) or len(lengths) > 1:
+                return False
+            if not lengths or lengths == ["0"]:
+                return True
+            if re.fullmatch(r"[0-9]{1,4}", lengths[0]) and int(lengths[0]) <= 4096:
+                # Closing a socket with unread received bytes can reset it and
+                # truncate the response. Consume bounded bodies before denial.
+                try:
+                    self.rfile.read(int(lengths[0]))
+                except OSError:
+                    pass
+            return False
+
         def do_GET(self):
             if not self.origin():
                 return self.write(403)
+            if not self.empty_read_request():
+                return self.write(400)
             if self.path in assets:
                 data, mime = assets[self.path]
                 return self.write(200, data, mime, policies.get(self.path, "default-src 'none'"))

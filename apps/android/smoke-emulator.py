@@ -25,7 +25,7 @@ def adb(*args):
     return subprocess.check_output(["adb","shell",*args], text=True, timeout=15)
 
 
-def node(pattern, *, klass=None, tries=16, bottom=False):
+def node(pattern, *, klass=None, tries=16, bottom=False, enabled=False):
     nav_floor=int(re.findall(r"(?:size: )\d+x(\d+)", adb("wm","size"))[-1]) - 138 if bottom else None
     for _ in range(tries):
         try:
@@ -33,7 +33,7 @@ def node(pattern, *, klass=None, tries=16, bottom=False):
             root=ET.fromstring(adb("cat","/sdcard/paper-ui.xml"))
             for item in root.iter("node"):
                 titles=(item.get("text",""), item.get("content-desc",""))
-                if not visible(item):
+                if not visible(item) or (enabled and item.get("enabled") != "true"):
                     continue
                 if nav_floor is not None and list(map(int,re.findall(r"\d+",item.get("bounds",""))))[1] < nav_floor:
                     continue
@@ -52,18 +52,24 @@ def visible(item):
     return len(coords)==4 and coords[2]>coords[0] and coords[3]>coords[1]
 
 
-def seek(pattern, *, klass=None):
-    # The phone's real page is scrolled by touch. No script injection, no
-    # browser API replacing a user action. Five common tabs stay pinned.
-    for _ in range(6):
-        try:
-            found=node(pattern, klass=klass, tries=2)
-            if visible(found):
-                return found
-        except AssertionError:
-            pass
-        adb("input","swipe","195","670","195","270","350")
-        time.sleep(.25)
+def seek(pattern, *, klass=None, action=False):
+    # Touch-scroll through the actual WebView in both directions. Results may
+    # auto-scroll to a panel under a sticky header; look above as well as below.
+    # For buttons, only try an enabled, fully reachable control away from the
+    # top/bottom bars (Lab has a second, sticky step bar).
+    for direction, count in ((-1, 4),(1, 8)):
+        for _ in range(count):
+            try:
+                found=node(pattern, klass=klass, tries=2, enabled=action)
+                coords=list(map(int, re.findall(r"\d+", found.get("bounds",""))))
+                if not action or (160 <= (coords[1]+coords[3])//2 <= 640):
+                    return found
+                way=1 if (coords[1]+coords[3])//2>640 else -1
+            except AssertionError:
+                way=direction
+            start,end=(640,260) if way>0 else (260,640)
+            adb("input","swipe","195",str(start),"195",str(end),"350")
+            time.sleep(.25)
     raise AssertionError(f"Cannot find a reachable Android control: {pattern}")
 
 
@@ -97,6 +103,8 @@ def run():
                       "published_at":stale,"observed_at":stale,"is_synthetic":True}]}), encoding="utf-8")
         with subprocess.Popen([sys.executable,"-m","tradebot.paper_control","--root",str(root),"--port","8770","--news-file",str(feed)],
                               stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True) as p:
+            paired=False
+            target=Path(sys.argv[1])
             try:
                 line=p.stdout.readline().rstrip()
                 assert line.startswith("Pairing code")
@@ -119,6 +127,7 @@ def run():
                 assert entered.returncode==0, "Could not type pairing code"
                 adb("input","keyevent","66")
                 start=node(r"start observing|bắt đầu quan sát")
+                paired=True
                 # Start only AFTER the password field and one-use code have disappeared.
                 # Failure to record must never mask failures in the actual UI/SQLite checks.
                 remote_clip="/sdcard/vcb-control-after-pair.mp4"
@@ -147,7 +156,7 @@ def run():
                 # Seed an explicitly synthetic ledger only after both real
                 # intents were proven (worker intentionally never polls data).
                 seed(root/"BTCUSDT.sqlite",datetime(2026,1,1,tzinfo=timezone.utc))
-                tap(seek(r"^\s*(làm mới|refresh)\s*$",klass="android.widget.Button"))
+                tap(seek(r"^\s*(làm mới|refresh)\s*$",klass="android.widget.Button",action=True))
                 tab("Thị trường|Markets")
                 # Open the real detail for the seeded market from the tab.
                 click_market = seek(r"BTC\s*/\s*USDT")
@@ -157,7 +166,8 @@ def run():
                 tab("Chiến lược|Strategy")
                 # The quick Lab uses two built-in strategies on the same
                 # synthetic dataset. Scroll by touch to its actual CTA.
-                tap(seek(r"chạy thử ngay|quick run|run sample", klass="android.widget.Button"))
+                tap(seek(r"chạy thử ngay|quick run|run sample", klass="android.widget.Button",action=True))
+                node(r"^\s*(kết quả|results)\s*$", klass="android.widget.Button",enabled=True,tries=20)
                 seek(r"(?:warmup|khởi động).*(?:dữ liệu giả|dữ liệu tổng hợp|synthetic)")
                 shot(target.with_name("android-lab.png"))
                 tab("Tin tức|News")
@@ -172,9 +182,25 @@ def run():
                 node(r"bắt đầu quan sát|start observing")
                 assert status(root)["enabled"] is False
                 tab("Cài đặt|Settings")
-                tap(seek(r"ngắt ghép nối|unpair", klass="android.widget.Button"))
+                tap(seek(r"ngắt ghép nối|unpair", klass="android.widget.Button",action=True))
                 node(r"ghép nối máy chạy bot|pair your bot host")
                 print("Installed APK + wheel: native launch, one-use pair, real SQLite start/pause, market ledger, synthetic Lab, local News, settings, return, revoke. No exchange orders or market network.")
+            except Exception:
+                # Pairing is already over; no secrets, recorded code, or debug
+                # network dumps. A screenshot alone identifies UI obstructions.
+                if paired:
+                    shot(target.with_name("android-failure.png"))
+                    try:
+                        adb("uiautomator","dump","/sdcard/paper-ui.xml")
+                        tree=ET.fromstring(adb("cat","/sdcard/paper-ui.xml"))
+                        for element in tree.iter("node"):
+                            if element.attrib.get("password")=="true" or element.attrib.get("class")=="android.widget.EditText":
+                                element.set("text","")
+                                element.set("content-desc","")
+                        ET.ElementTree(tree).write(target.with_name("android-failure.xml"),encoding="utf-8")
+                    except (ET.ParseError, subprocess.SubprocessError):
+                        pass
+                raise
             finally:
                 p.terminate()
                 p.wait(timeout=10)
