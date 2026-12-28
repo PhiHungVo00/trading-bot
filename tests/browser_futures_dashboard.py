@@ -1,6 +1,7 @@
 """Optional browser smoke. Run separately (Playwright + Chromium required for QA)."""
 from argparse import ArgumentParser
 from datetime import datetime, timedelta, timezone
+import os
 import math
 from pathlib import Path
 import sys
@@ -8,7 +9,10 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 
 # Standalone QA script in a source checkout; no browser dependency at runtime.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if os.environ.get("PAPER_QA_INSTALLED") != "1":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tradebot.futures import FuturesConfig
 from tradebot.futures_data import FuturesDataset, FundingEvent
 from tradebot.futures_dashboard import create_futures_server
