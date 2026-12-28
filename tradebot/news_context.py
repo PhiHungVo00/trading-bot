@@ -22,9 +22,9 @@ MAX_EVENT_DURATION = timedelta(days=7)
 STATES = ("ok", "partial", "stale", "offline", "error")
 CATEGORIES = ("market", "exchange", "regulation", "security", "macro", "protocol", "other")
 PUBLIC_HOST_CATEGORIES = {
-    "www.federalreserve.gov": "macro", "www.bls.gov": "macro",
-    "www.sec.gov": "regulation", "status.kraken.com": "exchange",
-    "status.coinbase.com": "exchange", "blog.ethereum.org": "protocol",
+    "www.federalreserve.gov": {"macro"}, "www.bls.gov": {"macro"},
+    "www.sec.gov": {"regulation"}, "status.kraken.com": {"exchange"},
+    "status.coinbase.com": {"exchange","security"}, "blog.ethereum.org": {"protocol","security"},
 }
 EVENT_FIELDS = ("event_type", "event_at", "expires_at")
 
@@ -42,7 +42,7 @@ def _empty(as_of, symbol, venue, synthetic, policy):
     base = report(as_of=as_of, symbol=symbol, venue=venue, synthetic=synthetic, policy=policy)
     return {**base, "adapter":VERSION, "context_state":"unknown",
             "snapshot_generated_at":None, "input_sha256":None, "source_status":"error",
-            "informational_context":{"count":0,"by_category":{},"by_scope":{},"items":[]},
+            "informational_context":{"count":0,"fresh":0,"stale":0,"by_category":{},"by_scope":{},"items":[]},
             "execution_authorized":False}
 
 
@@ -95,7 +95,7 @@ def _scope(item, symbol):
     return None
 
 
-def _informational(item, observed, generated, symbol, synthetic):
+def _informational(item, observed, generated, as_of, symbol, synthetic, policy):
     if observed is None or observed > generated or item.get("is_synthetic") is not synthetic:
         return None
     try:
@@ -107,12 +107,15 @@ def _informational(item, observed, generated, symbol, synthetic):
     ident, category = item.get("id"),item.get("category")
     host = official_host(item.get("url"))
     if (not matches(ID_PATTERN,ident) or category not in CATEGORIES
-            or host not in PUBLIC_HOST_CATEGORIES or category!=PUBLIC_HOST_CATEGORIES[host]):
+            or host not in PUBLIC_HOST_CATEGORIES or category not in PUBLIC_HOST_CATEGORIES[host]):
         return None
     scope = _scope(item,symbol)
     if scope is None:
         return None
+    age=(as_of-observed).total_seconds()
     return {"item_id":ident,"category":category,"publisher_host":host,
+            "freshness":"stale" if age>policy.max_observation_age_seconds else "fresh",
+            "observation_age_seconds":age,
             "scope":scope,"published_at":None if published is None else published.isoformat(),
             "observed_at":observed.isoformat(),"risk_level":"unknown",
             "status":"informational_only"}
@@ -189,7 +192,7 @@ def evaluate_snapshot(snapshot, *, as_of, symbol, venue=None, synthetic=False,
         else:
             prepared.append(item)
             if matches(ID_PATTERN,ident) and ids[ident]==1:
-                row=_informational(item,observed,generated,symbol,synthetic)
+                row=_informational(item,observed,generated,as_of,symbol,synthetic,policy)
                 if row is not None:
                     info.append(row)
     result=evaluate({**snapshot,"items":prepared},as_of=as_of,symbol=symbol,venue=venue,
@@ -202,11 +205,18 @@ def evaluate_snapshot(snapshot, *, as_of, symbol, venue=None, synthetic=False,
             row["reason"]="event_window_exceeds_seven_days"
     qualified=any(row["status"] in ("active","scheduled") and row["score"]
                   for row in result["events"])
-    summary={"count":len(info),"by_category":dict(sorted(Counter(r["category"] for r in info).items())),
+    fresh=sum(r["freshness"]=="fresh" for r in info)
+    if info:
+        if ("event_metadata_refused" in result["warnings"] and
+                not any(row["status"]=="refused" and row["reason"]!="informational_headline_only"
+                        for row in result["events"])):
+            result["warnings"].remove("event_metadata_refused")
+        result["warnings"].append("informational_headlines_not_scored")
+    summary={"count":len(info),"fresh":fresh,"stale":len(info)-fresh,"by_category":dict(sorted(Counter(r["category"] for r in info).items())),
              "by_scope":dict(sorted(Counter(r["scope"] for r in info).items())),
              "items":sorted(info,key=lambda r:r["item_id"])}
     return {**base,**result,"context_state":"structured_context" if qualified else
-            "informational_only" if info else "unknown","informational_context":summary}
+            "informational_only" if fresh else "unknown","informational_context":summary}
 
 
 def _atomic(path, result):

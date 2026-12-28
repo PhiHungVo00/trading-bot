@@ -75,3 +75,12 @@ Truyền `--policy policy.json` để thay các giá trị mặc định. File t
 Hai giới hạn độ tuổi nhận số nguyên từ 1 đến 604800 giây, thời gian báo trước từ 0 đến 86400 giây. Ngưỡng điểm tuân theo `1 <= reduce_score < pause_score <= 4`. Với lịch công bố sớm, bộ thu thập cần xác nhận lại từ nguồn trong giới hạn độ tuổi quan sát và không hồi tố thời điểm đã biết.
 
 Để kiểm định thay đổi, cố định policy trước mỗi giai đoạn ngoài mẫu và lưu snapshot, cutoff, symbol, venue cùng kết quả. Đối chiếu với mô phỏng cùng chiến lược, chi phí, khoảng thời gian và điều kiện thanh khoản tương đương. Theo dõi tỷ lệ thiếu dữ liệu, số lần `reduce`/`pause`, thời gian đứng ngoài, drawdown và chi phí cơ hội. Chỉ thay ngưỡng thủ công sau khi xem kết quả trên nhiều giai đoạn chưa dùng để chỉnh. Dữ liệu giả lập chỉ kiểm tra đường đi và tính nhất quán của quy tắc.
+
+## Nối với bộ thu tin và giao diện
+
+Dùng [adapter news_context](NEWS_CONTEXT.md) thay cho gọi evaluator trực tiếp
+với file của collector. Adapter phân biệt tiêu đề thông tin (risk unknown,
+không tự suy event metadata), trạng thái nguồn và sự kiện có cấu trúc;
+xuất báo cáo atomically cho màn News. Nếu nguồn không khả dụng, adapter
+trả unknown/abstain và không cho phép thực thi. API evaluator cũ vẫn giữ
+hành vi cờ nghiên cứu giấy độc lập để tương thích các phép replay cũ.

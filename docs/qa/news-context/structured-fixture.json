@@ -1,0 +1,69 @@
+{
+  "adapter": "tradebot.news-context.v1",
+  "as_of": "2026-01-15T14:00:00+00:00",
+  "context_state": "structured_context",
+  "events": [
+    {
+      "item_id": "mock-exchange",
+      "reason": "official_event_in_risk_window",
+      "risk_level": "critical",
+      "score": 4,
+      "status": "active"
+    },
+    {
+      "item_id": "mock-fed",
+      "reason": "scheduled_risk_window",
+      "risk_level": "high",
+      "score": 3,
+      "status": "scheduled"
+    },
+    {
+      "item_id": "mock-sec",
+      "reason": "official_event_in_risk_window",
+      "risk_level": "moderate",
+      "score": 2,
+      "status": "active"
+    },
+    {
+      "item_id": "mock-security",
+      "reason": "other_symbol",
+      "risk_level": "unknown",
+      "score": null,
+      "status": "excluded"
+    },
+    {
+      "item_id": "mock-upgrade",
+      "reason": "other_symbol",
+      "risk_level": "unknown",
+      "score": null,
+      "status": "excluded"
+    }
+  ],
+  "execution_authorized": false,
+  "informational_context": {
+    "by_category": {},
+    "by_scope": {},
+    "count": 0,
+    "fresh": 0,
+    "items": [],
+    "stale": 0
+  },
+  "input_sha256": "7b32f294473e3e5ea33f25cbefdbfa87a453b974f7fdbb759759a21dd84e06a8",
+  "is_synthetic": true,
+  "paper_only": true,
+  "policy": {
+    "max_observation_age_seconds": 86400,
+    "max_snapshot_age_seconds": 900,
+    "pause_score": 4,
+    "reduce_score": 2,
+    "scheduled_lead_seconds": 1800,
+    "schema_version": 1
+  },
+  "recommendation": "pause",
+  "schema_version": 1,
+  "snapshot_generated_at": "2026-01-15T14:00:00+00:00",
+  "source_status": "ok",
+  "symbol": "BTCUSDT",
+  "venue": "coinbase",
+  "warnings": []
+}
