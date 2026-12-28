@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 import getpass
 import hashlib
 import hmac
+from http.client import HTTPException
 import json
 import re
 import sys
@@ -51,7 +52,7 @@ def _get(path: str, query: str = "", api_key: str = ""):
         code = exc.code
         exc.close()
         raise DemoError(f"Demo API returned HTTP {code}. No fallback to live.") from None
-    except (URLError, TimeoutError, OSError, UnicodeError, json.JSONDecodeError, RecursionError):
+    except (HTTPException, URLError, TimeoutError, OSError, UnicodeError, json.JSONDecodeError, RecursionError):
         raise DemoError("Demo API unavailable or returned invalid JSON. No fallback to live.") from None
 
 
