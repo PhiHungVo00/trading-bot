@@ -2,16 +2,16 @@ name: paper-apps
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','.github/workflows/paper-apps.yml']
+    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','tests/browser_futures_dashboard.py','pyproject.toml','.github/workflows/paper-apps.yml']
   push:
     branches: [main]
-    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','.github/workflows/paper-apps.yml']
+    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','tests/browser_futures_dashboard.py','pyproject.toml','.github/workflows/paper-apps.yml']
 permissions:
   contents: read
 jobs:
   web-e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: {persist-credentials: false}
@@ -20,7 +20,11 @@ jobs:
           export PATH="${CHROMEWEBDRIVER:-/usr/local/bin}:$PATH"
           chromedriver --version
           google-chrome --version
-          python tests/browser_paper_control.py
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheel" .
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/wheel/*.whl
+          cd "$RUNNER_TEMP"
+          PAPER_QA_INSTALLED=1 "$RUNNER_TEMP/wheel-env/bin/python" "$GITHUB_WORKSPACE/tests/browser_paper_control.py"
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -42,7 +46,7 @@ jobs:
   android-device:
     needs: android
     runs-on: ubuntu-24.04
-    timeout-minutes: 22
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: {persist-credentials: false}
@@ -86,18 +90,29 @@ jobs:
           fi
           adb shell input keyevent 82
           adb install "$RUNNER_TEMP/device-apk/Paper-Lab-debug.apk"
-          PYTHONPATH=. python apps/android/smoke-emulator.py "$RUNNER_TEMP/android-pairing.png"
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheel" .
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/wheel/*.whl
+          cd "$RUNNER_TEMP"
+          PAPER_QA_INSTALLED=1 "$RUNNER_TEMP/wheel-env/bin/python" "$GITHUB_WORKSPACE/apps/android/smoke-emulator.py" "$RUNNER_TEMP/android-pairing.png"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: Paper-Lab-Android-emulator-screen
           path: |
             ${{ runner.temp }}/android-pairing.png
             ${{ runner.temp }}/android-control.png
             ${{ runner.temp }}/android-control-after-pair.mp4
+            ${{ runner.temp }}/android-market.png
+            ${{ runner.temp }}/android-lab.png
+            ${{ runner.temp }}/android-news.png
+            ${{ runner.temp }}/android-settings.png
+            ${{ runner.temp }}/android-failure.png
+            ${{ runner.temp }}/android-failure.xml
           retention-days: 30
   windows:
     runs-on: windows-2025
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: {persist-credentials: false}
@@ -116,6 +131,11 @@ jobs:
           & ./runtime/python.exe -m tradebot.paper_supervisor --root "$env:RUNNER_TEMP/sample" init
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./runtime/python.exe "$env:GITHUB_WORKSPACE/apps/windows/smoke.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:CHROMEWEBDRIVER) { $env:PATH = "$env:CHROMEWEBDRIVER;$env:PATH" }
+          chromedriver --version
+          $env:PAPER_QA_INSTALLED = "1"
+          & ./runtime/python.exe "$env:GITHUB_WORKSPACE/tests/browser_paper_control.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

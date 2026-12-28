@@ -17,9 +17,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if os.environ.get("PAPER_QA_INSTALLED") != "1":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tradebot import paper_control, paper_supervisor
 from browser_futures_dashboard import seed
+
+if os.environ.get("PAPER_QA_INSTALLED") == "1":
+    assert Path(__file__).resolve().parents[1] not in Path(paper_control.__file__).resolve().parents
 
 ELEM = "element-6066-11e4-a52e-4f735466cecf"
 
