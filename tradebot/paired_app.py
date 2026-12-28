@@ -33,26 +33,32 @@ html[lang=en] .paper-vi{display:none!important}
 .paper-nav-icon{width:20px;height:20px;flex:none}
 .paper-external{text-decoration:none}
 @media(max-width:680px){
- #nav .tab{flex:1 1 0;min-width:0;padding:6px 1px;font-size:11px;line-height:1.15;text-align:center;gap:3px}
+ #nav .tab{flex:1 1 0;min-width:0;padding:6px 1px;font-size:12px;line-height:1.15;text-align:center;gap:3px}
  #nav .tab span{white-space:normal;overflow-wrap:normal}
 }
 """
 
 _MOUNT_STYLE = """
-#paper-app-nav{position:fixed;z-index:6;left:0;top:64px;bottom:0;width:185px;background:#fffefa;
-border-right:1px solid #d6e3dc;display:flex;flex-direction:column;gap:5px;padding:20px 12px}
+:root{--shell-bg:#fffbf7;--shell-paper:#fffefc;--shell-line:#e8dce9;--shell-ink:#352d43;
+--shell-muted:#62576e;--shell-accent:#7654a6;--shell-wash:#f1eaf9;--shell-ring:#986db6}
+:root[data-theme=dark],:root.dark{--shell-bg:#201a29;--shell-paper:#2b2236;--shell-line:#4d4057;
+--shell-ink:#f7eef8;--shell-muted:#cbbdce;--shell-accent:#d8b9f8;--shell-wash:#443454;--shell-ring:#d8b9f8}
+
+#paper-app-nav{position:fixed;z-index:6;left:0;top:64px;bottom:0;width:185px;background:var(--shell-paper);
+border-right:1px solid var(--shell-line);display:flex;flex-direction:column;gap:5px;padding:20px 12px}
 #paper-app-nav .paper-app-link{display:flex;align-items:center;gap:9px;min-height:48px;
-padding:9px 10px;border-radius:10px;text-decoration:none;color:#4b665c;font:650 14px/1.25 system-ui,sans-serif}
-#paper-app-nav .paper-app-link[aria-current=page]{background:#dff0e4;color:#16664d}
-#paper-app-nav a:focus-visible{outline:3px solid #24765d;outline-offset:2px}
+padding:9px 10px;border-radius:14px;text-decoration:none;color:var(--shell-muted);font:650 14px/1.25 system-ui,sans-serif}
+#paper-app-nav .paper-app-link[aria-current=page]{background:var(--shell-wash);color:var(--shell-accent)}
+#paper-app-nav a:focus-visible{outline:3px solid var(--shell-ring);outline-offset:2px}
 body.paper-app-mounted>header{height:64px;position:sticky;top:0;z-index:7;
-color:#18322c;background:#fffefa;border-bottom:1px solid #d6e3dc;padding:7px 24px;gap:8px;flex-wrap:nowrap}
+color:var(--shell-ink);background:var(--shell-paper);border-bottom:1px solid var(--shell-line);padding:7px 24px;gap:8px;flex-wrap:nowrap}
 body.paper-app-mounted>header .brand{font-size:19px;letter-spacing:-.025em;min-width:0}
 body.paper-app-mounted>header .headerActions{flex-wrap:nowrap;flex:none}
-body.paper-app-mounted>header .langBtn{color:#176b53;background:#f5f7f2;border-color:#b8d9c3;min-width:44px;min-height:44px}
-body.paper-app-mounted>header .brand small{color:#52665e;font-size:12px}
-body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{color:#176b53;background:#e0f0e5;border-color:#b8d9c3}
-.paper-mount-logo{height:36px;width:36px;object-fit:contain;display:inline-block;vertical-align:middle;margin-right:8px}
+body.paper-app-mounted>header .langBtn{color:var(--shell-accent);background:var(--shell-bg);border-color:var(--shell-line);min-width:44px;min-height:44px}
+body.paper-app-mounted>header .brand small{color:var(--shell-muted);font-size:12px}
+body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{color:var(--shell-accent);background:var(--shell-wash);border-color:var(--shell-line)}
+.paper-mount-logo{height:36px;width:36px;object-fit:contain;display:inline-block;vertical-align:middle;margin-right:8px;border-radius:13px;background:var(--shell-wash)}
+.paper-mount-logo[hidden]{display:none!important}
 body.paper-app-mounted:not(.paper-market-mounted)>main{max-width:none;width:calc(100% - 185px);margin-left:185px}
 body.paper-market-mounted .layout{display:block}
 body.paper-market-mounted .rail{display:none}
@@ -63,13 +69,13 @@ body.paper-market-mounted main #nav a{min-width:44px;min-height:44px;padding:4px
  body.paper-app-mounted:not(.paper-market-mounted)>main,body.paper-market-mounted main.main{margin-left:154px;width:calc(100% - 154px)}
  body.paper-app-mounted #localNav{left:154px}}
 @media(max-width:680px){
- #paper-app-nav{top:auto;bottom:0;left:0;right:0;width:auto;height:calc(74px + env(safe-area-inset-bottom));flex-direction:row;align-items:stretch;padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:3px;border:0;border-top:1px solid #d6e3dc}
- #paper-app-nav .paper-app-link{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;font-size:11px;line-height:1.15;text-align:center;padding:6px 1px;min-height:55px}
+ #paper-app-nav{top:auto;bottom:0;left:0;right:0;width:auto;height:calc(74px + env(safe-area-inset-bottom));flex-direction:row;align-items:stretch;padding:4px 6px calc(4px + env(safe-area-inset-bottom));gap:3px;border:0;border-top:1px solid var(--shell-line)}
+ #paper-app-nav .paper-app-link{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;font-size:12px;line-height:1.15;text-align:center;padding:6px 1px;min-height:55px}
  body.paper-app-mounted:not(.paper-market-mounted)>main,body.paper-market-mounted main.main{width:100%;margin-left:0;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  body.paper-app-mounted>header{height:58px;padding:6px 12px}
  body.paper-app-mounted>header .brand{font-size:16px}
- body.paper-app-mounted>header .brand small{font-size:10px}
- body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{font-size:9px;padding:5px 6px;max-width:90px;text-align:center;line-height:1.15}
+ body.paper-app-mounted>header .brand small{font-size:12px}
+ body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{font-size:11px;padding:5px 6px;max-width:100px;text-align:center;line-height:1.15}
  body.paper-market-mounted main #nav a{flex:1;justify-content:center;min-width:0;font-size:12px;padding:6px 1px}
  body.paper-app-mounted #localNav{left:0;bottom:calc(74px + env(safe-area-inset-bottom));padding:4px 8px}
  body.paper-app-mounted:has(#localNav)>main{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
@@ -100,11 +106,19 @@ def mount_doc(raw, active, routes, *, market=False):
     raw = raw.replace("<body>", f'<body class="{cls}">' + nav, 1)
     raw = raw.replace("</style>", _COMMON_STYLE + _MOUNT_STYLE + "</style>", 1)
     if not market:
-        raw = raw.replace('<div class="brand">', '<div class="brand"><img class="paper-mount-logo" src="/icon192.png" alt="">', 1)
+        raw = raw.replace('<div class="brand">', '<div class="brand"><img class="paper-mount-logo" src="/art/suong-mai-avatar.webp" width="36" height="36" alt="">', 1)
     shim = """
 const pairedOriginalFetch=window.fetch.bind(window);
 const pairedRoutes=ROUTES;
 const pairedToken=()=>sessionStorage.getItem('paper-session')||'';
+// Decorative shared artwork may be unavailable/corrupt. Preserve the real
+// brand wordmark/layout and paired state without inline event attributes.
+const pairedMascot=document.querySelector('.paper-mount-logo');
+if(pairedMascot){
+  const pairedMascotFallback=()=>{pairedMascot.hidden=true};
+  pairedMascot.addEventListener('error',pairedMascotFallback,{once:true});
+  if(pairedMascot.complete&&!pairedMascot.naturalWidth)pairedMascotFallback();
+}
 function pairedExit(){
   sessionStorage.removeItem('paper-session');
   document.body.hidden=true;
