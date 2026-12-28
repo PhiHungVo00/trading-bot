@@ -20,6 +20,9 @@ jobs:
         run: python -m pytest -q
       - name: Build distribution
         run: python -m build
+      - name: Independent operational smoke
+        if: matrix.python == '3.12'
+        run: python scripts/smoke_operational.py dist/*.whl
       - name: Check installed wheel from outside the checkout
         shell: bash
         run: |
