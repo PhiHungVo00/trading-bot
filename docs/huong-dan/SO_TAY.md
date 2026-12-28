@@ -4,7 +4,7 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.5 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.6 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
 Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
 
@@ -182,7 +182,9 @@ Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đ�
 
 1.4 / 28.12.2026. Cập nhật gộp lõi nghiên cứu, kiểm E2E giả lập Android và hướng dẫn nguồn tin có kiểm chứng.
 
-1.5 / 28.12.2026. Cập nhật tùy chọn thu tin tự động, locale tích hợp, E2E và bài bàn giao đầy đủ.
+1.5 / 28.12.2026. Thu tin tự động và E2E tích hợp.
+
+1.6 / 28.12.2026. Win rate, chi phí, nguồn spot độc lập, gate Android mới.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -675,7 +677,7 @@ Nhánh đang dùng một origin cùng phiên ghép nối, giữ trạng thái qu
 
 ## Tự cập nhật tin: chỉ khi chủ máy chủ động bật
 
-PR #48 giữ mặc định không gọi tin trực tiếp. Head 38744d4 đã đồng bộ P1 snapshot, #44 hardening, ràng buộc nguồn và khóa host. Local đúng tree 715 test +441 subtest, coverage 92,02%/87,59% branch; browser 320/390/1280 qua fixture synthetic. Hosted unit và browser E2E xanh. Paper-apps 3/4 (Windows, APK build, web) xanh; Android giả lập đỏ vì smoke chưa thấy nhãn Bắt đầu. Chưa xác nhận native bản auto-news; #50 là gate offline riêng.
+PR #48 giữ mặc định không gọi tin trực tiếp. Exact 38744d4: 715 test + 441 subtest cục bộ, coverage 92,02%/87,59% branch; browser 320/390/1280 và core CI xanh. Lúc đầu Android smoke đỏ. Gate phụ thuộc #54 exact dcbf7166 đã sửa thao tác ghép nối và cuộn logout, cài đúng APK đủ năm tab; chi tiết ở mục 35. Chưa có nguồn tin bên ngoài thành công hoặc bản UI được duyệt.
 
 ### Bật trên host, không phải trên từng điện thoại
 
@@ -695,11 +697,122 @@ Tệp lưu ở ROOT/news: sổ headline, feed JSON, dấu lượt chưa hoàn t�
 
 Đọc tiếp: [Kiểm app/Windows/APK của nhánh auto-news](https://github.com/PhiHungVo00/trading-bot/actions/runs/52276445521)
 
+Đọc tiếp: [Gate native đã sửa trên PR phụ thuộc #54](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238)
+
+## Tăng tỷ lệ thắng có làm vốn tăng không?
+
+Nghiên cứu #55 và #56 dùng hai tập BTC perpetual đã xem trước đó: 100 ngày khung 1h và tháng 12 khung 4h. Không phải tập kiểm định độc lập. Các quy tắc được ghi trước trên GitHub, giữ cùng tài khoản ảo và phí/trượt giá hai chiều; chỉ khảo sát chứ không thay chiến lược đang dùng.
+
+### Thay quy tắc đóng vị thế (#55): 16 ca
+
+| Mẫu 1h (115 lần đóng) | Tỷ lệ thắng | Lãi/lỗ ròng |
+|---|---|---|
+| SMA 8/24, đối chiếu | 30,43% | +1,139% |
+| Chốt mục tiêu ATR gần | 41,74% | −2,091% |
+| Mục tiêu cân bằng | 40,00% | −2,611% |
+| Bám xu hướng (trailing) | 37,39% | −0,788% |
+
+Chốt gần tăng tỷ lệ thắng nhưng profit factor (tổng lãi chia tổng lỗ) chỉ 0,620; kỳ vọng −1,818 USDT ảo mỗi vị thế đóng. Khi gấp đôi chi phí, 8/8 ca âm trên hai tập. Không chọn phương án từ tỷ lệ thắng cao hơn.
+
+### Lọc điểm vào lệnh (#56): 20 ca
+
+| Kịch bản | Thắng/đóng | Lãi/lỗ ròng |
+|---|---|---|
+| 1h, SMA 8/24 đối chiếu | 35/115 | +1,139% |
+| 1h, bộ lọc z1/cost2 | 29/88 | +2,38% |
+| 1h, cùng bộ lọc, chi phí ×2 | 23/79 | +1,36% |
+| 4h tháng 12, cùng bộ lọc | 1/7 | −1,90% |
+
+Bộ lọc 1h có drawdown 2,89%, nhưng cả các ứng viên đều trượt cổng đã định trước trên hai tập. Chưa có ứng viên được tự kích hoạt, không đặt lệnh hoặc đổi cấu hình đang chạy.
+
+Đọc tiếp: [Quy tắc đóng và đủ 16 ca](https://github.com/PhiHungVo00/trading-bot/pull/55)
+
+Đọc tiếp: [Điểm vào và đủ 20 ca](https://github.com/PhiHungVo00/trading-bot/pull/56)
+
+## Đọc lợi nhuận, chi phí và độ tin cậy cùng lúc
+
+PR #58 phát lại đúng 180 ca của nghiên cứu độ nhạy #31 và bổ sung 16 so sánh cố định cùng hai mốc tiền mặt: 198 dòng. Đây vẫn là dữ liệu đã biết; không dùng để chọn lại bot. Mốc không giao dịch có win rate chưa xác định.
+
+| Chẩn đoán | Kết quả lịch sử mô phỏng |
+|---|---|
+| SMA 8/24, 1h 1× | 35/115 thắng, +1,139% ròng. Trung bình thắng +27,78 USDT, thua −10,73 USDT; kỳ vọng +0,99 USDT/đóng. |
+| SMA 8/24, chi phí ×2 | 29/115 thắng, −1,152% ròng, kỳ vọng −1,00 USDT. Cả 45/45 ca stress 1h âm. |
+| Reversal-5, 4h | 14/25 thắng (56%), nhưng −1,749% ròng. Mẫu chưa đủ 30 lần đóng. |
+| Toàn bộ 4h và cổng chi phí | 90/90 ca 4h âm, 18 ca thanh lý. Tất cả 90 cặp chi phí trượt cổng. |
+
+### Vì sao phải tính cả phần lỗ và số lượng lệnh?
+
+Kỳ vọng mỗi lần đóng ≈ xác suất thắng × mức thắng trung bình − xác suất thua × mức lỗ trung bình. Dùng lãi/lỗ sau phí, funding và trượt giá theo mô hình. Mức tăng vốn, drawdown, thanh lý, số mẫu và thời gian đứng ngoài phải đọc chung. Một tỷ lệ thắng cao không cứu được phân bố lỗ quá lớn.
+
+Các khoảng Wilson chỉ là tham khảo với giả định lần giao dịch độc lập; moving-block bootstrap giữ cụm theo thứ tự nhưng không phải khoảng dự báo tương lai. Dữ liệu đã xem không phải holdout mới. Giữ nguyên kết quả xấu, không thử nhiều cấu hình rồi chỉ công bố cấu hình đẹp.
+
+Mốc chấp nhận mới do chủ dự án yêu cầu là 90% thắng; chưa đạt và không phải bảo đảm. Các nhánh nghiên cứu tiếp theo xét ngưỡng chọn lọc, chế độ thị trường và cổng kiểm nghiêm: tối thiểu 100 lần đóng trên tập thực sự chưa xem, ròng dương sau stress chi phí, không thanh lý. Không tự kích hoạt hoặc gọi 90% từ vài lần thắng.
+
+Đọc tiếp: [Báo cáo, toàn bộ bảng số và nguồn nghiên cứu](https://github.com/PhiHungVo00/trading-bot/pull/58)
+
+Đọc tiếp: [Cổng đánh giá ứng viên chỉ đề xuất, không kích hoạt](https://github.com/PhiHungVo00/trading-bot/pull/35)
+
+Đọc tiếp: [Video kết quả nghiên cứu có lời tiếng Việt, không phải giao dịch thật](https://github.com/PhiHungVo00/trading-bot/pull/59)
+
+## Chuẩn bị dữ liệu độc lập mà không xem trước kết quả
+
+PR #57 mới cung cấp phương pháp/kiểm dữ liệu tại máy giữ tệp, chưa có archive Kraken thật. Tài liệu Kraken xác nhận có archive OHLCVT theo quý; một yêu cầu HEAD đến archive Q2/2026 từ cloud timeout 8,002 giây, không nhận byte hay hash thật. Không thử đường vòng, không thay dữ liệu khác để báo thành công.
+
+| Nguồn hoặc thời đoạn | Phạm vi đúng |
+|---|---|
+| Kraken spot BTC/USD, ETH/USD 1h, Q2/2026 | 2.184 giờ dự kiến mỗi cặp; khác sàn nhưng trùng lịch nghiên cứu Binance đã biết. Chỉ là kiểm tra chuyển giao, không phải holdout mới. |
+| Q1/2027 UTC, hai cặp 1h | 2.160 giờ dự kiến mỗi cặp, còn ở tương lai; chỉ là đề xuất giữ lại. Đóng băng chiến lược/chi phí/warmup rồi mới nhận dữ liệu hoàn chỉnh. |
+| Coinbase, OKX, Bitstamp | Coinbase không dùng do giới hạn điều khoản AI/thuật toán; OKX/Bitstamp chỉ xem xét khi quyền sử dụng phù hợp. Không nguồn nào đã tải. |
+
+### Kiểm tệp riêng, chỉ xuất siêu dữ liệu
+
+Chạy trên máy giữ dữ liệu được phép, ngoài worktree Git. Dùng đúng member theo manifest; không khai thác giá trước khi protocol khóa. Không đưa archive, CSV, biểu đồ hay kết quả dẫn xuất từ nguồn hạn chế vào repo công khai.
+
+```console
+py -3 -m tradebot.independent_data_audit --csv PRIVATE/XBTUSD_60.csv --pair BTC/USD --interval 3600 --start-utc 2026-04-01T00:00:00Z --end-utc 2026-07-01T00:00:00Z
+```
+
+Kiểm hash, khoảng UTC, đúng cặp, duplicate và tất cả khoảng thiếu; exit 2 nếu tệp lỗi/thiếu. Giữ phiếu lưu giữ riêng. Phí mô phỏng đã nêu trước 80 bps + trượt 10 bps mỗi phía, stress 160+20; không coi là phí Q2 thực hay mức tài khoản. Spot không chứng minh funding/thanh lý futures.
+
+Đọc tiếp: [Quy trình, điều khoản theo hãng, reservation và fixture](https://github.com/PhiHungVo00/trading-bot/pull/57)
+
+Đọc tiếp: [Kraken công bố archive và SHA của bộ đầy đủ](https://support.kraken.com/articles/360047124832-downloadable-historical-ohlcvt-open-high-low-close-volume-trades-data)
+
+Đọc tiếp: [Điều khoản thị trường Coinbase](https://www.coinbase.com/legal/market_data)
+
+## Trạm năm tab: gate thiết bị mới đã đạt
+
+PR #54 phụ thuộc #48, head dcbf7166. Sau khi sửa harness dùng nút Ghép nối thật và cuộn tới Ngắt ghép nối, cổng 4/4 app jobs đã xanh, core CI 5/5 và E2E browser độc lập xanh. Đây là sửa bước kiểm, không thay UI đã bị yêu cầu thiết kế lại.
+
+### Có thể tải chính gói đã kiểm, nhưng chưa phát hành
+
+| Bề mặt | Bằng chứng đúng commit |
+|---|---|
+| Windows x64 | Gói portable đã chạy smoke, host còn hoạt động và lưu trạng thái đúng. |
+| Android 8+ debug | Giả lập API 35 cài đúng APK; ghép nối, duyệt năm tab, Bắt đầu/Tạm dừng và logout. Kiểm news chưa provision (tắt mặc định). |
+| Web / wheel | Cài sạch, kiểm browser 320/390/1280, 41 ca độc lập và các bước phiên/điều hướng. |
+
+Cổng này không thử smartphone vật lý, VPN thật, thu nguồn RSS ngoài thành công, giao dịch sàn hoặc bản ký phát hành. Luồng bật/tạm dừng tự thu tin bằng fixture vẫn được kiểm ở #48. Không dùng artifact cũ làm bằng chứng giao diện cuối.
+
+Đọc tiếp: [Gate native #54](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238)
+
+Đọc tiếp: [Core CI #54](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633337)
+
+Đọc tiếp: [Browser E2E #54](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633331)
+
+Đọc tiếp: [Windows portable thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043711240)
+
+Đọc tiếp: [APK debug thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043746197)
+
+Đọc tiếp: [Ảnh/video Android giả lập](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043318375)
+
+Đợt củng cố bằng chứng 8cd9512a và video tập trung mới đang kiểm; không sử dụng thay các run dcbf7166 đã xác minh.
+
 ## Bản bàn giao để người khác tiếp tục không trùng việc
 
 Bảng PR, mốc CI, file ảnh/video, gói tải thử và vấn đề còn mở được giữ cạnh sổ tay. Các gói #33 đã dùng trên emulator để kiểm chức năng, chưa có bản phát hành cửa hàng, chưa thử điện thoại vật lý hoặc VPN.
 
-Lõi nghiên cứu ở main. Giao diện hợp nhất và tin tự cập nhật chỉ tiếp tục theo các PR đang mở. Không gộp một nhánh vì test cũ xanh, không chọn lại UI bị từ chối và không dùng giá dựng sẵn làm thành tích giao dịch. Gate #50 exact 4159f514 đã qua 4/4 app jobs, browser và code: cài đúng APK trên Android API35 giả lập, đi đủ 5 tab rồi logout; Windows portable và web từ wheel sạch. Đây là gate offline riêng với hình V3 cũ, chưa duyệt và không phải máy vật lý/VPN. #48 optional news bên ngoài phạm vi đó.
+Lõi nghiên cứu ở main. Không chọn lại UI bị từ chối hoặc dùng giá dựng làm thành tích. Gate #50 đã qua trên tổ hợp offline; gate #54 mới nhất đã đạt đủ native trên nhánh phụ thuộc #48, xem mục 35. Mẫu thực thi nghiên cứu #55–58 còn là PR riêng, không tự gộp hoặc kích hoạt.
 
 ### Ưu tiên bàn giao
 
@@ -728,4 +841,6 @@ Lõi nghiên cứu ở main. Giao diện hợp nhất và tin tự cập nhật 
 Đọc tiếp: [Rà độc lập security/reliability](https://github.com/PhiHungVo00/trading-bot/pull/51)
 
 Đọc tiếp: [Video năm tab và tùy chọn News #48](https://github.com/PhiHungVo00/trading-bot/pull/53)
+
+Đọc tiếp: [Video nghiên cứu #59 và bảng PR tiếp tục](https://github.com/PhiHungVo00/trading-bot/pull/59)
 

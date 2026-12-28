@@ -1,28 +1,29 @@
 # Vua Cờ Bạc · Sổ tay sử dụng và vận hành mô phỏng
 
-**Phiên bản 1.5 · 28/12/2026 · 32 mục / 32 trang.**
+**Phiên bản 1.6 · 28/12/2026 · 36 mục / 36 trang.**
 
 - [Tải Word](So-tay-Trading-Bot.docx) · [PDF có hình](So-tay-Trading-Bot.pdf) · [Đọc trực tiếp](SO_TAY.md)
-- **[Bảng bàn giao toàn bộ PR, tình trạng và bước tiếp](BAN_GIAO.md)**: mã nguồn/CI/E2E/gói/ảnh/video, ghi cả phần đang lỗi; không tạo PR trùng.
-- [Video Android đủ 5 tab (gate #50)](https://github.com/PhiHungVo00/trading-bot/pull/52) · [Video kiểm luồng 5 tab và News #48](https://github.com/PhiHungVo00/trading-bot/pull/53)
+- **[Bảng bàn giao toàn bộ PR, tình trạng và bước tiếp](BAN_GIAO.md)**: mã nguồn/CI/E2E/gói/ảnh/video, ghi rõ phần còn lỗi và nhánh đang làm.
+- [Video Android đủ 5 tab (gate #50)](https://github.com/PhiHungVo00/trading-bot/pull/52) · [Video kiểm 5 tab và News #48](https://github.com/PhiHungVo00/trading-bot/pull/53) · [Video nghiên cứu win rate #59](https://github.com/PhiHungVo00/trading-bot/pull/59).
 
 | Nội dung | Mục |
 |---|---|
-| Chạy miễn phí, nguyên lý, đọc kết quả, troubleshooting | 1–7 |
+| Chạy miễn phí, nguyên lý, đọc kết quả, xử lý sự cố | 1–7 |
 | Ví chung, cấu hình, worker, giao diện trước | 8–11 |
 | Cài Windows/Android, ghép nối, điều khiển, mẫu offline | 12–15 |
 | Cấu trúc thị trường, chiến lược, đòn bẩy, kiểm định | 16–20 |
 | Strategy Lab và probe Binance Demo chỉ đọc | 21–23 |
 | Nhận diện, dashboard/màn nhỏ V3 đã thử – chưa duyệt | 24–26 |
-| Nguồn RSS, trạng thái lỗi, bối cảnh, app 5 tab | 27–30 |
-| Tự cập nhật tin opt-in, hardening và bàn giao | 31–32 |
+| Nguồn RSS, trạng thái lỗi, bối cảnh, app 5 tab | 27–31 |
+| Điểm ra/vào, win rate, chi phí và chuẩn bị dữ liệu độc lập | 32–34 |
+| Gate native #54 và bàn giao dự án | 35–36 |
 
 ## Mốc kỹ thuật
 
-- Lõi nghiên cứu ở main; 180 ca BTC lịch sử có cả lỗ/thanh lý, kèm mẫu synthetic và tiêu chí không dùng lại holdout. Không có cam kết lợi nhuận hoặc lệnh tiền thật.
-- [#44](https://github.com/PhiHungVo00/trading-bot/pull/44) head 6ce8274 CI/security xanh sau bổ sung NAT64/IPv6 special và deadline child 12 giây. Cloud thực tế ba nguồn lỗi, 0 bài; fixture HTTP được ghi synthetic. Không lách hạn chế.
-- [#45](https://github.com/PhiHungVo00/trading-bot/pull/45) head 1989972c: browser E2E 41/41, unit/security xanh, app workflow native riêng còn đỏ. [#50](https://github.com/PhiHungVo00/trading-bot/pull/50) head 4159f514: app 4/4, browser/CI xanh; cài đúng APK, đi đủ 5 tab và logout trên **Android giả lập API35**, Windows portable/web clean wheel. [Windows thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18040572678) · [APK debug](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18041971276) · [Ảnh/video emulator](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18040258616).
-- [#48](https://github.com/PhiHungVo00/trading-bot/pull/48) head 38744d4: 715 test +441 subtest local, hosted unit và browser E2E xanh, Windows/APK build/web pass; Android-device smoke chưa thấy nhãn Bắt đầu (app 3/4). Native auto-news còn mở. Không dùng gate #50 offline để xác nhận #48.
-- **UI chưa duyệt.** #46 SVG bị từ chối; [#49](https://github.com/PhiHungVo00/trading-bot/pull/49) chỉ brief A/B, chưa có raster mới. Hình V3 cũ dùng để đối chiếu, không là thành phẩm. Chưa kiểm máy Android vật lý/VPN, không phát hành cửa hàng/iOS. Các gói GitHub là artifact test có hạn, có thể cần đăng nhập; Windows giữ vai trò host.
+- Lõi nghiên cứu ở main; các thí nghiệm #55–58 giữ đủ ca lỗ. 56% thắng từng đi cùng −1,749% ròng trên lịch sử mô phỏng ít giao dịch. Mục tiêu chấp nhận 90% thắng chưa đạt, không phải bảo đảm; cần kiểm độc lập chưa xem, đủ mẫu, dương sau stress và không thanh lý. Không tự kích hoạt.
+- [#57](https://github.com/PhiHungVo00/trading-bot/pull/57): quy trình audit nguồn spot độc lập; Kraken archive chỉ được HEAD một lần và timeout, không byte/hash/gaps thật. Coinbase không dùng theo điều khoản. Kiểm 30 ca synthetic + CLI từ wheel sạch, 588+441 toàn repo, CI/security xanh. Không có kết quả giao dịch độc lập mới.
+- [#44](https://github.com/PhiHungVo00/trading-bot/pull/44) head 6ce8274 CI/security xanh sau hardening; cloud thật ba nguồn RSS lỗi và 0 bài. Fixture không phải tin thật. [#48](https://github.com/PhiHungVo00/trading-bot/pull/48) opt-in cập nhật tin giữ mặc định tắt, core/browser xanh, app smoke gốc Android đỏ; gate phụ thuộc #54 đã sửa và qua.
+- [#54](https://github.com/PhiHungVo00/trading-bot/pull/54) head dcbf7166: [4/4 app jobs](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238), core 5/5, browser độc lập xanh: cài đúng APK, ghép nối, năm tab và logout trên **Android giả lập API35**, chưa provision tin; [Windows portable](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043711240) · [APK debug](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043746197) · [Ảnh/video emulator](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043318375). Những gói trên là artifact kiểm thử có hạn, có thể yêu cầu đăng nhập; Windows giữ vai trò host.
+- **UI chưa duyệt.** #46 SVG bị từ chối; [#49](https://github.com/PhiHungVo00/trading-bot/pull/49) là hướng art A/B chưa có bản raster mới được duyệt. Hình V3 cũ giữ để đối chiếu, không là thành phẩm. Chưa kiểm điện thoại vật lý/VPN, không phát hành cửa hàng/iOS, không đặt lệnh tiền thật.
 
-Mốc đã lưu: 1.0–1.4 lịch sử trong Git; 1.5 thêm handoff, hardening, exact #48 và #50, video QA. Chỉ cập nhật theo bằng chứng và giữ E2E exact trước gộp.
+Các phiên bản trước lưu trong Git. Chỉ cập nhật theo bằng chứng, mỗi đầu việc một PR và E2E exact trước gộp.
