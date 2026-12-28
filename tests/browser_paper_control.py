@@ -163,6 +163,10 @@ def main():
                         assert js("return document.documentElement.lang==='en' && document.documentElement.classList.contains('dark')")
                         click('[data-tab="settings"]');assert js("return document.querySelector('#strategy').disabled")
                         click("#logout");wait(lambda:is_vis("#code"))
+                        # Authentication changes the whole page height. In
+                        # Android #48 Settings can scroll well below the top
+                        # of the shorter pair form; the heading was clipped.
+                        assert js("return scrollY<=1 && document.querySelector('#login h1').getBoundingClientRect().top>=0"), "Pair form did not return to top after logout"
                         assert not js("return !!sessionStorage.getItem('paper-session')")
                         # Enter a private page without a bearer; it must fail closed.
                         do("POST","/url",{"url":f"http://127.0.0.1:{server.server_port}/lab/"})
