@@ -1,0 +1,34 @@
+{
+  "guided": {
+    "command": "$ python -m tradebot.guided_sample --out run/qa-demo",
+    "output": "SYNTHETIC / PAPER DEMO ONLY — results: run/qa-demo/report.json\nSee run/qa-demo/START_HERE.md; use the actual sample directory in this command:\npython -m tradebot dashboard --futures-db \"SAMPLE_DIR/futures-paper.sqlite\" --port 8766"
+  },
+  "sample": {
+    "command": "$ python read_result.py sample run/qa-demo/report.json",
+    "output": "Source: synthetic_demo   |   Instrument: DEMOUSDT\nBars: 240   |   Fills: 17   |   Closed: 8\nVirtual USDT: 10000.00 -> 10049.64\nReturn: +0.50%   |   Max drawdown: 1.41%\nExchange orders: False   |   Network used: False"
+  },
+  "portfolio": {
+    "command": "$ python -m tradebot.portfolio examples/portfolio_risk.json > portfolio-report.json",
+    "output": ""
+  },
+  "portfolio_summary": {
+    "command": "$ python read_result.py portfolio portfolio-report.json",
+    "output": "Mode: offline_shared_wallet_paper\nGross: 4730   |   Net: -30 USDT\nMark P&L: -213   |   Funding: -0.7254 USDT\nFees: 4.7425   |   Slippage: 4.7425 USDT\nFinal virtual equity: 9776.7896 USDT"
+  },
+  "summary100": {
+    "command": "$ python read_result.py summary docs/research/stability/btc-100d-1h-summary.json",
+    "output": "BTCUSDT | 1h | 2400 closed bars\nFrom 2026-09-19T07:00Z to 2026-12-28T06:00Z\nCases: 90   |   Positive: 17   |   Negative: 73\nRisk halts: 59   |   Liquidation scenarios: 0\nMedian return: -5.08%   |   Worst drawdown: 11.60%\nDescriptive only   |   Independent validation: False"
+  },
+  "table100": {
+    "command": "$ python read_result.py table docs/research/stability/btc-100d-1h-cases.csv",
+    "output": "SMA8/24  | base cost: 5bps fee + 5bps slip\n LEV      RETURN     MAX DD   LIQ.  HALT        \n  1x      +1.14%      4.11%      0  -           \n  2x      +2.17%      8.07%      0  -           \n  3x      -8.39%     10.04%      0  drawdown    \n  5x      -7.72%     10.43%      0  drawdown    \n 10x      -4.76%     10.16%      0  drawdown"
+  },
+  "summarydec": {
+    "command": "$ python read_result.py summary docs/research/stability/btc-dec-4h-summary.json",
+    "output": "BTCUSDT | 4h | 156 closed bars\nFrom 2026-12-01T00:00Z to 2026-12-26T20:00Z\nCases: 90   |   Positive: 0   |   Negative: 90\nRisk halts: 30   |   Liquidation scenarios: 18\nMedian return: -4.70%   |   Worst drawdown: 12.06%\nDescriptive only   |   Independent validation: False"
+  },
+  "tabledec": {
+    "command": "$ python read_result.py table docs/research/stability/btc-dec-4h-cases.csv",
+    "output": "SMA8/24  | base cost: 5bps fee + 5bps slip\n LEV      RETURN     MAX DD   LIQ.  HALT        \n  1x      -1.40%      2.24%      0  -           \n  2x      -2.78%      4.44%      0  -           \n  3x      -4.17%      6.60%      0  -           \n  5x     -10.78%     10.87%      0  drawdown    \n 10x     -10.00%     10.19%      1  liquidation"
+  }
+}
