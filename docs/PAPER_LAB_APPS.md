@@ -48,3 +48,9 @@ APK dùng SDK 35, JDK và các công cụ chính thức của Android; không th
 - [Thị trường 390 px](screenshots/paper-control/watch-390.webp) · [Cài đặt Windows/web rộng](screenshots/paper-control/settings-1280.webp). Ảnh sử dụng **DEMOUSDT tổng hợp** từ ví dụ chạy cục bộ: không đại diện tài khoản thật, lợi nhuận có thể âm ở phiên khác.
 - Trợ lý vương miện là hình vẽ riêng của dự án; các nhãn gói **Paper-Lab** và đường dẫn CLI **tradebot** được giữ để không làm gãy cách cài cũ.
 - Tham khảo cách tách theo dõi thị trường khỏi điều khiển từ [FreqUI](https://www.freqtrade.io/en/latest/freq-ui/) và cách nhóm sổ/trạng thái của [TradingView Account Manager](https://www.tradingview.com/support/solutions/43000786138-what-is-the-account-manager/). Không dùng mã, logo, tài sản hoặc chức năng đặt lệnh của hai nền tảng.
+
+### Tự cập nhật tin tức (tùy chọn riêng)
+Bản Windows có `Start-Paper-Lab-with-News.cmd` nếu chủ máy muốn đọc ba nguồn
+RSS chính thức. Launcher thường không bật news. Cùng máy chủ, người dùng đã
+ghép nối vào Cài đặt để xem, tạm dừng hoặc tiếp tục. Android là trình xem của
+máy chủ, không tự thu thập ở điện thoại. Xem [cơ chế consent và giới hạn](PAIRED_NEWS_AUTO.md).
