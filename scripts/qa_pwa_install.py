@@ -116,8 +116,11 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                     # Never emulate the display-mode media feature.
                     controller.send("PWA.getOsAppState",{"manifestId":mid})
                     controller.send("PWA.changeAppUserSettings",{"manifestId":mid,"displayMode":"standalone"})
+                    launch_source_window=controller.send("Browser.getWindowForTarget",{"targetId":cdp.send("Target.getTargetInfo")["targetInfo"]["targetId"]})["windowId"]
                     target=controller.send("PWA.launch",{"manifestId":mid})["targetId"]
                     info=controller.send("Target.getTargetInfo",{"targetId":target})["targetInfo"]
+                    app_window=controller.send("Browser.getWindowForTarget",{"targetId":target})["windowId"]
+                    assert app_window!=launch_source_window,"PWA reused the original normal browser window"
                     print(f"Installed in OS; launch target type={info['type']}; waiting for same target",flush=True)
                     app=None
                     seen=set()
@@ -126,7 +129,11 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                             probe=context.new_cdp_session(candidate)
                             try:
                                 cid=probe.send("Target.getTargetInfo")["targetInfo"]["targetId"]
-                                if cid!=target:
+                                # Recent Chromium returns the TAB target from launch;
+                                # Playwright represents the PAGE child with a different ID.
+                                # Match the actual OS app window, never the source browser.
+                                wid=controller.send("Browser.getWindowForTarget",{"targetId":cid})["windowId"]
+                                if wid!=app_window:
                                     continue
                                 mode=inspect_page(probe,"""['standalone','browser','minimal-ui','fullscreen','window-controls-overlay']
                                       .find(m=>matchMedia('(display-mode: '+m+')').matches)||'unknown'""")
@@ -166,7 +173,7 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                     app.screenshot(path=str(out/"installed-pwa-logout.png"))
                     assert not (root/"practice"/"news"/"headlines.sqlite").exists()
                     result={"revision":revision,"paper_apps_run_id":run_id,"os_install":True,
-                            "standalone_launch":True,"installed_pwa_pair_start_pause_logout":True,
+                            "standalone_launch":True,"distinct_os_window":True,"installed_pwa_pair_start_pause_logout":True,
                             "default_news_collection":False,"paper_only":True,"decoded_assets":assets,
                             "physical_owner_device":False,"chrome":browser.version,
                             "evidence":"temporary Windows Chrome profile against verified portable host"}
