@@ -102,3 +102,7 @@ CI định nghĩa ma trận Python 3.11/3.12/3.13, chạy toàn bộ test offlin
 Dùng [manifest thí nghiệm](docs/EXPERIMENT_RUNNER.md) để chọn cặp, khung nến,
 chiến lược, warmup, vốn, phí, trượt giá và các giới hạn rủi ro trong một file JSON.
 Thử ngay, không cần tài khoản: `python -m tradebot experiment replay examples/paper-experiment-futures.json --synthetic`.
+
+Dùng quy trình nghiên cứu [kiểm định ứng viên offline](docs/CANDIDATE_GATE.md)
+để chọn trên tập huấn luyện và xác thực, dùng holdout một lần, và ghi quyết
+định duyệt của người dùng vào sổ nghiên cứu riêng.
