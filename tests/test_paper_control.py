@@ -65,6 +65,7 @@ def test_assets_and_host(service):
     for path in (*m.ASSETS,"/sample/","/sample/result","/market/BTCUSDT/"):
         n,b,h=call(path)
         assert n==200 and b and h["Cache-Control"]=="no-store" and h["X-Frame-Options"]=="DENY"
+    assert b'href="/#bot"' in call("/market/BTCUSDT/")[1] and b'href="/#bot"' in call("/sample/")[1]
     assert "connect-src 'self'" in call("/sw.js")[2]["Content-Security-Policy"]
     assert call("/",method="HEAD")[1]==b""
     assert call("/",headers={"Host":"attacker.test"})[0]==403
@@ -185,3 +186,9 @@ def test_named_client_manifest_and_real_navigation(service):
     assert 'Dữ liệu tổng hợp' in html and 'Synthetic' in html
     # Chart input is the authenticated local market snapshot, never fictitious points.
     assert "m.symbol)+'/result'" in html
+
+def test_new_dashboard_return_link_is_reused_once():
+    newer='<body><a href="/" id="back-control" class="back" hidden>Back</a></body>'
+    amended=m.home_link(newer,"bot")
+    assert amended.count("<a ")==1 and 'href="/#bot"' in amended
+    assert 'class="back paper-return"' in amended

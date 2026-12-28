@@ -76,6 +76,24 @@ def checked_origin(value):
     return value
 
 
+def home_link(html, dest):
+    """A controller-mounted detail page can really return to the same paired origin."""
+    # Restyled dashboard has its own contextual navigation; upgrade that one,
+    # rather than rendering a duplicate top bar when both PRs are combined.
+    def owns(match):
+        tag=match[0].replace('href="/"', f'href="/#{dest}"')
+        return tag.replace('class="back"', 'class="back paper-return"')
+    if 'id="back-control"' in html:
+        return re.sub(r'<a\b[^>]*\bid="back-control"[^>]*>', owns, html, count=1)
+    style = """.paper-return{display:inline-flex;min-height:44px;align-items:center;padding:5px 18px;
+color:#175e48;background:#f5f7f2;font:650 14px system-ui;text-decoration:none}
+.paper-return:focus-visible{outline:3px solid #96570f}.paper-return [lang=en]{display:none}
+html[lang=en] .paper-return [lang=vi]{display:none}html[lang=en] .paper-return [lang=en]{display:inline}"""
+    link = f'<a class="paper-return" href="/#{dest}"><span lang="vi">‹ Về bot</span><span lang="en">‹ Back to bot</span></a>'
+    return re.sub(r"(<body\b[^>]*>)", lambda found: found[0] + link,
+                  html.replace("</style>", style + "</style>", 1), count=1, flags=re.I)
+
+
 def market_doc():
     raw = files("tradebot").joinpath("resources", "futures_dashboard.html").read_text(encoding="utf-8")
     # The read-only view already owns layout, i18n and chart behavior.
@@ -85,7 +103,7 @@ const paperFetch=window.fetch.bind(window);
 window.fetch=(url,options)=>url==='/api/result'?paperFetch('./result',{...options,
 headers:{Authorization:'Bearer '+(sessionStorage.getItem('paper-session')||'')}}):paperFetch(url,options);
 """
-    return raw.replace("<script>", shim, 1).encode()
+    return home_link(raw.replace("<script>", shim, 1), "bot").encode()
 
 
 def create_control(root, *, supervisor, port=8770, public_origin=None, announce=print):
@@ -95,8 +113,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
     assets = {k: (files("tradebot").joinpath("resources", name).read_bytes(), mime)
               for k, (name, mime) in ASSETS.items()}
     market_html = market_doc()
-    demo_html = files("tradebot").joinpath("resources", "dashboard.html").read_text(encoding="utf-8").replace(
-        "/api/result", "/sample/result").encode()
+    demo_html = home_link(files("tradebot").joinpath("resources", "dashboard.html").read_text(encoding="utf-8").replace(
+        "/api/result", "/sample/result"), "bot").encode()
     demo_json = _snapshot(_demo_result())
     assets["/sample/"] = (demo_html, "text/html; charset=utf-8")
     assets["/sample/result"] = (demo_json, "application/json")

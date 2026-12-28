@@ -2,13 +2,25 @@ name: paper-apps
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','.github/workflows/paper-apps.yml']
+    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','.github/workflows/paper-apps.yml']
   push:
     branches: [main]
-    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','.github/workflows/paper-apps.yml']
+    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','.github/workflows/paper-apps.yml']
 permissions:
   contents: read
 jobs:
+  web-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Pair, configure, run, pause and inspect real SQLite ledgers in Chrome
+        run: |
+          export PATH="${CHROMEWEBDRIVER:-/usr/local/bin}:$PATH"
+          chromedriver --version
+          google-chrome --version
+          python tests/browser_paper_control.py
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -40,17 +52,30 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
           bash apps/android/build-debug.sh "$RUNNER_TEMP/device-apk"
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/paper-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          df -h "$RUNNER_TEMP"
+          "$ANDROID_HOME/emulator/emulator" -version
+          "$ANDROID_HOME/emulator/emulator" -accel-check
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n paperlab -k "system-images;android-35;google_apis;x86_64" --force
-          "$ANDROID_HOME/emulator/emulator" -avd paperlab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          printf '\ndisk.dataPartition.size=1G\nhw.lcd.width=390\nhw.lcd.height=844\nhw.lcd.density=160\n' >>"$ANDROID_AVD_HOME/paperlab.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -avd paperlab -no-window -noaudio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 -no-metrics >"$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
           cleanup() { kill "$emulator_pid" 2>/dev/null || true; }
           trap cleanup EXIT
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           for _ in {1..120}; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              tail -80 "$RUNNER_TEMP/emulator.log" >&2
+              exit 1
+            fi
             if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
             sleep 3
           done
-          [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
+          if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') != 1 ]]; then
+            tail -80 "$RUNNER_TEMP/emulator.log" >&2
+            exit 1
+          fi
           adb shell input keyevent 82
           adb install "$RUNNER_TEMP/device-apk/Paper-Lab-debug.apk"
           PYTHONPATH=. python apps/android/smoke-emulator.py "$RUNNER_TEMP/android-pairing.png"
