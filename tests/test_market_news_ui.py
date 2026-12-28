@@ -44,10 +44,11 @@ def test_snapshot_empty_stale_error_and_context(tmp_path):
     ctx=tmp_path/"context.json"
     assert read_news()["state"]=="offline"
     assert read_news(feed,now=NOW)["state"]=="offline"
-    write(feed,snapshot())
+    write(feed,snapshot(sources=[{"source":"fed","status":"error","last_success":None,"accepted":0,"rejected":0}]))
     write(ctx,context())
     good=read_news(feed,events_path=ctx,now=NOW)
     assert good["state"]=="ok" and good["items"][0]["host"]=="www.sec.gov"
+    assert good["sources"][0]["status"]=="error"
     assert good["event_context"]["items"]["first"]=={"status":"active","risk_level":"high"}
     assert "recommendation" not in json.dumps(good) and "private arbitrary text" not in json.dumps(good)
     assert "onerror=alert" in good["items"][0]["title"]  # literal data; DOM uses textContent
@@ -151,3 +152,12 @@ def test_main_interrupt(monkeypatch,capsys):
     monkeypatch.setattr(market_news_ui,"create_server",lambda *a,**k:Server())
     assert market_news_ui.main([])==130
     assert "/news/" in capsys.readouterr().out
+
+def test_source_status_contract(tmp_path):
+    f=tmp_path/"file"
+    publisher={"source":"fed","status":"error","last_success":stamp(-2),"accepted":0,"rejected":1}
+    out=read_news(write(f,snapshot(source_status="error",items=[],sources=[publisher])),now=NOW)
+    assert out["sources"]==[publisher] and out["state"]=="error"
+    for sources in ([{**publisher,"source":"<img>"}],[{**publisher,"accepted":True}],
+                    [{**publisher,"last_success":stamp(1)}],[publisher,publisher],["bad"],"bad"):
+        assert read_news(write(f,snapshot(sources=sources)),now=NOW)["state"]=="error"

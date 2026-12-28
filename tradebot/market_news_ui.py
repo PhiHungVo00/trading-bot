@@ -120,6 +120,30 @@ def _items(obj, now, generated):
     return sorted(items,key=lambda x:(x["published_at"] or x["observed_at"],x["id"]),reverse=True)
 
 
+def _sources(obj, generated):
+    rows = obj.get("sources",[])
+    if not isinstance(rows,list) or len(rows)>32:
+        raise ValueError("invalid publisher status list")
+    result, seen = [], set()
+    for row in rows:
+        if not isinstance(row,dict):
+            raise ValueError("invalid publisher status")
+        key, status = row.get("source"),row.get("status")
+        if (not isinstance(key,str) or not re.fullmatch("[a-z][a-z0-9._-]{0,39}",key)
+                or key in seen or not isinstance(status,str) or status not in STATES):
+            raise ValueError("invalid publisher status identity")
+        seen.add(key)
+        success = _stamp(row.get("last_success"),"last successful poll",optional=True)
+        if success is not None and success > generated:
+            raise ValueError("publisher timestamp after snapshot")
+        accepted,rejected = row.get("accepted"),row.get("rejected")
+        if any(type(v) is not int or not 0 <= v <= 100000 for v in (accepted,rejected)):
+            raise ValueError("invalid publisher counts")
+        result.append({"source":key,"status":status,"accepted":accepted,"rejected":rejected,
+                       "last_success":None if success is None else success.isoformat()})
+    return result
+
+
 def _risks(path, ids, now, generated, stale_after):
     base = {"state":"offline","generated_at":None,"items":{},"symbol":None,"venue":None}
     if path is None:
@@ -173,7 +197,7 @@ def read_news(feed_path=None, *, events_path=None, stale_after=600, now=None):
         raise ValueError("aware observation time required")
     now = _now() if now is None else now.astimezone(timezone.utc)
     base = {"version":VERSION,"read_at":now.isoformat(),"stale_after_seconds":stale_after,
-            "generated_at":None,"age_seconds":None,"items":[],
+            "generated_at":None,"age_seconds":None,"items":[],"sources":[],
             "event_context":{"state":"offline","generated_at":None,"items":{},"symbol":None,"venue":None},
             "state":"offline","source_status":"offline"}
     if feed_path is None:
@@ -189,10 +213,11 @@ def read_news(feed_path=None, *, events_path=None, stale_after=600, now=None):
         if not isinstance(state,str) or state not in STATES:
             raise ValueError("invalid collection state")
         items = _items(obj,now,stamp)
+        sources = _sources(obj,stamp)
         age = max(0,(now-stamp).total_seconds())
         risks = _risks(events_path,{r["id"] for r in items if not r["is_synthetic"]},now,stamp,stale_after)
         return {**base,"source_status":state,"state":("stale" if state in ("ok","partial") and age>stale_after else state),
-                "generated_at":stamp.isoformat(),"age_seconds":age,"items":items,
+                "generated_at":stamp.isoformat(),"age_seconds":age,"items":items,"sources":sources,
                 "event_context":risks}
     except FileNotFoundError:
         return base

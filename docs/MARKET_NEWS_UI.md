@@ -69,3 +69,18 @@ Tests kiểm malformed/oversized JSON, duplicate ID/field, link nguy hiểm,
 timestamp tương lai, trạng thái nguồn và event stale, XSS ký tự như văn bản.
 Script browser tùy chọn `tests/browser_market_news.py` kiểm tương tác thật
 320/390/1280px với fixture **gắn nhãn mẫu QA**; không coi đó là tin thật.
+
+Bộ thu `official_news` có thể xuất thêm `sources`: các trường `source`,
+`status`, `last_success`, `accepted`, `rejected`. Màn hiển thị trạng thái
+riêng từng publisher (Federal Reserve, SEC, Kraken), không đưa nội dung
+lỗi thô. Ví dụ vận hành bộ thu riêng:
+
+```sh
+python -m tradebot.official_news --out run/market-news.json --db run/market-news.sqlite --once
+python -m tradebot.market_news_ui --feed run/market-news.json
+```
+
+Thử thật ngày 28/12/2026: snapshot lúc 09:38:06 UTC từ bộ thu báo lỗi cả
+ba nguồn và không có mục hợp lệ. Màn đọc đúng trạng thái lỗi và 0 mục,
+không tự lấy tin thay thế hoặc tự tạo tin. Cần kết nối Internet hợp lệ
+để bộ thu có tin mới; không coi phép thử này là thu thập tin thành công.
