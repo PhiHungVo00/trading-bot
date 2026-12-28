@@ -93,10 +93,29 @@ def main():
                                                        "params":{"width":width,"height":844,"deviceScaleFactor":1,"mobile":False}})
                         do("POST","/url",{"url":f"http://127.0.0.1:{server.server_port}/"})
                         wait(lambda:is_vis("#demoPreview"));assert js("return innerWidth")==width
+                        def check_narrow_header():
+                            if width!=320:
+                                return
+                            # Ubuntu's wider DejaVu Sans is a real fallback
+                            # system font. The old full badge overflowed to 334px.
+                            # Exercise both languages on login, Bot and Settings.
+                            js("document.body.style.fontFamily='DejaVu Sans, system-ui, sans-serif'")
+                            first_language=js("return document.documentElement.lang")
+                            for language in (first_language,"en" if first_language=="vi" else "vi"):
+                                assert js("return document.documentElement.lang")==language
+                                assert js("return document.documentElement.scrollWidth<=innerWidth")
+                                for selector in ("#theme","#lang"):
+                                    rect=js("const r=document.querySelector(arguments[0]).getBoundingClientRect();return [r.left,r.right,r.width,r.height]",selector)
+                                    assert rect[0]>=0 and rect[1]<=width and rect[2]>=44 and rect[3]>=44,(selector,rect)
+                                assert is_vis(".badge-short")
+                                click("#lang")
+                            js("document.body.style.removeProperty('font-family')")
+                        check_narrow_header()
+
                         code=find("#code")
                         do("POST","/element/"+code+"/value",{"text":codes[0]})
-                        click("#pairForm button");wait(lambda:is_vis("#session"))
-                        click('[data-tab="settings"]');wait(lambda:is_vis("#configForm"))
+                        click("#pairForm button");wait(lambda:is_vis("#session"));check_narrow_header()
+                        click('[data-tab="settings"]');wait(lambda:is_vis("#configForm"));check_narrow_header()
                         wait(lambda:js("return document.querySelector('#newsPollStatus')?.textContent.includes('Chủ máy chưa bật')"))
                         assert not is_vis("#newsPollToggle")
                         js("const e=document.querySelector('#strategy'); e.value='trend';e.dispatchEvent(new Event('change',{bubbles:true}))")

@@ -38,3 +38,9 @@ Nguồn: [ảnh master A, bản chọn](https://github.com/PhiHungVo00/trading-b
 ## Kiểm lại điều hướng sổ
 
 Test browser futures riêng phát hiện đợi sự kiện hashchange ở lần bấm Trades thứ hai có thể đo rect khi view còn ẩn; không thay test. Sửa xử lý click thường để đồng bộ đúng view ngay, giữ history và các thao tác click có modifier. Chạy lại nguyên bản browser test hai lần: **2/2 xanh, mỗi lần 320/390/1280 × VI/EN, stale/cash, chart, refresh, theme**. Kiểm thao tác Back/Forward và deep link ở cả spot lẫn futures: 2/2 đạt.
+
+## Hồi quy font hệ thống 320px
+
+[CI #67](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606757) báo 334px khi mở các màn controller ở viewport 320. Trên Chromium thật, ép fallback DejaVu Sans tái hiện **đúng 334px VI, 327px EN**, nút ngôn ngữ đi ra mép. OpenAI Sans/Liberation Sans/Noto Sans cục bộ không tái hiện; nguyên nhân là tổng độ rộng nội dung không co của wordmark, nhãn dài và hai nút 44px.
+
+Sửa chỉ ở <=350px: nhãn thị giác “Mô phỏng”/“Paper”, văn bản đầy đủ vẫn trong cây trợ năng; hai nút 44×44 không bị co, wordmark giữ nguyên. Sau sửa 320px VI/EN đăng nhập, Bot và Settings đều scrollWidth=320. Nút ngôn ngữ ở 316,72px (VI) hoặc 313px (EN), chiều cao/rộng 44px. [Ảnh trước/sau DejaVu Sans](fallback-font-320-before-after.webp). Thêm ca WebDriver ép DejaVu Sans tại 320px ở cả ba màn, đủ VI/EN, giữ nguyên các kiểm tra trước. Không chỉnh logic/auth/worker, không dùng tiền thật.
