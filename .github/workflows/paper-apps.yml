@@ -35,7 +35,10 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
           bash apps/android/build-debug.sh "$RUNNER_TEMP/apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/apk/Paper-Lab-debug.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/apk/Paper-Lab-debug.apk" | tee "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "package: name='dev.paperlab.control'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -Fx "application-label:'Vua Cờ Bạc'" "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "application-icon-160:'res/mipmap-anydpi-v26/suong_mai_launcher.xml'" "$RUNNER_TEMP/apk-badging.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Paper-Lab-Android-debug
@@ -100,6 +103,7 @@ jobs:
         with:
           name: Paper-Lab-Android-emulator-screen
           path: |
+            ${{ runner.temp }}/android-host-launcher.png
             ${{ runner.temp }}/android-pairing.png
             ${{ runner.temp }}/android-control.png
             ${{ runner.temp }}/android-control-after-pair.mp4

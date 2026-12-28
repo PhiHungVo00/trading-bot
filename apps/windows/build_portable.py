@@ -38,9 +38,14 @@ def build(source, output):
         for src in sorted((ROOT / "tradebot").rglob("*")):
             if src.is_file() and "__pycache__" not in src.parts and src.suffix in {".py",".csv",".png",".js",".webmanifest",".html",".svg",".webp"}:
                 out.write(src, "Paper-Lab/app/" + src.relative_to(ROOT).as_posix())
-        out.writestr("Paper-Lab/Start-Paper-Lab.cmd", LAUNCH.replace("\n","\r\n"))
         news_launch = LAUNCH.replace("--worker --open", "--worker --open --collect-news")
-        out.writestr("Paper-Lab/Start-Paper-Lab-with-News.cmd", news_launch.replace("\n","\r\n"))
+        for filename, command in (
+            ("Vua Cờ Bạc.cmd", LAUNCH),
+            ("Vua Cờ Bạc - Tin tức.cmd", news_launch),
+            ("Start-Paper-Lab.cmd", LAUNCH),
+            ("Start-Paper-Lab-with-News.cmd", news_launch),
+        ):
+            out.writestr("Paper-Lab/" + filename, command.replace("\n", "\r\n"))
         out.write(ROOT/"docs"/"PAPER_LAB_APPS.md","Paper-Lab/READ-ME.md")
         out.write(ROOT/"docs"/"PAIRED_NEWS_AUTO.md","Paper-Lab/PAIRED_NEWS_AUTO.md")
     return hashlib.sha256(output.read_bytes()).hexdigest()

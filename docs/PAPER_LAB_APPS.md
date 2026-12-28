@@ -4,8 +4,10 @@
 
 ## Windows x64: bắt đầu trong 3 bước
 
+Biểu tượng cài đặt Windows/PWA và biểu tượng, màn hình khởi động Android dùng cùng chân dung cắt từ [bản gốc Sương Mai](https://github.com/PhiHungVo00/trading-bot/blob/b1edb02dff2400932d87df78e9b678aa00e2fd5e/docs/qa/vcb-anime-art-direction/suong-mai-master.png).
+
 1. Mở tab **Actions → paper-apps** của repo, chọn run xanh đúng nhánh và tải artifact **Paper-Lab-Windows-x64** (GitHub có thể yêu cầu đăng nhập khi tải artifact). Giải nén hết cả gói ngoài và tệp ZIP bên trong.
-2. Mở **Start-Paper-Lab.cmd**. Không cần cài Python, không cấp quyền quản trị. Giữ cửa sổ đang mở. Trình duyệt sẽ mở trạm điều khiển tại `http://127.0.0.1:8770/`. Nếu không tự mở, dán địa chỉ đó vào Edge/Chrome.
+2. Mở **Vua Cờ Bạc.cmd** (hoặc **Start-Paper-Lab.cmd**). Không cần cài Python, không cấp quyền quản trị. Giữ cửa sổ đang mở. Trình duyệt sẽ mở trạm điều khiển tại `http://127.0.0.1:8770/`. Nếu không tự mở, dán địa chỉ đó vào Edge/Chrome.
 3. Nhập **mã ghép nối** in trong cửa sổ vừa mở. Trước lần bắt đầu đầu tiên, mở tab **Cài đặt**, mục **Cài đặt mô phỏng** để chọn thị trường, chiến lược, khung nến, phân bổ và giới hạn sụt giảm. Bắt đầu quan sát khi đã sẵn sàng. Mặc định là **giữ tiền mặt**; sẽ không tự mua/bán ảo chỉ để làm biểu đồ đẹp.
 
 **Cửa sổ app riêng:** trên Edge/Chrome, dùng biểu tượng cài ứng dụng hoặc mục Apps/Cài đặt trong menu. PWA mở ở cửa sổ riêng nhưng vẫn cần tiến trình trên máy chủ. Bạn cũng có thể dùng trình duyệt thông thường. Dữ liệu mặc định trong `~/.paper-lab/practice`, được giữ khi đóng cửa sổ. Không gỡ ứng dụng bằng cách xóa thư mục sổ. Khi khởi động lại, trạng thái yêu cầu trước đó được giữ; bấm **Tạm dừng** trước khi thoát nếu không muốn nhận dữ liệu khi mở lại.
@@ -50,7 +52,7 @@ APK dùng SDK 35, JDK và các công cụ chính thức của Android; không th
 - Tham khảo cách tách theo dõi thị trường khỏi điều khiển từ [FreqUI](https://www.freqtrade.io/en/latest/freq-ui/) và cách nhóm sổ/trạng thái của [TradingView Account Manager](https://www.tradingview.com/support/solutions/43000786138-what-is-the-account-manager/). Không dùng mã, logo, tài sản hoặc chức năng đặt lệnh của hai nền tảng.
 
 ### Tự cập nhật tin tức (tùy chọn riêng)
-Bản Windows có `Start-Paper-Lab-with-News.cmd` nếu chủ máy muốn đọc ba nguồn
+Bản Windows có `Vua Cờ Bạc - Tin tức.cmd` (hoặc `Start-Paper-Lab-with-News.cmd`) nếu chủ máy muốn đọc ba nguồn
 RSS chính thức. Launcher thường không bật news. Cùng máy chủ, người dùng đã
 ghép nối vào Cài đặt để xem, tạm dừng hoặc tiếp tục. Android là trình xem của
 máy chủ, không tự thu thập ở điện thoại. Xem [cơ chế consent và giới hạn](PAIRED_NEWS_AUTO.md).
