@@ -5,7 +5,6 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import http.client
 import json
-from pathlib import Path
 import sqlite3
 import ssl
 import threading
