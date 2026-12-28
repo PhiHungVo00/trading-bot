@@ -30,3 +30,11 @@ Nguồn: [ảnh master A, bản chọn](https://github.com/PhiHungVo00/trading-b
 - Gate browser gốc #54: 3/3 (320, 390, 1280). Ghép nối, cấu hình, Start/Pause, sổ, Lab, lọc News cũ, VI/EN, dark, thu hồi phiên.
 - Capture QA chạy thực 3/3: ghép nối thật, trạng thái sổ thật, 30 nến, vốn, lịch sử/rủi ro, 5 tab, news chưa cấp quyền, đổi VI/EN + dark, logout về đầu form; không tràn ngang, không JS error, source ledger byte-identical. Không gọi mạng ngoài.
 - Cần kiểm chính thức trên wheel tích hợp cuối và APK/Windows được đóng lại. Chưa kiểm thiết bị vật lý, không phát hành và không giao dịch thật.
+
+## Video xem trước
+
+[Suong-Mai-xem-truoc.mp4](Suong-Mai-xem-truoc.mp4) — 30,5 giây, 720 × 1280, H.264/AAC, tiếng Việt nam (Piper tramvang chạy offline) và phụ đề. Mở trước/sau, ghép nối ngoài khung quay, Start/Pause thật, sổ futures, đường vốn/lịch sử/rủi ro, đổi sang cửa sổ desktop. Đây là **bản #70 trước tích hợp đầy đủ**, không phải bản native đã phát hành. Không có nhạc, mã ghép nối, token, dữ liệu thật hoặc lệnh sàn. Giải mã toàn bộ video thành công, âm lượng trung bình −17,3 dB, đỉnh −1,1 dB. Chỉ đưa ảnh trước không có bí mật; các thao tác mới là Chromium thật.
+
+## Kiểm lại điều hướng sổ
+
+Test browser futures riêng phát hiện đợi sự kiện hashchange ở lần bấm Trades thứ hai có thể đo rect khi view còn ẩn; không thay test. Sửa xử lý click thường để đồng bộ đúng view ngay, giữ history và các thao tác click có modifier. Chạy lại nguyên bản browser test hai lần: **2/2 xanh, mỗi lần 320/390/1280 × VI/EN, stale/cash, chart, refresh, theme**. Kiểm thao tác Back/Forward và deep link ở cả spot lẫn futures: 2/2 đạt.
