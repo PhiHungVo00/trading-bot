@@ -110,6 +110,14 @@ def main():
                         page.get_by_role("link", name="Risk", exact=True).click()
                         page.get_by_text("Funding and halt details", exact=True).click()
                         expect(page.locator("#funding")).to_be_visible()
+                        expect(page.locator("#sample-warning")).to_contain_text("Small sample")
+                        # Side and closed P&L remain within the mobile viewport (no table swiping).
+                        page.get_by_role("link", name="Trades", exact=True).click()
+                        if width <= 620:
+                            first = page.locator("#fills tr").first
+                            for cell in (first.locator("td").nth(2),first.locator("td").nth(6)):
+                                rect=cell.bounding_box()
+                                assert rect["x"]>=0 and rect["x"]+rect["width"]<=width
                         page.locator('#refresh').click()
                         expect(page.locator("#refresh")).to_be_enabled()
                         page.close()
