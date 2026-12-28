@@ -108,6 +108,8 @@ jobs:
             ${{ runner.temp }}/android-news.png
             ${{ runner.temp }}/android-settings.png
             ${{ runner.temp }}/android-news-disabled.png
+            ${{ runner.temp }}/android-logout.png
+            ${{ runner.temp }}/android-logout.mp4
             ${{ runner.temp }}/android-failure.png
             ${{ runner.temp }}/android-failure.xml
           retention-days: 30

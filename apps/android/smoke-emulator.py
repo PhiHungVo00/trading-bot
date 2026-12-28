@@ -174,6 +174,11 @@ def run():
                 click_market = seek(r"BTC\s*/\s*USDT")
                 tap(click_market)
                 seek(r"dữ liệu (giả lập|tổng hợp)|synthetic data")
+                # Do not photograph the loading shell. The seeded real ledger
+                # must expose its equity and mark-price labels after loading.
+                seek(r"tổng vốn mô phỏng|total paper equity")
+                seek(r"giá đánh dấu|mark price")
+                time.sleep(1)
                 shot(target.with_name("android-market.png"))
                 tab("Chiến lược|Strategy")
                 # The quick Lab uses two built-in strategies on the same
@@ -199,8 +204,29 @@ def run():
                 # Settings has one bottom bar, unlike the double Lab nav.
                 # Actual API35 screenshot placed this fully visible button at
                 # [12,629][138,674]; a 640 cut-off incorrectly skipped it.
-                tap(seek(r"ngắt ghép nối|unpair", klass="android.widget.Button",action=True,bottom_limit=710))
-                node(r"ghép nối máy chạy bot|pair your bot host")
+                logout=seek(r"ngắt ghép nối|unpair", klass="android.widget.Button",action=True,bottom_limit=710)
+                # Final true screen recording is after pairing and contains
+                # no typed secret. Capture reset to the full pair form.
+                remote_logout="/sdcard/vcb-logout.mp4"
+                final_recorder=subprocess.Popen(["adb","shell","screenrecord","--size","384x832","--bit-rate","2000000",
+                                           "--time-limit","20",remote_logout],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                try:
+                    time.sleep(1)
+                    tap(logout)
+                    node(r"ghép nối máy chạy bot|pair your bot host")
+                    node(r"^\s*(mã ghép nối|pairing code)\s*$")
+                    time.sleep(1)
+                    shot(target.with_name("android-logout.png"))
+                finally:
+                    if final_recorder.poll() is None:
+                        subprocess.run(["adb","shell","pkill","-INT","-x","screenrecord"],capture_output=True,check=False)
+                    try:
+                        final_recorder.wait(timeout=25)
+                        subprocess.run(["adb","pull",remote_logout,str(target.with_name("android-logout.mp4"))],
+                                       check=True,capture_output=True,timeout=10)
+                    except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
+                        print("Optional logout video not available; UI checks still required.")
+                        final_recorder.terminate()
                 assert not (root/"news"/"headlines.sqlite").exists(), "default host unexpectedly created a news archive"
                 print("Installed APK + wheel: native launch, button pairing/rotation, real SQLite start/pause, market ledger, synthetic Lab, local News, unprovisioned news panel, settings, return, revoke. No exchange orders or market network.")
             except Exception:
