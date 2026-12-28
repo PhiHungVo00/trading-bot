@@ -98,3 +98,9 @@ CI định nghĩa ma trận Python 3.11/3.12/3.13, chạy toàn bộ test offlin
 **Tài liệu gốc:** [Spot public market data](https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints) · [Market-data-only endpoint](https://developers.binance.com/docs/binance-spot-api-docs/faqs/market_data_only) · [SQLite transaction control](https://docs.python.org/3/library/sqlite3.html#transaction-control).
 
 **Docker:** xem [hướng dẫn build, chạy với volume, và chế độ không mạng](docs/OPERATIONS.md). Dashboard nên mở trực tiếp trên máy chạy bot; không cần công khai cổng.
+
+### Tùy chỉnh chiến lược và vốn ảo
+
+Dùng [manifest thí nghiệm](docs/EXPERIMENT_RUNNER.md) để chọn cặp, khung nến,
+chiến lược, warmup, vốn, phí, trượt giá và các giới hạn rủi ro trong một file JSON.
+Thử ngay, không cần tài khoản: `python -m tradebot experiment replay examples/paper-experiment-futures.json --synthetic`.

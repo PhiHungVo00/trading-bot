@@ -77,7 +77,7 @@ def checked_origin(value):
 
 
 def market_doc():
-    raw = files("tradebot").joinpath("resources", "futures_dashboard.html").read_text()
+    raw = files("tradebot").joinpath("resources", "futures_dashboard.html").read_text(encoding="utf-8")
     # The read-only view already owns layout, i18n and chart behavior.
     # Route only its known /api/result read; keep the per-tab token in memory storage.
     shim = """<script>
@@ -95,7 +95,7 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
     assets = {k: (files("tradebot").joinpath("resources", name).read_bytes(), mime)
               for k, (name, mime) in ASSETS.items()}
     market_html = market_doc()
-    demo_html = files("tradebot").joinpath("resources", "dashboard.html").read_text().replace(
+    demo_html = files("tradebot").joinpath("resources", "dashboard.html").read_text(encoding="utf-8").replace(
         "/api/result", "/sample/result").encode()
     demo_json = _snapshot(_demo_result())
     assets["/sample/"] = (demo_html, "text/html; charset=utf-8")

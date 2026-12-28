@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "experiment": {
+    "schema_version": 1,
+    "signal_semantics": "futures-target",
+    "strategy": {"name": "trend", "version": 1, "parameters": {"fast": 8, "slow": 24}},
+    "warmup_bars": 24
+  },
+  "market": {"venue": "synthetic", "symbol": "DEMOUSDT", "interval": "1h"},
+  "simulation": {"initial_cash": 10000, "leverage": 1, "allocation": 0.10,
+                 "fee_bps": 5, "slippage_bps": 5, "maintenance_margin": 0.005,
+                 "max_drawdown": 0.10}
+}

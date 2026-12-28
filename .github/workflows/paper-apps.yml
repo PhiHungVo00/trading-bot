@@ -17,7 +17,7 @@ jobs:
         with: {persist-credentials: false}
       - name: Build and verify native debug APK with installed Android SDK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
           bash apps/android/build-debug.sh "$RUNNER_TEMP/apk"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/apk/Paper-Lab-debug.apk"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -37,14 +37,20 @@ jobs:
       - name: Verify the sourced APK on an Android 35 emulator
         run: |
           set -euo pipefail
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
           bash apps/android/build-debug.sh "$RUNNER_TEMP/device-apk"
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          echo no | avdmanager create avd -n paperlab -k "system-images;android-35;google_apis;x86_64" --force
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n paperlab -k "system-images;android-35;google_apis;x86_64" --force
           "$ANDROID_HOME/emulator/emulator" -avd paperlab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 >"$RUNNER_TEMP/emulator.log" 2>&1 &
           emulator_pid=$!
-          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
-          timeout 360 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
+          cleanup() { kill "$emulator_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          for _ in {1..120}; do
+            if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+            sleep 3
+          done
+          [[ $(adb shell getprop sys.boot_completed | tr -d '\r') == 1 ]]
           adb shell input keyevent 82
           adb install "$RUNNER_TEMP/device-apk/Paper-Lab-debug.apk"
           PYTHONPATH=. python apps/android/smoke-emulator.py "$RUNNER_TEMP/android-pairing.png"
@@ -64,6 +70,8 @@ jobs:
         run: |
           Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip' -OutFile "$env:RUNNER_TEMP/runtime.zip"
           python apps/windows/build_portable.py "$env:RUNNER_TEMP/runtime.zip" "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip"
+          $digest = (Get-FileHash -Algorithm SHA256 "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip").Hash.ToLowerInvariant()
+          "$digest  Paper-Lab-Windows-x64.zip" | Set-Content -Encoding ascii "$env:RUNNER_TEMP/SHA256SUMS"
           Expand-Archive -LiteralPath "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip" -DestinationPath "$env:RUNNER_TEMP/portable"
       - name: Smoke from installed runtime through the real entry point
         shell: pwsh
@@ -77,4 +85,6 @@ jobs:
         with:
           name: Paper-Lab-Windows-x64
           retention-days: 30
-          path: ${{ runner.temp }}/Paper-Lab-Windows-x64.zip
+          path: |
+            ${{ runner.temp }}/Paper-Lab-Windows-x64.zip
+            ${{ runner.temp }}/SHA256SUMS
