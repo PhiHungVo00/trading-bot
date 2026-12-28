@@ -94,17 +94,37 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                     # to --app=, a CSS screenshot or installability-only claim.
                     controller.send("PWA.install",{"manifestId":mid,"installUrlOrBundleUrl":url})
                     installed=True
-                    controller.send("PWA.launch",{"manifestId":mid})
+                    # Explicitly choose Chrome's user-facing "open in window" setting
+                    # for this newly installed app on the disposable Windows profile.
+                    # Never emulate the display-mode media feature.
+                    controller.send("PWA.getOsAppState",{"manifestId":mid})
+                    controller.send("PWA.changeAppUserSettings",{"manifestId":mid,"displayMode":"standalone"})
+                    target=controller.send("PWA.launch",{"manifestId":mid})["targetId"]
+                    info=controller.send("Target.getTargetInfo",{"targetId":target})["targetInfo"]
+                    print(f"Installed in OS; launch target type={info['type']}; waiting for same target",flush=True)
                     app=None
+                    seen=set()
                     for _ in range(80):
                         for candidate in context.pages:
-                            if candidate.url.startswith(url) and candidate.evaluate("matchMedia('(display-mode: standalone)').matches"):
+                            probe=context.new_cdp_session(candidate)
+                            try:
+                                cid=probe.send("Target.getTargetInfo")["targetInfo"]["targetId"]
+                            finally:
+                                probe.detach()
+                            if cid!=target:
+                                continue
+                            mode=candidate.evaluate("""() => ({
+                                mode:['standalone','browser','minimal-ui','fullscreen','window-controls-overlay']
+                                  .find(m=>matchMedia('(display-mode: '+m+')').matches)||'unknown'
+                            })""")
+                            seen.add(mode["mode"])
+                            if candidate.url.startswith(url) and mode["mode"]=="standalone":
                                 app=candidate
                                 break
                         if app:
                             break
                         page.wait_for_timeout(250)
-                    assert app is not None,"PWA launch did not create a real standalone app window"
+                    assert app is not None,f"Launched target did not report real standalone display; observed={sorted(seen)}"
                     app.wait_for_selector("#code",state="visible")
                     # Screenshot before entering the temporary code, then only
                     # after pairing/revocation. No code or tokens in artifacts.

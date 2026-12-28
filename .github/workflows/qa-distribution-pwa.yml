@@ -88,7 +88,7 @@ jobs:
           python scripts/qa_release_manifest.py --repository "$env:GITHUB_REPOSITORY" --revision "$env:SHA" --run "$env:RUNNER_TEMP/run.json" --jobs "$env:RUNNER_TEMP/jobs.json" --windows-dir "$env:RUNNER_TEMP/qa-windows" --android-dir "$env:RUNNER_TEMP/qa-android" --out "$env:RUNNER_TEMP/distribution"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $m = Get-Content -Raw "$env:RUNNER_TEMP/distribution/manifest.json" | ConvertFrom-Json
-          $m.artifacts | Select-Object platform,candidate_filename,bytes,sha256 | ConvertTo-Json -Compress
+          $m.artifacts | Select-Object platform,candidate_filename,size_bytes,sha256 | ConvertTo-Json -Compress
           $win = ($m.artifacts | Where-Object platform -eq 'windows-x64').candidate_filename
           Expand-Archive -LiteralPath "$env:RUNNER_TEMP/distribution/$win" -DestinationPath "$env:RUNNER_TEMP/portable"
       - name: Real PWA OS install, standalone launch, asset decode and uninstall
