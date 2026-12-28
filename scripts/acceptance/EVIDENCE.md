@@ -35,3 +35,17 @@ This records a draft test pass, not a release approval.
   not a native test.
 
 Keep all product UI and this acceptance PR draft pending fixes and review.
+
+## Expanded state checks (interim fix)
+
+Additional independent 9 tests now cover populated Lab/News views and real
+controller dark theme switch, axe scan and reload persistence, at all three
+viewports, and exercise actual touch taps when mobile touchpoints are present.
+The extra 9/9 passed (22.55s) on interim PR #45 head
+`d57be6e7628a3012de12a555e17da6b23799e047`, verified tree
+`e753be95d47668de4129cadf1e52b809a7c24560` built from local e3fb7df.
+News accessible-region fix passes populated-state axe. This is not the full
+new 41-test run; full EN and final visual integration still pending.
+
+The hash-locked extra Python acceptance dependencies passed pip-audit:
+no known vulnerabilities found at the time of check.

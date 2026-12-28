@@ -36,12 +36,13 @@ python -m pytest scripts/acceptance/acceptance.py \
   --wheel /absolute/path/to/candidate.whl --axe /tmp/acceptance-axe.min.js
 ```
 
-The candidate contains 32 tests. Parallel shards are acceptable if together
-they run all 32 without overlap or omissions, each in a separate basetemp:
+The candidate contains 41 tests. Parallel shards are acceptable if together
+they run all 41 without overlap or omissions, each in a separate basetemp:
 
 - `-k 'installed_wheel or dashboard or futures_stale'` (8)
 - `-k 'controller or strategy_lab or test_news'` (9)
 - `-k 'visual_accessibility'` (15)
+- `-k 'result_accessibility or theme_persistence'` (9)
 
 ### What is real
 
@@ -57,8 +58,8 @@ recovery test, not a claim that any live feed or real exchange fills work.
 
 - 320×800, 390×844 and 1280×900, real Chromium with touch/mobile context at
   smaller widths. Primary target dimensions ≥44×44; no horizontal overflow.
-- Keyboard activation; VI and EN; axe-core WCAG A/AA tags at login, bot,
-  settings, strategy and news. The assertions must fail on untranslated
+- Keyboard activation and actual touch taps; VI and EN; light/dark controller persistence and axe contrast; axe-core WCAG A/AA tags at login, bot,
+  settings, strategy and news, including populated strategy results/news lists. The assertions must fail on untranslated
   content, absent language toggle or accessibility violations.
 - Spot synthetic and futures actual synthetic ledger charts, OHLC candles (not
   invented prices), switching mark/equity and stale/empty data; HTTP-offline
@@ -85,3 +86,16 @@ The native release gate is maintained independently.
 Do not mark this draft as accepted until the exact candidate wheel, all
 relevant platform E2E and required CI succeed and UI revisions are approved.
 See `EVIDENCE.md` for observed results.
+
+## GitHub Actions exact-candidate gate
+
+`.github/workflows/product-browser-e2e.yml` uses a public Linux runner with
+pinned action SHAs and locked QA dependencies, no account credentials. It runs
+on product-changing PRs once the candidate stack includes this harness.
+`workflow_dispatch` also takes two explicit 40-hex commit SHAs when the
+workflow is available on the default branch. Only isolated artifact builds,
+baseline smoke and all 41 candidate browser tests count. Artifacts retain
+wheel/commit identity and JUnit outcomes, not process logs or test databases.
+An unavailable runner/browser/dependency is a failed or blocked gate, not a
+pass. This workflow does not modify branch protection or replace independent
+Windows package and native Android emulator E2E.

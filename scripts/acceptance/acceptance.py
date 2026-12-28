@@ -207,9 +207,17 @@ def test_futures_stale(launch, open_page, futures_ledgers):
             expect(page.locator("#win-rate")).to_contain_text("Chưa xác định")
 
 
+def activate(page, selector):
+    control = page.locator(selector)
+    if page.evaluate("navigator.maxTouchPoints > 0"):
+        control.tap()
+    else:
+        control.click()
+
+
 def click_response(page, selector, endpoint, status, method="GET"):
     with page.expect_response(lambda res: res.url.endswith(endpoint) and res.request.method == method) as result:
-        page.locator(selector).click()
+        activate(page, selector)
     assert result.value.status == status, f"{endpoint}: expected {status}, got {result.value.status}"
     return result.value.json() if status == 200 else None
 
@@ -259,7 +267,7 @@ def wait_worker(page, origin, predicate, label):
 
 
 def root_tab(page, tab):
-    page.locator(f'[data-tab="{tab}"]').click()
+    activate(page, f'[data-tab="{tab}"]')
     expect(page.locator(f'[data-tab="{tab}"]')).to_have_attribute("aria-current", "page")
 
 
@@ -506,3 +514,44 @@ def test_visual_accessibility(size, view, launch, open_page, tmp_path, pytestcon
             expect(page.locator("#refresh")).to_have_text(re.compile("refresh",re.I))
         measure(page,size[0],controls)
         axe(page,pytestconfig)
+
+
+@pytest.mark.parametrize("size", SIZES)
+@pytest.mark.parametrize("view", ["lab","news"])
+def test_result_accessibility(size, view, launch, open_page, tmp_path, pytestconfig):
+    feed=tmp_path/"result-news.json"
+    feed.write_text(news_fixture(),encoding="utf-8")
+    with launch("tradebot.paper_control","--root",str(tmp_path/"result-state"),"--news-file",str(feed)) as (origin,log,_), open_page(origin,size) as page:
+        page.goto(origin)
+        pair(page,origin,log)
+        activate(page,f'#nav [data-app-tab="{view}"]')
+        if view=="lab":
+            expect(page.locator("#run")).to_be_enabled()
+            result=click_response(page,"#run","/api/lab/backtest",200,"POST")
+            assert result
+            expect(page.locator("#results")).to_be_visible()
+            expect(page.locator("#cards article")).to_have_count(2)
+            controls=["#download"]
+            if size[0] <= 760:
+                controls += ["#navSetup","#navResults"]
+        else:
+            expect(page.locator("#items")).to_contain_text("Fixture BTC")
+            controls=["#query","#category","#symbol","#refresh"]
+        measure(page,size[0],controls)
+        axe(page,pytestconfig)
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_controller_theme_persistence(size, launch, open_page, tmp_path, pytestconfig):
+    with launch("tradebot.paper_control","--root",str(tmp_path/"theme-state")) as (origin,log,_), open_page(origin,size) as page:
+        page.goto(origin)
+        pair(page,origin,log)
+        activate(page,"#theme")
+        expect(page.locator("html")).to_have_class(re.compile(r"\bdark\b"))
+        axe(page,pytestconfig)
+        page.reload()
+        expect(page.locator("#session")).to_be_visible()
+        expect(page.locator("html")).to_have_class(re.compile(r"\bdark\b"))
+        measure(page,size[0],["#start","#refresh","#lang","#theme"])
+        activate(page,"#theme")
+        expect(page.locator("html")).not_to_have_class(re.compile(r"\bdark\b"))
