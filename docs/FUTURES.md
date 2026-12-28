@@ -31,10 +31,9 @@ python -m tradebot futures research --dataset run/btc-perp.json --train-bars 120
 
 ## Nghiên cứu trước khi tin kết quả
 
-Xem [phương pháp, cách chọn ứng viên và ý nghĩa từng trường](RESEARCH.md).
+Xem [phương pháp, cách chọn ứng viên và ý nghĩa từng trường](RESEARCH.md). Kết quả [kiểm định dữ liệu BTC và ETH giai đoạn 2024–2025](research/2024-2025/README.md): mô hình chọn đứng ngoài trong toàn bộ các đợt; không chứng minh được lợi thế.
 
 1. **Chốt giả thuyết trước.** Theo xu hướng là một giả thuyết có cơ sở nghiên cứu: [Moskowitz, Ooi và Pedersen (2012)](https://www.aqr.com/insights/research/journal-article/time-series-momentum) khảo sát 58 hợp đồng futures/forward truyền thống. Đó **không** phải bằng chứng đường trung bình 8/24 giờ sẽ thắng trên BTC.
 2. **Tách thời gian chọn và kiểm.** Chọn trong đoạn huấn luyện, đo ở đoạn sau; lặp lại theo tiến trình thời gian. Báo cả đoạn âm, đối chiếu với đứng ngoài và benchmark cùng chi phí. Không thử liên tục đến khi thấy kết quả đẹp rồi gọi đoạn đã xem là “ngoài mẫu”. [Bailey và cộng sự](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253) giải thích vì sao thử nhiều cấu hình làm tăng rủi ro chọn nhầm nhiễu. Công cụ này không triển khai hay tự ước lượng PBO của bài báo.
 3. **So chi phí và rủi ro.** Stress phí/trượt giá thay vì giả định khớp miễn phí. Tỷ lệ thắng phải đọc cùng số giao dịch, lãi/lỗ ròng, funding, drawdown và thanh lý. 240 nến giờ là ví dụ ngắn; cần nhiều giai đoạn thị trường khác nhau, rồi giữ lại một giai đoạn tương lai chưa từng xem.
 4. **Phân biệt mô phỏng và tài khoản ảo của sàn.** Lệnh `futures backtest` không gửi lệnh đến sàn. [Kiểm tra kết nối sàn demo](DEMO_EXCHANGE.md) là bước riêng: thấy giá công khai không chứng minh có ví ảo, phiên đăng nhập hay lệnh đã khớp. Không gửi API key qua chat, không nhập key tài khoản thật.
-
