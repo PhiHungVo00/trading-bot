@@ -52,7 +52,7 @@ def visible(item):
     return len(coords)==4 and coords[2]>coords[0] and coords[3]>coords[1]
 
 
-def seek(pattern, *, klass=None, action=False):
+def seek(pattern, *, klass=None, action=False, bottom_limit=640):
     # Touch-scroll through the actual WebView in both directions. Results may
     # auto-scroll to a panel under a sticky header; look above as well as below.
     # For buttons, only try an enabled, fully reachable control away from the
@@ -62,9 +62,9 @@ def seek(pattern, *, klass=None, action=False):
             try:
                 found=node(pattern, klass=klass, tries=2, enabled=action)
                 coords=list(map(int, re.findall(r"\d+", found.get("bounds",""))))
-                if not action or (160 <= (coords[1]+coords[3])//2 <= 640):
+                if not action or (160 <= (coords[1]+coords[3])//2 <= bottom_limit):
                     return found
-                way=1 if (coords[1]+coords[3])//2>640 else -1
+                way=1 if (coords[1]+coords[3])//2>bottom_limit else -1
             except AssertionError:
                 way=direction
             start,end=(640,260) if way>0 else (260,640)
@@ -182,7 +182,10 @@ def run():
                 node(r"bắt đầu quan sát|start observing")
                 assert status(root)["enabled"] is False
                 tab("Cài đặt|Settings")
-                tap(seek(r"ngắt ghép nối|unpair", klass="android.widget.Button",action=True))
+                # Settings has one bottom bar, unlike the double Lab nav.
+                # Actual API35 screenshot placed this fully visible button at
+                # [12,629][138,674]; a 640 cut-off incorrectly skipped it.
+                tap(seek(r"ngắt ghép nối|unpair", klass="android.widget.Button",action=True,bottom_limit=710))
                 node(r"ghép nối máy chạy bot|pair your bot host")
                 print("Installed APK + wheel: native launch, one-use pair, real SQLite start/pause, market ledger, synthetic Lab, local News, settings, return, revoke. No exchange orders or market network.")
             except Exception:
