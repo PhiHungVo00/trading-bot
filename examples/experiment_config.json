@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "signal_semantics": "spot-event",
+  "strategy": {
+    "name": "sma",
+    "version": 1,
+    "parameters": {
+      "fast": 5,
+      "slow": 20
+    }
+  },
+  "warmup_bars": 21
+}
