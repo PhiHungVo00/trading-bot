@@ -14,9 +14,11 @@ BASE = datetime(2026, 1, 1, tzinfo=timezone.utc)
 HOUR = timedelta(hours=1)
 
 
-def dataset(first, stop):
-    bars = tuple(Candle(BASE + i * HOUR, 100+i, 100+i, 100+i, 100+i, 0)
-                 for i in range(first, stop))
+def dataset(first, stop, *, adjustment=0):
+    bars = []
+    for i in range(first, stop):
+        price = 100 + i + adjustment
+        bars.append(Candle(BASE + i * HOUR, price, price, price, price, 0))
     # Patch the feed, not the ledger. These numbers and observations are synthetic.
     return FuturesDataset("BTCUSDT", "1h", bars, bars, (), "synthetic")
 
@@ -71,6 +73,42 @@ def test_warmup_wait_open_restart_without_duplicate(tmp_path, monkeypatch, capsy
     result = records(capsys)[0]
     assert result["trade_count"] == 1 and len(result["trades"]) == 1
     assert datetime.fromisoformat(result["trades"][0]["timestamp"]) == BASE + 6*HOUR
+
+
+@pytest.mark.parametrize(("first", "stop", "adjustment", "rejection"), [
+    (5, 8, 0, "gap"),       # Adjacent windows share no bars.
+    (6, 9, 0, "gap"),       # At least one candle is missing.
+    (1, 4, 0, "stale"),     # The window ends before the latest saved bar.
+    (4, 8, 1, "revision"),  # The overlapping candle changed.
+])
+def test_restart_reconciles_persisted_market_data(tmp_path, monkeypatch, capsys,
+                                                  first, stop, adjustment, rejection):
+    path = tmp_path / "simulated.sqlite"
+    args = watch_args(path, "--cycles", "1", "--strategy", "always-long")
+    status_args = ["futures", "status", "--db", str(path), "--json"]
+    fake_feed(monkeypatch, [poll("warming", dataset(0, 5), at=5)])
+    assert cli.main(args) == 0
+    assert cli.main(status_args) == 0
+    before = records(capsys)[-1]
+
+    # A fresh feed has no in-memory watermark. SQLite must check the overlap.
+    rejected = dataset(first, stop, adjustment=adjustment)
+    fake_feed(monkeypatch, [poll("warming", rejected, at=max(stop, 8))])
+    assert cli.main(args) == 2
+    denied = records(capsys)[-1]
+    assert denied["ledger_rejection"] == rejection
+    assert not denied["ledger_validated"] and not denied["ledger_updated"]
+    assert cli.main(status_args) == 0
+    assert records(capsys)[-1] == before
+
+    fake_feed(monkeypatch, [poll("warming", dataset(4, 9), at=9)])
+    assert cli.main(args) == 0
+    recovered = records(capsys)[-1]
+    assert recovered["trade_count"] == 1
+    assert datetime.fromisoformat(recovered["next_intent"]["eligible_open"]) == BASE + 10*HOUR
+    assert cli.main(status_args) == 0
+    fill = records(capsys)[-1]["trades"][0]
+    assert datetime.fromisoformat(fill["timestamp"]) == BASE + 6*HOUR
 
 
 def test_default_cash_and_reject_changed_strategy(tmp_path, monkeypatch, capsys):

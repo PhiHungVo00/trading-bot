@@ -47,7 +47,7 @@ def _emit(emit, payload, machine):
 def _watch(a, emit):
     from .futures_cli import model
     from .futures_feed import ClosedBarFeed
-    from .futures_paper import run_futures_paper
+    from .futures_paper import LedgerInputError, run_futures_paper
 
     # All configuration validation must precede the first public network call.
     if not math.isfinite(a.every) or a.every < 5 or a.cycles < 0:
@@ -74,8 +74,13 @@ def _watch(a, emit):
             if poll.dataset is None:
                 raise RuntimeError("healthy feed returned no validated dataset")
             a.db.parent.mkdir(parents=True, exist_ok=True)
-            state = run_futures_paper(poll.dataset, target, a.db, config=config,
-                                      strategy_id=strategy_id, as_of=poll.observed_at)
+            try:
+                state = run_futures_paper(poll.dataset, target, a.db, config=config,
+                                          strategy_id=strategy_id, as_of=poll.observed_at,
+                                          require_overlap=True)
+            except LedgerInputError as exc:
+                _emit(emit, {**meta, "ledger_rejection": exc.status, "detail": str(exc)}, a.json)
+                raise
             # Avoid rewriting the complete account history on every poll. It is
             # still returned by `status --json`, including all fills and marks.
             summary = {k: v for k, v in state.items() if k not in ("trades", "equity_curve")}

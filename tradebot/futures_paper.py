@@ -51,6 +51,14 @@ _SCHEMA = (
 )
 
 
+class LedgerInputError(ValueError):
+    """The observation could not be reconciled with persisted market data."""
+
+    def __init__(self, status: str, message: str) -> None:
+        super().__init__(message)
+        self.status = status
+
+
 def _json(obj):
     return json.dumps(obj, ensure_ascii=True, sort_keys=True, allow_nan=False,
                       separators=(",", ":"))
@@ -199,7 +207,8 @@ def _status(conn, processed=0, skipped=0):
 
 def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
                       config: FuturesConfig | None = None, strategy_id: str | None = None,
-                      as_of: datetime | None = None) -> dict:
+                      as_of: datetime | None = None,
+                      require_overlap: bool = False) -> dict:
     """Consume a validated completed observation, persist/replay atomically.
 
     First poll seeds indicators and cannot fill. An intent is emitted from a
@@ -208,6 +217,8 @@ def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
     while the watcher was away: replay their modeled fills, funding and marks.
     Accept a contiguous new suffix or overlap; every supplied recorded
     observation, including its entire funding list, must be unchanged.
+    For public watch, require_overlap checks at least one persisted bar before
+    extending the ledger, even when the watcher starts with an empty cache.
     as_of is actual UTC time after fetching, or a simulated clock in tests.
     Custom callables need explicit versioned strategy_id; dataclass configs
     are recorded from public fields. Stateful/externally mutable strategies
@@ -237,13 +248,15 @@ def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
         with _tx(conn):
             state = _init(conn, spec, stamp)
             if stamp < max(state["last_observation"], state["last_control"] or ""):
-                raise ValueError("observation cutoff precedes prior ledger action")
+                raise LedgerInputError("stale", "observation cutoff precedes prior ledger action")
             bounds = conn.execute("SELECT MIN(stamp),MAX(stamp),COUNT(*) FROM futures_bars").fetchone()
             first, last, count = bounds
             if not count and len(dataset.trades) < 2:
                 raise ValueError("initial warm-up requires at least two completed bars")
             if last and _stamp(dataset.trades[-1].timestamp) < last:
-                raise ValueError("stale polling window does not reach recorded latest candle")
+                raise LedgerInputError("stale", "polling window does not reach the latest recorded candle")
+            if last and require_overlap and _stamp(dataset.trades[0].timestamp) > last:
+                raise LedgerInputError("gap", "no overlap with the ledger; increase --limit to verify history")
             processed = skipped = 0
             for row in _input_rows(dataset, step):
                 ts = row[0]
@@ -255,12 +268,12 @@ def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
                 if last and ts <= last:
                     known = conn.execute("SELECT * FROM futures_bars WHERE stamp=?", (ts,)).fetchone()
                     if known is None or tuple(known) != row:
-                        raise ValueError("conflicting recorded candle, mark or funding; "
-                                         "investigate before replaying")
+                        raise LedgerInputError("revision", "conflicting recorded candle, mark or funding; "
+                                               "investigate before replaying")
                     skipped += 1
                     continue
                 if last and datetime.fromisoformat(ts) != datetime.fromisoformat(last) + step:
-                    raise ValueError("missing candle: replay complete contiguous public data first")
+                    raise LedgerInputError("gap", "missing candle: replay complete contiguous public data first")
                 if count + processed >= _MAX_BARS:
                     raise ValueError("futures paper ledger reached 50000 bars; preserve this ledger")
                 conn.execute("INSERT INTO futures_bars VALUES(?,?,?,?)", row)
