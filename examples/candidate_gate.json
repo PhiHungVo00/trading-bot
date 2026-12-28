@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "warmup_bars": 7,
+  "train_bars": 80,
+  "holdout_end": "2024-09-01T00:00:00+00:00",
+  "holdout_sha256": "f3b3358a5582171e4e68d3cf730d7f41eee1ca36a3698545885470bdb7869f5a",
+  "incumbent": {"schema_version": 1, "signal_semantics": "futures-target",
+                "strategy": {"name": "always-long", "version": 1}},
+  "candidates": [
+    {"schema_version": 1, "signal_semantics": "futures-target",
+     "strategy": {"name": "trend", "version": 1, "parameters": {"fast": 1, "slow": 3}}},
+    {"schema_version": 1, "signal_semantics": "futures-target",
+     "strategy": {"name": "trend", "version": 1, "parameters": {"fast": 2, "slow": 6}}}
+  ],
+  "execution": {"initial_cash": 10000, "leverage": 2, "allocation": 0.2, "fee_bps": 5,
+                "slippage_bps": 5, "maintenance_margin": 0.005, "max_drawdown": 0.20}
+}

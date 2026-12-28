@@ -4,7 +4,7 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.3 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.4 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
 Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
 
@@ -168,7 +168,7 @@ Nếu cần đánh giá tiếp, tách chi phí từng chiều; giữ cả giai �
 
 Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đã được kiểm bằng Chromium ở chiều rộng 320, 390 và 1280 px. Thử kích thước trình duyệt không tương đương cài ứng dụng lên điện thoại thật. Địa chỉ 127.0.0.1 trên Android trỏ tới điện thoại, không phải PC.
 
-GitHub Actions đã tạo gói thử Windows x64 và Android debug để tải tại mục 12. Trạm điều khiển bản Paper Lab cũ đang được thay diện mạo; không phải bản cửa hàng. Máy chủ phải còn chạy để điều khiển từ xa. Không cung cấp hosting 24/7; iOS chưa triển khai.
+Đã có gói Windows x64 và Android debug kiểm thử, không phải bản cửa hàng. Đợt V3 đã chạy E2E Windows và Android trên giả lập API 35; máy Android vật lý chưa kiểm. Chủ dự án đang đổi nhận diện mới, không hiểu ảnh V3 là bản đã duyệt. Trạm chủ phải còn chạy; không cung cấp hosting 24/7 hoặc bản iOS.
 
 ### Nhật ký hướng dẫn
 
@@ -179,6 +179,8 @@ GitHub Actions đã tạo gói thử Windows x64 và Android debug để tải t
 1.2  /  28.12.2026. Bổ sung cách cài và điều khiển trên các nền tảng; xem mục 12 trở đi để biết giới hạn thực tế.
 
 1.3 / 28.12.2026. Thêm Phòng thử chiến lược trên web, kiểm kết nối Binance Demo và bằng chứng sản phẩm có thể tải.
+
+1.4 / 28.12.2026. Cập nhật gộp lõi nghiên cứu, kiểm E2E giả lập Android và hướng dẫn nguồn tin có kiểm chứng.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -289,7 +291,7 @@ Trong tùy chỉnh, chọn giao diện sáng hoặc tối, bố cục gọn và 
 
 ## Cài Paper Lab và ghép nối thiết bị
 
-Đã có hai gói thử của bản Paper Lab, chỉ dùng tiền ảo. Job Windows x64 kiểm được khởi động trạm, ghép nối, trạng thái worker và ngắt phiên. APK debug đã được đóng gói và xác thực chữ ký. Đã kiểm UI bằng Chromium 320/390/1280 px; job emulator ở chính lần chạy này chưa đạt; chưa kiểm trên máy Android vật lý. Hình, video và gói ở trang này minh họa phiên bản trước khi thay giao diện.
+Hai gói V3 xây dựng riêng cho Windows x64 và Android debug. Các job app và CI/security đạt trên runner; giả lập Android API 35 đã cài APK, mở WebView, ghép mã, chạm Bắt đầu/Tạm dừng và đối chiếu SQLite. APK tải được đúng SHA/chữ ký của bản đã kiểm; chưa thử điện thoại vật lý/VPN; V3 chưa phải giao diện cuối đã duyệt. Các gói vẫn mang tên Paper Lab trong tên file.
 
 ### Windows x64: ứng dụng, web hoặc PWA
 
@@ -313,17 +315,15 @@ adb reverse --remove tcp:8770
 
 Bản điện thoại và web xem/điều khiển phiên chạy trên PC, không tự duy trì một bot hoạt động 24/7 khi Windows tắt. Không mở port router hay dùng HTTP LAN để cấp quyền điều khiển. Cách dùng mạng riêng HTTPS đã có nêu trong tài liệu nền tảng.
 
-Đọc tiếp: [Windows CI đã thử cài wheel, HTTP cục bộ và SQLite; không phải test GUI trên máy thật](https://github.com/PhiHungVo00/trading-bot/actions/runs/52262817135/job/161620617202)
-
 Đọc tiếp: [Ưu tiên lấy gói và trạng thái từ cùng workflow](https://github.com/PhiHungVo00/trading-bot/actions/workflows/paper-apps.yml)
 
 Đọc tiếp: [Chi tiết Windows, Android, web và kết nối](https://github.com/PhiHungVo00/trading-bot/blob/dd663ecf9c334e0950795c74d48bcd96c0f72c16/docs/PAPER_LAB_APPS.md)
 
-Đọc tiếp: [Lần chạy CI đóng gói Windows và Android](https://github.com/PhiHungVo00/trading-bot/actions/runs/52264928643)
+Đọc tiếp: [Gói Windows V3 thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18038583075)
 
-Đọc tiếp: [Gói Windows kiểm thử (có thời hạn)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52264928643/artifacts/18036793098)
+Đọc tiếp: [APK Android V3 thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18037769379)
 
-Đọc tiếp: [APK Android kiểm thử (có thời hạn)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52264928643/artifacts/18035819078)
+Đọc tiếp: [4/4 job và E2E Android đúng APK tải được](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264)
 
 ## Trạm điều khiển: Bot, Thị trường, Cài đặt
 
@@ -353,7 +353,7 @@ Cấu hình bị khóa sau lần bắt đầu đầu tiên để tránh đổi l
 
 Hai ảnh từ giao diện web thực tế mang tên Vua Cờ Bạc. Ở màn trước ghép nối, ví dụ công khai được đánh dấu dữ liệu tổng hợp; số vốn của ví dụ này không phải số dư của bạn. Ở màn sau ghép nối, mở tab Bot để xem sổ của phiên và nút hành động chính.
 
-*Vùng đầu màn. Trái: ghép nối, mã để trống. Phải: một phiên mô phỏng trên sổ DEMOUSDT kiểm thử. Ảnh chụp từ Chromium rộng 390 px; không phải ảnh máy Android vật lý. (ảnh trong bản PDF/Word).*
+*Vùng đầu màn. Trái: ghép nối, mã để trống. Phải: một phiên mô phỏng trên sổ DEMOUSDT kiểm thử. Ảnh chụp từ Chromium rộng 390 px; không phải ảnh máy Android vật lý. Bằng chứng V3, không phải thiết kế cuối đã duyệt. (ảnh trong bản PDF/Word).*
 
 Bấm Bắt đầu hoặc Tạm dừng trên tab Bot. Trạng thái yêu cầu và trạng thái tiến trình là hai thông tin khác nhau. Nếu đang chờ hoặc hiển thị dữ liệu cũ, đọc dấu thời gian thay vì giả định bot đang nhận giá. Không có thao tác đặt lệnh thật.
 
@@ -384,7 +384,7 @@ Chạy lại sang thư mục mới. Giữ nguyên thư mục cũ giữa các l�
 
 ## Phân biệt điều kiện thị trường với tín hiệu giao dịch
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #32). Chẩn đoán ngoại tuyến chỉ mô tả ảnh chụp đã cung cấp, không tải báo giá riêng tư, không phát tín hiệu mua bán. Ví dụ đóng gói dùng dữ liệu tổng hợp.
+Đã vào main (PR #32). Chẩn đoán ngoại tuyến chỉ mô tả ảnh chụp đã cung cấp, không tải báo giá riêng tư, không phát tín hiệu mua bán. Ví dụ đóng gói dùng dữ liệu tổng hợp.
 
 ```console
 py -3 -m tradebot.market_diagnostics examples/market_conditions_synthetic.json
@@ -408,13 +408,13 @@ Last là giá giao dịch gần nhất; mark dùng định giá; index là tham 
 
 ### Quy cách lệnh và độ sâu đã quan sát
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #28). Bộ ước lượng khớp lệnh taker đối chiếu bước giá, bước số lượng và giá trị tối thiểu theo thông tin công cụ. Ví dụ, số lượng không hợp bước sẽ bị từ chối mặc định. Nếu chọn làm tròn xuống, bộ kiểm phải xét lại giá trị tối thiểu. Không giả định phần khối lượng thiếu chắc chắn khớp ngoài sổ lệnh đã ghi.
+Đã vào main (PR #28). Bộ ước lượng khớp lệnh taker đối chiếu bước giá, bước số lượng và giá trị tối thiểu theo thông tin công cụ. Ví dụ, số lượng không hợp bước sẽ bị từ chối mặc định. Nếu chọn làm tròn xuống, bộ kiểm phải xét lại giá trị tối thiểu. Không giả định phần khối lượng thiếu chắc chắn khớp ngoài sổ lệnh đã ghi.
 
 Đọc tiếp: [Giới hạn trong bộ ước lượng độ sâu](https://github.com/PhiHungVo00/trading-bot/pull/28)
 
 ### Ba chiến lược spot đóng gói riêng
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #30). Phát lại một mã, không vay hay bán khống. Channel-breakout so giá đóng với kênh giá trước đó. Volatility-momentum điều tiết tỷ trọng theo động lượng và biến động đã quan sát. Periodic-rebalance đưa tỷ trọng về mục tiêu định kỳ. Ba phương pháp này thuộc bộ thử riêng, không mặc định đưa vào đăng ký bảy quy tắc của mục 9.
+Đã vào main (PR #30). Phát lại một mã, không vay hay bán khống. Channel-breakout so giá đóng với kênh giá trước đó. Volatility-momentum điều tiết tỷ trọng theo động lượng và biến động đã quan sát. Periodic-rebalance đưa tỷ trọng về mục tiêu định kỳ. Ba phương pháp này thuộc bộ thử riêng, không mặc định đưa vào đăng ký bảy quy tắc của mục 9.
 
 ```console
 py -3 -m tradebot.spot_cli --demo --strategy channel-breakout
@@ -424,13 +424,13 @@ py -3 -m tradebot.spot_cli --demo --strategy channel-breakout
 
 ### Hai chân giao dịch và chênh lệch cơ sở
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #29). Mô-đun nghiên cứu riêng so giao dịch cặp spot tỷ lệ cố định và giao dịch mua spot, bán hợp đồng vĩnh cửu. Hai phía phải có báo giá, độ sâu và cùng mốc; mô hình tính spread, trượt giá, phí cùng funding hoặc chi phí vay khi cần. Giả định hai chân cùng khớp toàn bộ tại khung kế tiếp. Không mô phỏng rủi ro phải đợi chân thứ hai; chưa nối các quy tắc này vào bot chạy tiến.
+Đã vào main (PR #29). Mô-đun nghiên cứu riêng so giao dịch cặp spot tỷ lệ cố định và giao dịch mua spot, bán hợp đồng vĩnh cửu. Hai phía phải có báo giá, độ sâu và cùng mốc; mô hình tính spread, trượt giá, phí cùng funding hoặc chi phí vay khi cần. Giả định hai chân cùng khớp toàn bộ tại khung kế tiếp. Không mô phỏng rủi ro phải đợi chân thứ hai; chưa nối các quy tắc này vào bot chạy tiến.
 
 Đọc tiếp: [Ví dụ phát lại nhiều thị trường](https://github.com/PhiHungVo00/trading-bot/pull/29)
 
 ## Kiểm tra đòn bẩy mà không chọn kết quả đẹp
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #31). Dự án giữ nguyên trước tổ hợp 9 cặp tham số SMA, 5 mức đòn bẩy từ 1× đến 10× và 2 mức chi phí; tổng cộng 90 lần mô phỏng trên mỗi tập đã lưu. Các giá trị này dùng để thử độ nhạy chứ không phải đề xuất mức đòn bẩy.
+Đã vào main (PR #31). Dự án giữ nguyên trước tổ hợp 9 cặp tham số SMA, 5 mức đòn bẩy từ 1× đến 10× và 2 mức chi phí; tổng cộng 90 lần mô phỏng trên mỗi tập đã lưu. Các giá trị này dùng để thử độ nhạy chứ không phải đề xuất mức đòn bẩy.
 
 ```console
 py -3 -m tradebot.strategy_stability --dataset run/btc-100d.json > report.json
@@ -462,7 +462,7 @@ Dùng kết quả để loại bỏ kết luận thiếu căn cứ, không chọ
 
 ## Khi nào nên đứng ngoài trong nghiên cứu?
 
-Đã có bản để thử trên nhánh; chưa ghi là đã gộp (PR #34). Bộ lọc ngoại tuyến trả về họ chiến lược đủ điều kiện nghiên cứu tại một thời điểm, không đưa khuyến nghị giao dịch. Nó chỉ dùng nến đã đóng và bằng chứng có trước hoặc đúng mốc đánh giá.
+Đã vào main (PR #34). Bộ lọc ngoại tuyến trả về họ chiến lược đủ điều kiện nghiên cứu tại một thời điểm, không đưa khuyến nghị giao dịch. Nó chỉ dùng nến đã đóng và bằng chứng có trước hoặc đúng mốc đánh giá.
 
 ### Bốn câu hỏi để đọc kết quả
 
@@ -484,7 +484,7 @@ Chuẩn bị market.json theo ví dụ của tài liệu. Thời điểm trong l
 
 ## Kiểm định chiến lược mới trước khi xét duyệt
 
-PR #35 có chương trình thử ngoại tuyến độc lập. Nếu một biến thể trông tốt vì đã được chọn sau hàng loạt lần thử, lãi trên tập phát triển không tự chứng minh nó tốt hơn. Dùng phần thời gian chưa được xem để thử một lần, sau khi khóa phương án.
+PR #35 đã vào main trong đợt tích hợp #43. Chương trình thử ngoại tuyến độc lập. Nếu một biến thể trông tốt vì đã được chọn sau hàng loạt lần thử, lãi trên tập phát triển không tự chứng minh nó tốt hơn. Dùng phần thời gian chưa được xem để thử một lần, sau khi khóa phương án.
 
 ### Quy trình có thể lặp lại mà không dùng lại dữ liệu tương lai
 
@@ -570,7 +570,7 @@ Windows và web rộng cần dành chỗ cho biểu đồ, vị thế, số dư,
 
 Android ưu tiên một việc mỗi màn: xem vốn ảo và độ mới dữ liệu, xem chi tiết hoặc mở cài đặt. Nút cần nhãn dễ hiểu và dễ chạm; không dùng riêng màu xanh/đỏ để báo trạng thái. Kích thước web mô phỏng không thay thế việc thử ghép nối, USB và cảm ứng trên điện thoại thật.
 
-Robot nhỏ đội vương miện là hình chibi được thiết kế riêng cho dự án, dùng ở các màn mới mà không che số liệu. Ảnh ở mục 14, 22 và sau đây là từ phần mềm đã chạy; ảnh giao diện cũ ở mục 3 và 11 dùng để đối chiếu. iOS chưa thuộc phạm vi.
+Robot nhỏ đội vương miện là hình V3 đã thử, đang chờ thay theo ý kiến chủ dự án, dùng ở các màn mới mà không che số liệu. Ảnh ở mục 14, 22 và sau đây là từ phần mềm đã chạy; ảnh giao diện cũ ở mục 3 và 11 dùng để đối chiếu. iOS chưa thuộc phạm vi.
 
 Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cuối (E2E) trên luồng thật trước khi gộp. Ảnh chứng minh màn chạy được, không chứng minh mọi luồng đã hoàn tất, đã được chủ dự án duyệt hoặc đã phát hành. Thu thập tin, đánh giá sự kiện, màn tin và bộ E2E độc lập vẫn đang phát triển; chưa liệt kê là tính năng đã dùng được.
 
@@ -580,7 +580,7 @@ Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cu�
 
 Dashboard Vua Cờ Bạc là màn chỉ đọc; trạm ghép nối là nơi quản lý trạng thái bot. Tại màn tổng quan, chọn Giá để xem nến; chọn Vốn để xem đường vốn của sổ. Hai loại đường này không trả lời cùng một câu hỏi.
 
-*Ảnh chụp Chromium 1.280 px. Dữ liệu DEMOUSDT là một sổ mẫu, có 240 nến giả, 17 lần khớp và 8 vị thế đóng; không phải BTC đang giao dịch trên sàn. (ảnh trong bản PDF/Word).*
+*Ảnh chụp Chromium 1.280 px. Dữ liệu DEMOUSDT là một sổ mẫu, có 240 nến giả, 17 lần khớp và 8 vị thế đóng; không phải BTC đang giao dịch trên sàn. Bằng chứng V3, không phải thiết kế cuối đã duyệt. (ảnh trong bản PDF/Word).*
 
 Đổi số nến hiển thị để xem một đoạn ngắn hoặc dài mà không thay kết quả mô phỏng. Mở lịch sử để xem từng khớp; mở trang rủi ro để đọc drawdown, phí, thanh lý và funding. Chế độ sáng/tối và VI/EN chỉ đổi cách trình bày.
 
@@ -590,9 +590,76 @@ Dashboard Vua Cờ Bạc là màn chỉ đọc; trạm ghép nối là nơi qu�
 
 Thanh tab dưới giúp chuyển giữa Bot, Thị trường và Cài đặt. Trong Thị trường, mỗi mã có một sổ mô phỏng riêng. Không cộng các dòng như thể các mã dùng chung một ví; xem mục 8 nếu cần nghiên cứu ví dùng chung.
 
-*Hai ảnh Chromium rộng 390 px: danh sách thị trường và cấu hình mô phỏng. Đây là màn web thích ứng trong môi trường kiểm thử; ghép nối trên máy vật lý phải kiểm riêng. (ảnh trong bản PDF/Word).*
+*Hai ảnh Chromium rộng 390 px: danh sách thị trường và cấu hình mô phỏng. Đây là màn web thích ứng trong môi trường kiểm thử; ghép nối trên máy vật lý phải kiểm riêng. Bằng chứng V3, không phải thiết kế cuối đã duyệt. (ảnh trong bản PDF/Word).*
 
 Trong Cài đặt, chọn khung nến và chiến lược, rồi mở Giới hạn rủi ro nâng cao khi cần thay phân bổ hoặc ngưỡng. Chỉ thay cấu hình trước lần bắt đầu đầu tiên. Khi sổ đã hoạt động, giữ lịch sử và dùng thư mục mới cho phương án khác.
 
 Đọc tiếp: [Hướng dẫn các thao tác của trạm](https://github.com/PhiHungVo00/trading-bot/pull/33)
+
+## Nguồn tin chính thức và cách nhận biết lúc lỗi
+
+Bộ thu ở PR #44, chưa gộp tại mốc 1.4. Chỉ dùng ba nguồn công khai đã định sẵn: công bố chính sách tiền tệ Federal Reserve, press release SEC và trạng thái sự cố Kraken. Đây không phải toàn bộ tin crypto. Không dùng mạng xã hội, không crawler vượt cấm, không lấy bài đầy đủ, không đặt lệnh.
+
+```console
+py -3 -m tradebot.official_news --once
+py -3 -m tradebot.official_news --every 300
+```
+
+Mỗi vòng lưu SQLite hữu hạn, tự loại lịch sử quá 14 ngày và thay snapshot JSON nguyên tử trong run/market-news.json. Gọi sau ít nhất 5 phút, phụ thuộc thời điểm nguồn đưa thông báo; không gọi là tức thời. Cờ --offline chỉ lấy cache; Ctrl+C dừng. Không đưa SQLite của bạn lên GitHub.
+
+### Đọc đúng trạng thái trước khi phân tích
+
+ok = các nguồn đã chọn vừa trả feed hợp lệ, chưa chắc có bài mới; partial = nguồn hoặc dòng bị lỗi; stale = lần kết nối thất bại còn lịch sử; error = lỗi và không có lịch sử; offline = không truy cập mạng. Dòng cũ không được đổi ngày quan sát để giả thành tin mới.
+
+Lượt nguồn chính thức ngày 28/12/2026 09:38:06 UTC tại máy phát triển: cả ba nguồn báo lỗi, 0 bài, chưa có lần đọc thành công. Không thử qua máy chủ trung gian hoặc né hạn chế. Mã mới cho biết nhóm lỗi DNS/TLS/HTTP; chủ máy có thể thử một lần bằng lệnh trên khi được phép.
+
+Đọc tiếp: [Nguồn và hướng dẫn collector](https://github.com/PhiHungVo00/trading-bot/pull/44)
+
+Đọc tiếp: [JSON lỗi thật đã lưu](https://github.com/PhiHungVo00/trading-bot/blob/dbd598fb764c4c64ae54bd91cbc86e54cbbb316f/docs/qa/official-news/cloud-error-20261228.json)
+
+## Màn Tin tức: tin trống cũng là kết quả hợp lệ
+
+PR #41 có trình đọc web cục bộ. Cấu hình tệp JSON collector đã tạo; không gửi nội dung tin để AI tự giao dịch. Trình đọc không tự gọi mạng, kiểm dữ liệu cũ/không hợp lệ và lọc tiêu đề, nhà xuất bản, loại tin, tên mã nếu nguồn có xác nhận.
+
+```console
+py -3 -m tradebot.market_news_ui --feed run/market-news.json --port 8769
+```
+
+Mở http://127.0.0.1:8769/news/ trên máy đang chạy; khi có collector ghi mới, làm mới để xem. Không công khai cổng local.
+
+*Ảnh Chromium 1280 px đọc đúng snapshot nguồn thật báo error và không có bài, không thay bằng tin giả. Giao diện đang chờ duyệt/thay đổi. (ảnh trong bản PDF/Word).*
+
+Mẫu qua HTTP cục bộ là dữ liệu synthetic, không bấm vào như bài tin công bố thật. Bộ kiểm đánh dấu như vậy ngay trong snapshot.
+
+Đọc tiếp: [UI, cách dùng và kiểm thử](https://github.com/PhiHungVo00/trading-bot/pull/41)
+
+## Tin không biến thành tín hiệu dự báo hoặc lệnh
+
+Bộ đánh giá sự kiện ở #39 chỉ đọc metadata có bằng chứng: nguồn chính thức đúng loại sự kiện, phạm vi sàn/mã, thời điểm công bố, quan sát, diễn ra và hết hiệu lực. Tiêu đề hoặc một từ khóa không đủ để kết luận mua bán hay rủi ro thấp. Nếu thiếu, trả không đủ bằng chứng; mẫu synthetic chỉ dùng học cách đọc.
+
+Lõi nghiên cứu #43 đã gộp #29–32, #34–35 sau kiểm combined 558 test, 441 subtest và từng E2E. Bộ thu #44 đã kiểm 608 test/441 subtest trên kết hợp main mới; CI và security đúng head b2620415 xanh. Tin, bộ đánh giá và UI vẫn từng PR và chờ kiểm tích hợp. Quy tắc repo yêu cầu E2E trước gộp.
+
+### Hiểu nguyên tắc đánh giá ngoài mẫu
+
+Cảnh báo sự kiện và điều kiện thị trường chỉ là bộ lọc kiểm soát rủi ro của mô phỏng. Không có cơ sở tuyên bố một tin chắc chắn làm giá tăng hay giảm. Muốn nghiên cứu, phải giữ timestamp thời điểm thực sự biết tin, chọn trước khoảng kiểm, điều kiện chi phí và quy tắc đứng ngoài; không dùng lại holdout để chọn tham số.
+
+Đọc tiếp: [Bộ đánh giá sự kiện](https://github.com/PhiHungVo00/trading-bot/pull/39)
+
+Đọc tiếp: [Đợt tích hợp kiểm thử lõi](https://github.com/PhiHungVo00/trading-bot/pull/43)
+
+Đọc tiếp: [Bộ E2E nghiệm thu độc lập đang hoàn thiện](https://github.com/PhiHungVo00/trading-bot/pull/42)
+
+## Một trạm duy nhất: phiên ghép nối và năm tab
+
+PR #45 là bản tích hợp nháp, chưa gộp và chưa được chủ dự án duyệt nhận diện. Mục tiêu là giữ người dùng trong một trạm, tránh phải mở các port khác khi muốn xem nhiều tính năng. Các lệnh chạy Lab và News ở mục trước vẫn dùng để thử các mô-đun độc lập.
+
+### Năm điểm đến trong cùng phiên
+
+Bot: bật hoặc tạm dừng quan sát và xem trạng thái worker. Thị trường: các sổ đã mô phỏng. Chiến lược: chạy so sánh trên dữ liệu đã có, không áp dụng quy tắc vào bot đang chạy. Tin tức: đọc snapshot cục bộ, hiện lỗi hoặc offline nếu chưa được cập nhật. Cài đặt: điều chỉnh phiên trước lần bắt đầu.
+
+Nhánh đang dùng một origin cùng phiên ghép nối, giữ trạng thái quyền và kiểm logout. Không công khai token, không đưa địa chỉ websocket hay đường truyền tùy ý vào trình duyệt. E2E trình duyệt 320/390/1280 px đã chạy; kiểm từ chối xác thực, Origin/JSON và báo cáo. Chưa có chứng cứ chạy Windows/Android trên chính phiên bản tích hợp.
+
+Lab/News ở bản nháp này chưa đầy đủ tiếng Anh. Cần hoàn thành thiết kế được chọn, E2E toàn luồng và bộ CI của đúng commit trước khi gộp. Không dùng một ảnh đẹp thay cho kiểm chức năng, không chuyển mô phỏng thành giao dịch thật.
+
+Đọc tiếp: [Phạm vi và trạng thái tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/45)
 

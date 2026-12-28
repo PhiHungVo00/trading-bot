@@ -1,10 +1,12 @@
 """Depth replay must never turn missing or future liquidity into a fill."""
+from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal, localcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from tradebot.instruments import parse_exchange_info
 from tradebot.orderbook import (
     BookReconciler, DepthError, DepthRecorder, StreamReset,
     capture_depth_snapshot, estimate_taker_fill, load_tape,
@@ -145,6 +147,7 @@ class EstimatorTests(unittest.TestCase):
         self.assertEqual((buy.filled,buy.remaining,buy.notional,buy.fee),
                          (D("3"),D("1"),D("305"),D(".305")))
         self.assertEqual(buy.net_quote_cashflow,D("-305.305"))
+        self.assertIsNone(buy.market_check)
         self.assertFalse(buy.complete)
         self.assertEqual(buy.levels,((D("101"), D("1")),(D("102"),D("2"))))
         sell=estimate_taker_fill(s,"sell","4",decision_ms=s.received_ms,fee_bps="10")
@@ -182,6 +185,132 @@ class EstimatorTests(unittest.TestCase):
             args.update(kw)
             with self.subTest(kw=kw),self.assertRaises(DepthError):
                 estimate_taker_fill(s,**args)
+
+
+class InstrumentEstimatorTests(unittest.TestCase):
+    def setUp(self):
+        self.quote = snap()
+        self.decision = self.quote.received_ms
+        self.instrument = self.parse_instrument()
+
+    def parse_instrument(self, symbol="BTCUSDT", *, onboard=BASE - 1000,
+                         observed=None, delivery=BASE + 1000):
+        row = {
+            "symbol": symbol, "pair": symbol, "baseAsset": symbol.removesuffix("USDT"),
+            "quoteAsset": "USDT", "marginAsset": "USDT", "contractType": "PERPETUAL",
+            "status": "TRADING", "onboardDate": onboard, "deliveryDate": delivery,
+            "filters": [
+                {"filterType": "PRICE_FILTER", "minPrice": "0.5", "maxPrice": "150", "tickSize": "0.5"},
+                {"filterType": "LOT_SIZE", "minQty": "0.2", "maxQty": "10", "stepSize": "0.2"},
+                {"filterType": "MARKET_LOT_SIZE", "minQty": "0.15", "maxQty": "2.18", "stepSize": "0.10"},
+                {"filterType": "MIN_NOTIONAL", "notional": "25.075"},
+            ],
+        }
+        return parse_exchange_info(
+            {"symbols": [row]}, symbol, observed_at_ms=self.decision if observed is None else observed,
+        )
+
+    def estimate(self, quantity="0.25", *, quote=None, **overrides):
+        inputs = {
+            "decision_ms": self.decision, "instrument": self.instrument,
+            "mark_price": "100.3", "mark_observed_ms": self.decision,
+        }
+        inputs.update(overrides)
+        return estimate_taker_fill(self.quote if quote is None else quote, "buy", quantity, **inputs)
+
+    def test_market_grid_and_minimum_notional_boundaries(self):
+        # 0.25 is valid on the MARKET grid and exactly meets MIN_NOTIONAL
+        # with the off-tick mark. LOT_SIZE would reject this quantity.
+        exact = self.estimate()
+        self.assertTrue(exact.complete)
+        self.assertEqual((exact.filled, exact.notional), (D("0.25"), D("25.25")))
+        minimum = self.estimate("0.15", mark_price="170")
+        self.assertEqual(minimum.filled, D("0.15"))
+        for quantity, mark, expected in (
+            ("0.149999", "200", "lot grid"),
+            ("0.250001", "100.3", "lot grid"),
+            ("0.25", "100.299999", "notional"),
+            ("2.25", "100.3", "lot grid"),
+        ):
+            with self.subTest(quantity=quantity, mark=mark), self.assertRaisesRegex(DepthError, expected):
+                self.estimate(quantity, mark_price=mark)
+
+    def test_rounding_floors_from_minimum_without_clipping_or_raising_size(self):
+        with localcontext() as ctx:
+            ctx.prec = 1
+            rounded = self.estimate("0.349999", round_quantity=True)
+        self.assertEqual(rounded, self.estimate("0.349999", round_quantity=True))
+        self.assertEqual((rounded.requested, rounded.market_check.quantity, rounded.filled,
+                          rounded.remaining), (D("0.349999"), D("0.25"), D("0.25"), D("0.099999")))
+        self.assertFalse(rounded.complete)
+        self.assertTrue(rounded.market_check.round_quantity)
+        top = self.estimate("2.18", round_quantity=True)
+        self.assertEqual(top.filled, D("2.15"))
+        for quantity, expected in (
+            ("0.149999", "lot bounds"),
+            ("2.180001", "lot bounds"),
+            ("0.249999", "notional"),  # Must recheck after reducing size to 0.15.
+        ):
+            with self.subTest(quantity=quantity), self.assertRaisesRegex(DepthError, expected):
+                self.estimate(quantity, round_quantity=True)
+
+    def test_tick_checked_at_observed_levels_without_repricing(self):
+        for quote in (
+            snap(asks=[["101.1", "1"]]),
+            snap(asks=[["151", "1"]]),
+            snap(bids=[["98.1", "1"]]),
+        ):
+            with self.subTest(quote=quote), self.assertRaisesRegex(DepthError, "price grid"):
+                self.estimate(quote=quote)
+
+    def test_haircut_preserves_observed_prices_and_leaves_missing_depth_unfilled(self):
+        quote = snap(asks=[["101", "0.21"], ["102", "0.19"]])
+        fill = self.estimate("0.371", quote=quote, round_quantity=True,
+                             liquidity_fraction="0.5", fee_bps="10")
+        self.assertEqual(fill.market_check.quantity, D("0.35"))
+        self.assertEqual((fill.filled, fill.remaining), (D("0.200"), D("0.171")))
+        self.assertEqual(fill.levels, ((D("101"), D("0.105")), (D("102"), D("0.095"))))
+        self.assertEqual((fill.notional, fill.vwap, fill.fee, fill.net_quote_cashflow),
+                         (D("20.295"), D("101.475"), D("0.020295"), D("-20.315295")))
+        none = self.estimate(quote=quote, liquidity_fraction="0")
+        self.assertEqual((none.filled, none.remaining, none.levels, none.vwap),
+                         (D("0"), D("0.25"), (), None))
+
+    def test_provenance_records_both_inputs_and_instrument_version(self):
+        fill = self.estimate()
+        checked = fill.market_check
+        self.assertEqual((fill.provenance, fill.update_id, fill.received_ms),
+                         ("submitted", self.quote.update_id, self.quote.received_ms))
+        self.assertEqual((checked.mark_price, checked.mark_observed_ms), (D("100.3"), self.decision))
+        self.assertEqual(checked.instrument.provenance, "supplied_payload")
+        self.assertEqual(checked.instrument.observed_at_ms, self.decision)
+        instrument_record = checked.instrument.to_dict()
+        self.assertEqual(instrument_record["identity_version"], self.instrument.identity.identity_version)
+        self.assertEqual(instrument_record["rules_version"], self.instrument.rules_version)
+        public = replace(self.instrument, provenance="public_get")
+        self.assertEqual(self.estimate(instrument=public).market_check.instrument.provenance, "public_get")
+        with self.assertRaises(FrozenInstanceError):
+            checked.quantity = D("1")
+
+    def test_reject_inconsistent_metadata_or_unobserved_marks(self):
+        for inputs, expected in (
+            ({"instrument": {}}, "immutable instrument"),
+            ({"instrument": self.parse_instrument("ETHUSDT")}, "symbol mismatch"),
+            ({"instrument": self.parse_instrument(observed=self.decision + 1)}, "future"),
+            ({"instrument": self.parse_instrument(observed=BASE, delivery=self.decision)}, "lifecycle"),
+            ({"instrument": self.parse_instrument(onboard=self.decision)}, "depth predates"),
+            ({"mark_observed_ms": self.decision + 1}, "mark is stale"),
+            ({"mark_observed_ms": self.decision - 7, "max_age_ms": 6}, "mark is stale"),
+            ({"mark_observed_ms": BASE - 1001}, "predates listing"),
+            ({"mark_observed_ms": None}, "invalid UTC epoch"),
+            ({"mark_price": None}, "fixed-point decimal"),
+            ({"round_quantity": 1}, "must be boolean"),
+            ({"instrument": None}, "require instrument"),
+            ({"instrument": None, "mark_price": None, "mark_observed_ms": None,
+              "round_quantity": True}, "require instrument"),
+        ):
+            with self.subTest(inputs=inputs), self.assertRaisesRegex(DepthError, expected):
+                self.estimate(**inputs)
 
 
 class CaptureTapeTests(unittest.TestCase):
