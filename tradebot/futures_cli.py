@@ -6,8 +6,8 @@ from math import fsum
 from pathlib import Path
 
 
-def _model_options(p):
-    p.add_argument("--strategy", choices=("trend", "always-long", "always-short", "cash"), default="trend")
+def _model_options(p, *, default_strategy="trend"):
+    p.add_argument("--strategy", choices=("trend", "always-long", "always-short", "cash"), default=default_strategy)
     p.add_argument("--fast", type=int, default=8, help="fast average for trend (closed bars)")
     p.add_argument("--slow", type=int, default=24, help="slow average for trend (closed bars)")
     p.add_argument("--initial-cash", type=float, default=10_000, help="simulated quote currency units, not VND")
@@ -42,6 +42,8 @@ def register(commands):
     p.add_argument("--train-bars", type=int, required=True)
     p.add_argument("--test-bars", type=int, required=True)
     p.add_argument("--json", action="store_true", help="include all per-fold details; recommended")
+    from .futures_watch_cli import register as register_watch
+    register_watch(modes, _model_options)
     return modes
 
 
@@ -97,7 +99,7 @@ def _fetch(a):
 
 
 def execute(a):
-    from .futures import FuturesConfig, run_futures
+    from .futures import run_futures
     if a.futures_mode == "fetch":
         return _fetch(a)
     if a.futures_mode == "demo" or (a.futures_mode == "research" and a.synthetic):
@@ -118,11 +120,23 @@ def execute(a):
                 "oos_win_rate": research["oos"]["win_rate"],
                 "long_benchmark_return": research["benchmarks"]["long_perpetual"]["total_return"],
                 "double_cost_return": research["stress_double_cost"]["total_return"]}
+    target, cfg, _ = model(a)
+    result = run_futures(bars, target, cfg, funding=events, marks=marks)
+    return {**result.to_dict(), **context, "mode": "futures_backtest", "strategy": a.strategy,
+            "bars": len(bars), "funding_event_count": len(events)}
+
+
+def model(a):
+    """Shared explicit simulator configuration and versioned target rules."""
+    import json
+    from .futures import FuturesConfig
     cfg = FuturesConfig(initial_cash=a.initial_cash, leverage=a.leverage, allocation=a.allocation,
                         fee_bps=a.fee_bps, slippage_bps=a.slippage_bps,
                         maintenance_margin=a.maintenance_margin, max_drawdown=a.max_drawdown)
     direction = {"always-long": 1, "always-short": -1, "cash": 0}.get(a.strategy)
     target = trend_target(a.fast, a.slow) if direction is None else lambda _: direction
-    result = run_futures(bars, target, cfg, funding=events, marks=marks)
-    return {**result.to_dict(), **context, "mode": "futures_backtest", "strategy": a.strategy,
-            "bars": len(bars), "funding_event_count": len(events)}
+    # Do not bind irrelevant trend parameters for the fixed cash/long/short controls.
+    identity = {"strategy": a.strategy, "version": 1}
+    if a.strategy == "trend":
+        identity.update(fast=a.fast, slow=a.slow)
+    return target, cfg, json.dumps(identity, sort_keys=True, separators=(",", ":"))

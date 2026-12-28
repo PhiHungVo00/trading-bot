@@ -2,7 +2,7 @@
 
 Chế độ spot một tài sản dùng để **kiểm thử chiến lược, giao dịch bằng vốn ảo và xem kết quả**. Không cần API key. Không có chức năng gửi lệnh tiền thật hoặc nạp/rút. Spot không vay hay bán khống. Đây là công cụ nghiên cứu, không phải lời khuyên đầu tư.
 
-**Futures:** chạy `python -m tradebot futures demo` để thử long/short bằng vốn ảo, hoặc xem [hướng dẫn kiểm định futures ngoài mẫu](docs/FUTURES.md) và [kết nối sàn demo](docs/DEMO_EXCHANGE.md). Không có bảo đảm lợi nhuận.
+**Futures:** chạy `python -m tradebot futures demo` để thử long/short bằng vốn ảo, hoặc xem [hướng dẫn kiểm định futures ngoài mẫu](docs/FUTURES.md) và [kết nối sàn demo](docs/DEMO_EXCHANGE.md). Có thể [theo dõi dữ liệu đang chạy bằng vốn ảo](docs/FUTURES_WATCH.md); mặc định đứng ngoài. Không có bảo đảm lợi nhuận.
 
 ## Chạy thử trong một phút
 
@@ -77,6 +77,8 @@ tradebot/backtest.py   mô hình khớp, đường vốn và phí
 tradebot/paper.py      sổ SQLite, khôi phục, chống khớp trùng và tạm dừng
 tradebot/dashboard.py  web cục bộ chỉ đọc, không dùng CDN
 tradebot/cli.py        các lệnh backtest, paper, watch, fetch, dashboard
+tradebot/futures_paper.py + futures_feed.py  sổ futures cục bộ và dữ liệu công khai
+scripts/run_futures_paper.py  theo dõi futures; ghi nhật ký cục bộ
 tests/                kiểm thử đơn vị, tích hợp, CLI và các điều kiện an toàn
 ```
 
