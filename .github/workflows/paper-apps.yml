@@ -49,6 +49,9 @@ jobs:
       - name: Verify the sourced APK on an Android 35 emulator
         run: |
           set -euo pipefail
+          # Minimal hosted images may omit QEMU's dynamically linked PulseAudio client even with -noaudio.
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libpulse0
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
           bash apps/android/build-debug.sh "$RUNNER_TEMP/device-apk"
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
@@ -82,7 +85,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Paper-Lab-Android-emulator-screen
-          path: ${{ runner.temp }}/android-pairing.png
+          path: |
+            ${{ runner.temp }}/android-pairing.png
+            ${{ runner.temp }}/android-control.png
           retention-days: 30
   windows:
     runs-on: windows-2025
