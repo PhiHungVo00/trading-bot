@@ -1,0 +1,260 @@
+{
+  "study": "two-markets-2024-2025-v1",
+  "data_provider": "binance-usdm",
+  "symbol": "BTCUSDT",
+  "interval": "1d",
+  "input_sha256": "9ea3be5ffb9b499c773ad8b410fd0e81cf1e1fb9ecb9271e4b60cf3ac98cb727",
+  "first_bar_open_utc": "2024-01-01T00:00:00+00:00",
+  "last_bar_open_utc": "2025-12-31T00:00:00+00:00",
+  "input_bars": 731,
+  "input_settlements": 2193,
+  "method": "rolling-walk-forward-v1",
+  "units": "returns, win rates and drawdowns are fractions",
+  "config": {
+    "initial_cash": 10000.0,
+    "leverage": 2.0,
+    "allocation": 0.1,
+    "fee_bps": 5.0,
+    "slippage_bps": 5.0,
+    "maintenance_margin": 0.005,
+    "max_drawdown": 0.2
+  },
+  "train_bars": 180,
+  "test_bars": 60,
+  "bar_interval_seconds": 86400.0,
+  "oos_bars": 551,
+  "funding_events_supplied": 2193,
+  "mark_prices_supplied": true,
+  "candidate_count": 4,
+  "folds": [
+    {
+      "train_start": "2024-01-01T00:00:00+00:00",
+      "train_last_bar": "2024-06-28T00:00:00+00:00",
+      "test_start": "2024-06-29T00:00:00+00:00",
+      "test_last_bar": "2024-08-27T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.11069056430758749,
+        "trend-20": -0.1083044169246435,
+        "reversal-5": -0.10601382837332651
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2024-03-01T00:00:00+00:00",
+      "train_last_bar": "2024-08-27T00:00:00+00:00",
+      "test_start": "2024-08-28T00:00:00+00:00",
+      "test_last_bar": "2024-10-26T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.10537984145585964,
+        "trend-20": -0.08203730045080682,
+        "reversal-5": -0.07728433979954753
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2024-04-30T00:00:00+00:00",
+      "train_last_bar": "2024-10-26T00:00:00+00:00",
+      "test_start": "2024-10-27T00:00:00+00:00",
+      "test_last_bar": "2024-12-25T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.009384605114564973,
+        "trend-20": -0.12458460317406099,
+        "reversal-5": -0.07664702981078701
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2024-06-29T00:00:00+00:00",
+      "train_last_bar": "2024-12-25T00:00:00+00:00",
+      "test_start": "2024-12-26T00:00:00+00:00",
+      "test_last_bar": "2025-02-23T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.03185220494754659,
+        "trend-20": -0.1394996937237176,
+        "reversal-5": -0.07216465335725984
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2024-08-28T00:00:00+00:00",
+      "train_last_bar": "2025-02-23T00:00:00+00:00",
+      "test_start": "2025-02-24T00:00:00+00:00",
+      "test_last_bar": "2025-04-24T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.04434290587050672,
+        "trend-20": -0.07066963298647928,
+        "reversal-5": -0.05796232833458022
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2024-10-27T00:00:00+00:00",
+      "train_last_bar": "2025-04-24T00:00:00+00:00",
+      "test_start": "2025-04-25T00:00:00+00:00",
+      "test_last_bar": "2025-06-23T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.11739333334949249,
+        "trend-20": -0.10689661192251147,
+        "reversal-5": -0.057766569274829156
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2024-12-26T00:00:00+00:00",
+      "train_last_bar": "2025-06-23T00:00:00+00:00",
+      "test_start": "2025-06-24T00:00:00+00:00",
+      "test_last_bar": "2025-08-22T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.10681687863331431,
+        "trend-20": -0.07958426845472887,
+        "reversal-5": -0.06253620388434168
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2025-02-24T00:00:00+00:00",
+      "train_last_bar": "2025-08-22T00:00:00+00:00",
+      "test_start": "2025-08-23T00:00:00+00:00",
+      "test_last_bar": "2025-10-21T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.0649373394586967,
+        "trend-20": -0.07451654581887807,
+        "reversal-5": -0.07212509882374893
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2025-04-25T00:00:00+00:00",
+      "train_last_bar": "2025-10-21T00:00:00+00:00",
+      "test_start": "2025-10-22T00:00:00+00:00",
+      "test_last_bar": "2025-12-20T00:00:00+00:00",
+      "test_bars": 60,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.013204171805533987,
+        "trend-20": -0.07157729717883267,
+        "reversal-5": -0.09356060078170535
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    },
+    {
+      "train_start": "2025-06-24T00:00:00+00:00",
+      "train_last_bar": "2025-12-20T00:00:00+00:00",
+      "test_start": "2025-12-21T00:00:00+00:00",
+      "test_last_bar": "2025-12-31T00:00:00+00:00",
+      "test_bars": 11,
+      "selected": "cash",
+      "train_scores": {
+        "cash": 0.0,
+        "trend-8": -0.04679973124816163,
+        "trend-20": -0.09056396407859449,
+        "reversal-5": -0.1145269331692281
+      },
+      "net_return": 0.0,
+      "max_drawdown": 0.0
+    }
+  ],
+  "oos": {
+    "initial_cash": 10000.0,
+    "final_equity": 10000.0,
+    "total_return": 0.0,
+    "max_drawdown": 0.0,
+    "fees_paid": 0.0,
+    "funding_net": 0.0,
+    "liquidations": 0,
+    "closed_trades": 0,
+    "win_rate": null,
+    "halted": false,
+    "halt_reason": null,
+    "mark_source": "mark-price candles",
+    "funding_events": 0
+  },
+  "benchmarks": {
+    "cash": {
+      "initial_cash": 10000.0,
+      "final_equity": 10000.0,
+      "total_return": 0.0,
+      "max_drawdown": 0.0,
+      "fees_paid": 0.0,
+      "funding_net": 0.0,
+      "liquidations": 0,
+      "closed_trades": 0,
+      "win_rate": null,
+      "halted": false,
+      "halt_reason": null,
+      "mark_source": "mark-price candles",
+      "funding_events": 0
+    },
+    "long_perpetual": {
+      "initial_cash": 10000.0,
+      "final_equity": 10605.029926154057,
+      "total_return": 0.060502992615405704,
+      "max_drawdown": 0.11284735507899812,
+      "fees_paid": 2.4458567287871156,
+      "funding_net": -288.2336786873917,
+      "liquidations": 0,
+      "closed_trades": 1,
+      "win_rate": 1.0,
+      "halted": false,
+      "halt_reason": null,
+      "mark_source": "mark-price candles",
+      "funding_events": 1653
+    }
+  },
+  "stress_double_cost": {
+    "initial_cash": 10000.0,
+    "final_equity": 10000.0,
+    "total_return": 0.0,
+    "max_drawdown": 0.0,
+    "fees_paid": 0.0,
+    "funding_net": 0.0,
+    "liquidations": 0,
+    "closed_trades": 0,
+    "win_rate": null,
+    "halted": false,
+    "halt_reason": null,
+    "mark_source": "mark-price candles",
+    "funding_events": 0
+  },
+  "notes": [
+    "Hypothetical only; an OOS result is not a promised return.",
+    "Cash and long-perpetual use the same window and risk limits. Open positions settle at the last close.",
+    "Stress keeps selected rules fixed and doubles configured taker fees and slippage, not funding.",
+    "Win rate uses closed trades, not the fraction of time profitable; null means no closed trades.",
+    "No mark series means trade-bar proxy. No supplied funding events means no funding charged."
+  ]
+}

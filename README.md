@@ -1,6 +1,8 @@
 # Trading Bot · phòng thực hành giao dịch mô phỏng
 
-Bot spot một tài sản để **kiểm thử chiến lược, giao dịch bằng vốn ảo và xem kết quả**. Không cần API key. Không có chức năng gửi lệnh thật, nạp/rút tiền, margin hay bán khống. Đây là công cụ nghiên cứu, không phải lời khuyên đầu tư.
+Chế độ spot một tài sản dùng để **kiểm thử chiến lược, giao dịch bằng vốn ảo và xem kết quả**. Không cần API key. Không có chức năng gửi lệnh tiền thật hoặc nạp/rút. Spot không vay hay bán khống. Đây là công cụ nghiên cứu, không phải lời khuyên đầu tư.
+
+**Futures:** chạy `python -m tradebot futures demo` để thử long/short bằng vốn ảo, hoặc xem [hướng dẫn kiểm định futures ngoài mẫu](docs/FUTURES.md) và [kết nối sàn demo](docs/DEMO_EXCHANGE.md). Không có bảo đảm lợi nhuận.
 
 ## Chạy thử trong một phút
 
