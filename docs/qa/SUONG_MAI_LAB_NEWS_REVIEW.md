@@ -111,3 +111,30 @@ pairing token captured in evidence.
   unresolved findings and hold release until required checks pass.
 
 Integrated catalogue/UI candidate is still pending at this checkpoint.
+
+## Owner fix recheck: 3f3b31b
+
+Local Codex commit `3f3b31b53b4749ddfcbc6ab60fcd57255e6ef268`, tree
+`99e9c07e3ec0e451755b4c1ca702d8941ac71dbc`, was reviewed in the independent
+checkout with the identical keyboard replay and real-source unavailable
+news checks described above. Both P2 interaction defects are resolved
+**in this standalone tree**.
+
+| Width | Error y before → after (px) | Error hit-test | Actual result keyboard focus |
+|---:|---:|---|---|
+| 320×640 | 720.69 → 279.19 | Unobstructed | resultHeading |
+| 390×844 | 803.69 → 381.69 | Unobstructed | resultHeading |
+| 1280×800 | 801.89 → 386.89 | Unobstructed | resultHeading |
+
+After no-selection validation first strategy INPUT receives focus, the
+error appears adjacent to the strategy choices. Keyboard replay targets
+the result heading. News source summary retained open state and focus
+across refresh. All three widths, both light/dark, both languages rechecked:
+zero axe violations, no horizontal overflow. Actual collector error
+remains unavailable with zero items in all six News cases. See
+[recheck measurements](suong-mai-lab-news-focus-recheck.json). No production
+changes made by reviewer.
+
+Final composition must include this fix or equivalent, mounted artwork,
+shared auth/navigation, catalog adapter and applicable real-browser
+checks; standalone recheck is not the final paired acceptance.
