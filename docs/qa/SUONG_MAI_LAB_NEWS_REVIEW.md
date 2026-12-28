@@ -169,3 +169,81 @@ At all three widths 320×640, 390×844, 1280×800:
 explicitly not approval of the final composed layout or archive. The
 research API and user-facing report disclosure were not yet in this
 tree. Repeat on exact final integrated candidate.
+
+## Final independent installed-wheel acceptance — PASS (UI/API scope)
+
+Exact composed candidate local commit
+`94a874ee48d45517ab536ec54d9d482d7d36ad60`, tree
+`d1240cbe47c8b9d0e32ea75b716f0a6078b022ce`. Independent clone, build,
+installation and real browser ran outside source tree. Wheel SHA-256:
+`303c9646c85690f5c8642033edba916c938ee470f8f13a2d111425418130a4ac`.
+The preceding freeze `c27c0d36e0e5f876259425f360067a6b96032a58`
+(tree `c78792058ac6e13973ddec2102c1c3b80cf2a5f7`) differs only in
+acceptance fixture redaction (`scripts/acceptance/suong_mai.py`);
+both independently built wheels have **80/80 identical internal file
+payload digests**. The final wheel itself was installed for the tests
+below. No source changes made in the product branch by reviewer.
+
+### Actual independent browser evidence
+
+| Measured gate | Result |
+|---|---|
+| Viewports and theme | 320×640, 390×844, 1280×800, light+dark (6 isolated paired browser contexts) |
+| Views | 72 actual view states, 36 Vietnamese and 36 English; all five tabs (Bot, Markets, Lab, News, Settings), Lab catalogue/setup/results |
+| Navigation | 360 measured targets; minimum width 59.19 px, minimum height 44 px; no obstructed target or horizontal overflow |
+| Accessibility / browser | Pinned axe 4.10.3 WCAG 2.0/2.1/2.2 A/AA: zero violations on 72 states; zero page errors; zero attempted non-loopback page requests |
+| Keyboard flow | Visible no-selection error + first choice INPUT focus on all 6 contexts; successful actual Lab replay resultHeading focus; News publisher summary focus/open retained across actual refresh |
+| Session | Unauthorized catalogue request before pairing and after logout →401; no secrets saved/logged in evidence |
+
+The real paired app was exercised with an isolated **paused** paper
+account; no real order, exchange credentials, external data refresh or
+strategy activation. No screenshots of a pairing code were captured.
+News uses the previous real attempted collector snapshot, which reports
+all three official sources unavailable.
+
+### Research catalogue verified against the original pinned evidence
+
+- Eight report IDs, actual HTTP response from the packaged research API
+  for every report in each of six contexts (**48 report reads**). Every
+  parsed response matched its typed read-only package artifact; same
+  headers/authorization boundary as the paired app.
+- Independently computed SHA-256 and Git blob SHA-1 from all **16
+  packaged artifact byte streams**. Queried GitHub by exact manifest
+  repository path and revision; **16/16 original Git blob SHA values
+  exactly matched**, in addition to the package manifest SHA-256 and
+  decoded JSON/CSV data. No source/report mismatch.
+- Catalogue gate correctly displays **target not achieved ≥90%**,
+  **234 historical audit rows blocked, 0 approved**, no eligible
+  prospective dataset, paper-only read-only. Inline Vietnamese/English
+  criteria show ≥100 nonterminal closed trades, ≥90% at both cost
+  levels, ≥10% position exposure coverage, ≤10% sampled drawdown,
+  positive net expectancy/return at both costs, zero liquidation/halt
+  and independent review. The protocol remains the full rule source;
+  not a promotion or guarantee.
+- All eight title/description choices translate VI ↔ EN. Selective
+  confidence detail shows BTCUSDT 1h **0/43 eligible signals accepted**
+  and 4h **0/4** with **win rate undefined** in each language. Cash-only
+  actual Lab replay has 0 wins/0 closed, `win_rate:null`, equity
+  10000, 0 return; displayed as an em dash, not a win-rate success.
+- Browser downloaded real selective report and actual cash replay JSON;
+  parsed downloads exactly equaled the corresponding HTTP response
+  in **all six contexts**. Injected intentional transient test-only
+  HTTP 503 for catalogue and selected report, verified visible error/
+  hidden stale report, removed injected fault and recovered through
+  the real local API. Query-string/unknown/encoded traversal targets
+  rejected with HTTP404. No browsing arbitrary paths/network requests.
+- News actual prior collector failure displays Source unavailable,
+  zero headlines, publisher error details. Focus/open survives refresh;
+  no replacement news, signal or execution label is fabricated.
+
+Raw evidence (no credentials or market account information):
+- [Final paired view measurements and response comparisons](suong-mai-final-independent-browser.json)
+- [16 exact original GitHub blob/SHA-256 provenance checks](suong-mai-final-artifact-provenance.json)
+
+**No blocking UI/API defect found in these final tested scopes.** This
+supersedes the pending integrated state noted in earlier stand-alone/
+interim sections. It is not independent evidence of a profitable bot,
+a claim that public market sources are live, verification on a physical
+Android device, or a production/real-trading approval. CI/native tests
+are separate gates owned by the integration team; compare their exact
+revision and release status before merging/deploying.
