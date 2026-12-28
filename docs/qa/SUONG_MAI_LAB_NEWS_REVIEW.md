@@ -1,0 +1,113 @@
+# Independent Sương Mai Lab / News acceptance review
+
+## Status: standalone exercised; integrated release not signed off
+
+The app design is approved direction A (Sương Mai). This review does not
+approve any real trading, new strategy, actual market update, or release.
+It tests the candidate browser through real loopback HTTP; not a static
+HTML screenshot/mock. No product code modified here.
+
+### Version-specific standalone evidence
+
+| Candidate | Verification |
+|---|---|
+| Local styling commit `072ee1ff10dfd00c36c13231d61e16baee521587` | Real Chromium Lab (futures + spot comparison, matching response, JSON download), Vietnamese/English, axe, 320/390/1280; News safe fixture filters/links, malicious text literal, stale/error, no horizontal overflow or JS errors. All six width/view runs passed. |
+| Local follow-up commit `765d74d`, tree `225df1e0d47046275a8b460d6788b1ab4ce0878a` | Independent 320×640, 390×844, 1280×800 in light/dark, VI/EN and keyboard. 12 browser contexts (6 Lab + 6 News); Lab setup two languages and actual replay results, News unavailable real-source snapshot, all axe WCAG 2.0/2.1/2.2 A/AA checks zero violations, no horizontal overflow. News publisher summary remained 44 px and kept focus/open state across actual refresh. |
+| Remotely observed `f0e55a71fa4ec0553dad898200907ecb873e36f9` | First styling tree, **not** the locally tested follow-up tree. Must verify a later remote tree equals the final tested version before reporting release readiness. |
+
+Detailed non-secret measurements:
+[standalone geometry/axe JSON](suong-mai-lab-news-standalone-geometry.json).
+Chromium rendered the actual retained collector error snapshot; no market
+network retry. All three publishers reported unavailable, zero headlines,
+no fabricated substitutes. Synthetic test cases remain clearly labeled.
+
+### Reproducible open UX findings (765d74d)
+
+**P2: quick-run invalid-state message can be invisible.** Open Lab at
+320×640, uncheck the two initially selected strategy choices, focus
+`#quickRun` and press Enter. It sets “Select at least one strategy.”
+(`#status`) within the lower capital/risk panel. The message is below
+viewport at y720.69. At 390×844 it is at y803.69 directly beneath the
+fixed step navigation; elementFromPoint confirms obstruction. At
+1280×800 it is below viewport at y801.89. Same measurements in dark
+mode. The button stays focused and no visible text near the attempted
+action explains why it did not run. Recommend a shared live message
+beside quick CTA (or visible local nonduplicated validation indicator,
+focus the first choice on no selection). Keep keyboard and no-order
+semantics.
+
+**P2: keyboard replay result focus.** Reset defaults and focus
+`#quickRun`, press Enter. Real replay HTTP completes and cards render.
+At all six geometry/theme combinations document.activeElement is BODY,
+because the focused submit button is disabled/hidden during transition.
+On mobile `#status` has zero width and height as it resides in the
+hidden setup panel. Screen-reader/keyboard result discovery should not
+depend on subsequent tabs from document start. Recommend programmatic
+focus on the result heading marked tabindex="-1", with one accessible
+completion message outside hidden setup. Do not scroll or steal focus
+when the user merely toggles language/theme.
+
+These are observed usability defects, not financial or security
+failures. The publisher-card focus preservation was rechecked on the
+follow-up and is green. Automated axe alone did not detect the above
+flow issues. No changes made to the owner branches.
+
+### Reproduction commands (exact Lab/News candidate checkout)
+
+```sh
+PYTHONPATH=. python tests/browser_strategy_lab.py --browser /path/to/chromium --axe /path/to/axe.min.js --out /tmp/lab-qa
+PYTHONPATH=. python tests/browser_market_news.py --browser /path/to/chromium --axe /path/to/axe.min.js --out /tmp/news-qa
+```
+
+The axe script is pinned axe-core 4.10.3 (SHA-256
+`880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb`);
+inject only in local test browser with CSP bypass for accessibility
+tooling. Functional server behaviour uses the actual local endpoints.
+Manual check: use browser keyboard Tab/Enter on quick run, inspect
+`document.activeElement`, bounding rectangles and fixed navigation;
+rerun source summary refresh and ensure focus/open stays. No secret or
+pairing token captured in evidence.
+
+## Final candidate checklist (repeat after exact composed tree available)
+
+- **Bilingual navigation/layout:** 320×640, 390×844, 1280×800, both
+  VI/EN and light/dark; shared five tabs, correct current route, same
+  origin, no duplicate overlap with Lab step navigation, no horizontal
+  overflow. ≥44 px interactive targets or equally sized labels, WCAG
+  axe A/AA, visible focus, logical keyboard order, no focused control
+  hidden after route/step transitions, reduced motion respected.
+- **Lab:** quick setup and advanced controls progressive, leverage 1x
+  default, no incentives to increase risk, loss/liq caveat visible near
+  submission. Actual Spot and Futures replay + response-equal download.
+  No real orders or mutating/promotion actions. No stale results after
+  configuration changes. Offscreen quick errors and result focus fixed.
+  Test failure/retry and 0-close cash result (undefined win rate,
+  never 100%). Historical/synthetic sources and sample insufficiency
+  labeled in both languages; no automatic ranking or recommendation.
+- **Research catalog/history:** confirmed actual repo-pinned artifact
+  digest and eight allowlisted reports, 234 audit rows blocked and 0
+  approved/prospective evaluation, exact ≥90% target—not claimed result.
+  Explain previously inspected and overlapping data, min100 nonterminal
+  closes/coverage, stress expectancy/DD/liquidation requirements and
+  uncertainty. Distinguish historical holdout from prospective.
+  Null win rate if 0 trades (selective candidates abstained), one-trade
+  100% result insufficient, don't show as recommendation. Actual
+  catalogue/report/CLI response and JSON/CSV preserving null/blank.
+  Unknown routes/encoded traversal 404, corrupt/missing archive controlled
+  error, no unintended path/network read, no order/promotion or real
+  credentials. Verify browsing archived evidence is accessible from
+  intended screen, not API-only if presented as a product feature.
+- **News:** test actual unavailable official sources (nothing invented);
+  explicit synthetic fixture labels and no real link, publisher
+  disclosure keyboard/focus preserved, timestamp/age, stale/partial/
+  offline/error distinctions, filters/search actual response. Malicious
+  title literal. A failed latest poll or unmatched event report/hash
+  must suppress verified risk labels; refresh recover; no direct action
+  or predictions. No external network calls in QA.
+- **Integrated release:** run independently installed wheel and paired
+  actual loopback browser, exact tested commit/tree and CI. Do not
+  claim installed Android/native acceptance from browser viewports;
+  separate emulator/physical verification as available. Record
+  unresolved findings and hold release until required checks pass.
+
+Integrated catalogue/UI candidate is still pending at this checkpoint.
