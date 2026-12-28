@@ -163,3 +163,11 @@ def test_entry_point(tmp_path):
         Path(tmp_path,"control.sqlite").touch()
         m.main(["--root",str(tmp_path)])
         assert backend.initialize.call_count==1
+
+def test_short_registered_market_does_not_lose_its_chart(service):
+    call,codes,fake,_=service
+    token=json.loads(call("/api/pair",method="POST",body={"code":codes[-1]})[1])["session"]
+    fake.config["markets"]=["WUSDT","OPUSDT"]
+    with mock.patch.object(m,"read_futures_snapshot",return_value={"money":"simulated"}):
+        for symbol in fake.config["markets"]:
+            assert call(f"/market/{symbol}/result",headers={"Authorization":"Bearer "+token})[0]==200

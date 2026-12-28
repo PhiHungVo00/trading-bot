@@ -18,7 +18,7 @@ import webbrowser
 from .dashboard import _demo_result, _policy, _snapshot
 from .futures_dashboard import read_futures_snapshot
 
-SAFE_MARKET = re.compile(r"[A-Z0-9]{3,24}USDT")
+SAFE_MARKET = re.compile(r"[A-Z0-9]{1,24}USDT")
 FORM = {"markets", "strategy", "interval", "initial_cash", "allocation", "max_drawdown", "leverage"}
 ASSETS = {"/": ("control.html", "text/html; charset=utf-8"),
           "/manifest.webmanifest": ("paper.webmanifest", "application/manifest+json"),
@@ -144,7 +144,7 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
             if self.path in assets:
                 data, mime = assets[self.path]
                 return self.write(200, data, mime, policies.get(self.path, "default-src 'none'"))
-            m = re.fullmatch(r"/market/([A-Z0-9]{3,24}USDT)/(result)?", self.path)
+            m = re.fullmatch(r"/market/([A-Z0-9]{1,24}USDT)/(result)?", self.path)
             if m and not m[2]:
                 return self.write(200, market_html, "text/html; charset=utf-8", policies["market"])
             if not self.authorized():
