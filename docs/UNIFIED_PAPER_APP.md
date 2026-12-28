@@ -67,3 +67,5 @@ Chưa coi UI là hoàn tất: người dùng chưa duyệt thiết kế hình; n
 News hiện tiếng Việt, chưa có bản dịch giao diện đầy đủ EN. Chưa xác nhận các
 gói Android/Windows vật lý sau khi ghép. Phải giữ PR nháp đến khi hoàn tất QA
 và có duyệt UI; không gộp dựa vào E2E cục bộ riêng lẻ.
+
+Mốc kiểm cục bộ 28/12: 621 test + 441 subtest; coverage 92,01%, nhánh 87,59%, đoạn thay đổi 96,06% statement / 90,83% branch. Chrome 320/390/1280 đạt flow 5 tab, cả checkout và wheel chạy ngoài repo. Independent axe báo thiếu EN đầy đủ tại Lab/News; bổ sung role region cho #sources rồi cần chạy lại audit. Giữ PR nháp.

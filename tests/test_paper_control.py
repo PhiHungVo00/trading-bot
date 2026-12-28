@@ -208,6 +208,7 @@ def test_unified_catalog_news_and_fail_closed_replay(service):
         assert "script-src 'sha256-" in h["Content-Security-Policy"]
         assert b'href="/lab/"' in b and b'href="/news/"' in b
         assert b"paper-session" in b
+    assert b'id="sources" class="sources" role="region" aria-label=' in call("/news/")[1]
     token=json.loads(call("/api/pair",method="POST",body={"code":codes[-1]})[1])["session"]
     h={"Authorization":"Bearer "+token}
     assert call("/api/lab/catalog",headers={**h,"Origin":"https://evil.invalid"})[0]==403
@@ -225,9 +226,8 @@ def test_unified_catalog_news_and_fail_closed_replay(service):
     assert n==200 and report["exchange_orders"] is False and report["selection_allowed"] is False
     assert report["results"][0]["closed_trades"]>0 and report["results"][1]["final_equity"]==10000
     assert not fake.enabled
-    with mock.patch.object(m,"BoundedSemaphore"):
-        # The authenticated news GET is strictly read-only and refuses client paths.
-        assert call("/api/news",method="POST",headers=h,body={"file":"../private"})[0]==400
+    # The authenticated news GET is strictly read-only and refuses client paths.
+    assert call("/api/news",method="POST",headers=h,body={"file":"../private"})[0]==400
     assert json.loads(call("/api/news",headers=h)[1])["state"]=="offline"
     now=datetime.now(timezone.utc)-timedelta(hours=1)
     (root/"news.json").write_text(json.dumps({"schema_version":1,"generated_at":now.isoformat(),
