@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
 
-from .futures import FuturesConfig, run_futures
+from .futures import FuturesConfig, next_open_after, run_futures
 from .futures_data import FuturesDataset, FundingEvent, _step
 from .models import Candle
 from .paper import _existing_connection, _setup, _stamp, _strategy_key, _tx, _valid_signal
@@ -79,7 +79,7 @@ def _floor(when, step):
 def _next_open(when, step):
     # Strictly after actual observation, even at an exact grid boundary. No
     # assumption that a same-timestamp market open remains executable.
-    return _floor(when, step) + step
+    return next_open_after(when, step)
 
 
 def _check_schema(conn):
