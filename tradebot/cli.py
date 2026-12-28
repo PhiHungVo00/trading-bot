@@ -39,7 +39,7 @@ def _market_args(p):
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="tradebot", description="Spot paper trading. No real orders, broker keys or deposits.")
+    p = argparse.ArgumentParser(prog="tradebot", description="Spot & futures research simulator. No real orders or deposits.")
     cmd = p.add_subparsers(dest="cmd", required=True)
     for name, desc in (
         ("demo", "offline backtest with synthetic candles"),
@@ -73,6 +73,8 @@ def parser():
         q = cmd.add_parser(name, help=desc)
         _db_arg(q)
         _json_arg(q)
+    from .futures_cli import register
+    register(cmd)
     return p
 
 
@@ -85,7 +87,7 @@ def _report(result, emit_json):
         if value is None or isinstance(value, (dict, list, tuple)):
             continue
         if isinstance(value, float):
-            if key in {"total_return", "max_drawdown"}:
+            if key in {"total_return", "max_drawdown", "win_rate", "oos_win_rate", "long_benchmark_return", "double_cost_return"}:
                 value = f"{value:.2%}"
             else:
                 value = format(value, ",.6f").rstrip("0").rstrip(".")
@@ -93,6 +95,10 @@ def _report(result, emit_json):
 
 
 def _execute(a):
+    if a.cmd == "futures":
+        from .futures_cli import execute
+        _report(execute(a), a.json)
+        return
     from .data import INTERVALS, fetch_candles, load_csv, load_demo, save_csv
     if a.cmd == "fetch":
         if a.out.exists():
