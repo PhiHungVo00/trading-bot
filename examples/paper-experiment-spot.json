@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "experiment": {
+    "schema_version": 1,
+    "signal_semantics": "spot-event",
+    "strategy": {"name": "sma", "version": 1, "parameters": {"fast": 5, "slow": 20}}
+  },
+  "market": {"venue": "synthetic", "symbol": "DEMOUSDT", "interval": "1h"},
+  "simulation": {"initial_cash": 5000, "allocation": 0.15, "fee_bps": 10,
+                 "slippage_bps": 5, "min_notional": 5}
+}

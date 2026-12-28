@@ -1,5 +1,7 @@
 # Cấu hình thí nghiệm offline
 
+Để dùng cấu hình này chạy phát lại hoặc bot giấy futures, xem [hướng dẫn chạy theo manifest](EXPERIMENT_RUNNER.md).
+
 Dùng Python 3.11 trở lên tại thư mục repo. CLI trả JSON ra stdout để có thể lưu cùng kết quả nghiên cứu.
 
 ```sh
