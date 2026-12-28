@@ -21,7 +21,8 @@ def _utc_now():
 def _safe_paths(root):
     """Use only a dedicated news folder, never a user ledger or redirected file."""
     folder = Path(root) / "news"
-    paths = folder / "headlines.sqlite", folder / "feed.json", folder / "incomplete-poll.json"
+    paths = (folder / "headlines.sqlite", folder / "feed.json",
+             folder / "incomplete-poll.json", folder / "host-lock.sqlite")
     if folder.is_symlink() or any(p.is_symlink() for p in paths):
         raise ValueError("news workspace must not be redirected by symlinks")
     folder.mkdir(parents=True, exist_ok=True)
@@ -36,6 +37,31 @@ def _safe_paths(root):
         if left.exists() and any(right.exists() and left.samefile(right) for right in paths[i+1:]):
             raise ValueError("news files must differ")
     return paths
+
+
+def _workspace_lock(path):
+    """A portable SQLite write lock is held by the one provisioned host.
+
+    It is separate from the archive so readers/capture do not block it.
+    Closing the owning process releases the OS-backed SQLite lock.
+    """
+    conn = None
+    try:
+        conn = sqlite3.connect(path, timeout=0, check_same_thread=False)
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone() is not None:
+            raise ValueError("news workspace lock must be a dedicated empty database")
+        return conn
+    except sqlite3.Error as exc:
+        if conn is not None:
+            conn.close()
+        if getattr(exc, "sqlite_errorcode", 0) & 0xff in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            raise ValueError("another host owns this news workspace") from None
+        raise ValueError("news workspace lock unavailable") from None
+    except ValueError:
+        if conn is not None:
+            conn.close()
+        raise
 
 
 def _incomplete(path, now):
@@ -76,25 +102,35 @@ class NewsPolling:
             raise ValueError("expected explicit news-enabled flag")
         self.interval, self.clock, self.wall_clock = every, clock, wall_clock
         self.collector = collector
-        self.db_path, self.feed_path, self.attempt_path = _safe_paths(root)
+        self.db_path, self.feed_path, self.attempt_path, lock_path = _safe_paths(root)
         self.condition = Condition()
         self.enabled, self.running, self.closed, self.epoch = enabled, False, False, 0
         self.thread = None
-        # Retain the observed cooldown across ordinary process restarts.
-        snapshot = read_news(self.feed_path, now=self.wall_clock())
-        self.last_checked_at = snapshot["generated_at"]
-        self.last_source_status = snapshot["source_status"] if self.last_checked_at else None
-        last_age = snapshot["age_seconds"]
-        if self.feed_path.exists():
-            remaining = every if last_age is None else max(0, every-last_age)
-        else:
-            remaining = 0
-        self.last_poll_failed_at = _incomplete(self.attempt_path, self.wall_clock())
-        if self.last_poll_failed_at is not None:
-            self.last_checked_at, self.last_source_status = self.last_poll_failed_at, "error"
-            elapsed = (self.wall_clock()-datetime.fromisoformat(self.last_poll_failed_at)).total_seconds()
-            remaining = max(remaining, every-max(0, elapsed))
-        self.deadline = self.clock() + remaining
+        self.workspace_lock = _workspace_lock(lock_path)
+        try:
+            # Retain the observed cooldown across ordinary process restarts.
+            snapshot = read_news(self.feed_path, now=self.wall_clock())
+            self.last_checked_at = snapshot["generated_at"]
+            self.last_source_status = snapshot["source_status"] if self.last_checked_at else None
+            last_age = snapshot["age_seconds"]
+            if self.feed_path.exists():
+                remaining = every if last_age is None else max(0, every-last_age)
+            else:
+                remaining = 0
+            self.last_poll_failed_at = _incomplete(self.attempt_path, self.wall_clock())
+            if self.last_poll_failed_at is not None:
+                self.last_checked_at, self.last_source_status = self.last_poll_failed_at, "error"
+                elapsed = (self.wall_clock()-datetime.fromisoformat(self.last_poll_failed_at)).total_seconds()
+                remaining = max(remaining, every-max(0, elapsed))
+            self.deadline = self.clock() + remaining
+        except Exception:
+            self.workspace_lock.close()
+            raise
+
+    def _release_locked(self):
+        if self.workspace_lock is not None:
+            self.workspace_lock.close()
+            self.workspace_lock = None
 
     def _status_locked(self):
         return {"provisioned": True, "enabled": self.enabled and not self.closed,
@@ -177,6 +213,8 @@ class NewsPolling:
                 self.deadline = self.clock() + self.interval
                 self.last_source_status, self.last_checked_at = state, stamp
                 self.last_poll_failed_at = failed
+                if self.closed:
+                    self._release_locked()
                 self.condition.notify_all()
         return True
 
@@ -205,6 +243,8 @@ class NewsPolling:
         with self.condition:
             self.closed, self.enabled = True, False
             self.epoch += 1
+            if not self.running:
+                self._release_locked()
             self.condition.notify_all()
         if self.thread is not None:
             self.thread.join(timeout=1)

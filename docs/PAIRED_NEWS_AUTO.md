@@ -27,9 +27,11 @@ Khi không provision, Cài đặt nêu cách chạy host và không hiện nút 
 dùng `--news-file` với snapshot có sẵn nhưng không đồng thời với
 `--collect-news` để tránh ghi đè dữ liệu khác. News auto chỉ ghi
 `ROOT/news/headlines.sqlite`, `ROOT/news/feed.json` và dấu lượt chưa hoàn tất
-`ROOT/news/incomplete-poll.json`; không nhận đường dẫn
-tùy ý từ trình duyệt. Không dùng cùng thư mục dữ liệu cho nhiều tiến trình
-thu thập; cooldown trên host giữ khi tắt/mở, và dựa trên thời điểm snapshot gần
+`ROOT/news/incomplete-poll.json` cùng khóa host SQLite riêng; không nhận đường dẫn
+tùy ý từ trình duyệt. Một root chỉ có một host provision thu tin. Host thứ hai
+bị từ chối thay vì gọi trùng nguồn; khóa giữ tới khi lượt đang chạy kết thúc,
+và hệ điều hành giải phóng khi tiến trình thoát. Cooldown giữ khi tắt/mở và
+dựa trên thời điểm snapshot gần
 nhất khi khởi động lại.
 
 ## Dữ liệu và trạng thái
@@ -41,7 +43,10 @@ nhất khi khởi động lại.
   kết quả thật. Giữ chế độ offline bằng cách không provision hoặc pause.
 - Nếu lượt mới lỗi trước khi xuất snapshot, API báo trạng thái lỗi mới,
   bản tin giữ lại chỉ là **nguồn cũ** với thời điểm gốc (không thay timestamp),
-  nhãn sự kiện bị loại. Dấu lượt chưa hoàn tất ghi trước khi xin nguồn và giữ
+  nhãn sự kiện bị loại. News hiển thị cả thời điểm lần thu lỗi mới nhất (VI/EN).
+  Bối cảnh chỉ được hiện với nguồn hợp lệ có đúng SHA-256 và dấu thời gian
+  snapshot mà evaluator thực sự đọc. Dấu lượt chưa hoàn tất ghi trước
+  khi xin nguồn và giữ
   qua restart hoặc crash, nên dữ liệu cũ không được trở lại trạng thái tốt.
   Khi lượt sau hoàn tất, dấu này mới được xóa; cooldown vẫn được giữ.
 - Không đánh đồng vừa đọc snapshot với giá/tin mới. Giao diện đọc lại local

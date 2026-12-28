@@ -362,6 +362,8 @@ def test_failed_collection_preserves_only_stale_archived_headlines(tmp_path):
     from tradebot.news_polling import NewsPolling
     from tradebot.official_news import collect
 
+    from hashlib import sha256
+
     now=datetime.now(timezone.utc)
     earlier=(now-timedelta(seconds=1)).isoformat()
     folder=tmp_path/"news"
@@ -377,6 +379,8 @@ def test_failed_collection_preserves_only_stale_archived_headlines(tmp_path):
     events=tmp_path/"events.json"
     events.write_text(json.dumps({"schema_version":1,"as_of":earlier,"paper_only":True,
         "is_synthetic":False,"symbol":"BTCUSDT","source_status":"ok",
+        "execution_authorized":False,"snapshot_generated_at":earlier,
+        "input_sha256":sha256(original).hexdigest(),
         "events":[{"item_id":"fixture","risk_level":"critical","status":"active"}]}))
     attempted=[]
     clock=[100.]
@@ -403,6 +407,7 @@ def test_failed_collection_preserves_only_stale_archived_headlines(tmp_path):
             before=call("/api/news",token=token)[1]
             assert before["state"]=="ok" and before["items"][0]["id"]=="fixture"
             assert before["event_context"]["state"]=="ok"
+            assert before["event_context"]["items"]["fixture"]["risk_level"]=="critical"
             call("/api/news/poll",{"enabled":True},token)
             clock[0]+=300
             assert poller.step() and attempted==[True] and feed.read_bytes()==original

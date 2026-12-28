@@ -124,3 +124,40 @@ def test_interrupted_or_failed_attempt_keeps_archive_stale_after_restart(tmp_pat
     assert r.status()["last_source_status"]=="error"
     assert not r.step()
     r.close()
+
+
+def test_only_one_provisioned_host_per_local_workspace(tmp_path):
+    import subprocess
+    import sys
+    first=NewsPolling(tmp_path,enabled=False)
+    try:
+        with pytest.raises(ValueError,match="another host"):
+            NewsPolling(tmp_path,enabled=False)
+        # Real child process, same workspace: the root lock must not merely be
+        # a per-Python-process/thread guard. No publisher calls are made.
+        child=subprocess.run([sys.executable,"-c",
+            "import sys;from tradebot.news_polling import NewsPolling;"
+            "p=NewsPolling(sys.argv[1],enabled=False);p.close()",str(tmp_path)],
+            capture_output=True,text=True,timeout=10)
+        assert child.returncode!=0 and "another host" in child.stderr
+        independent=NewsPolling(tmp_path/"other",enabled=False);independent.close()
+    finally:first.close()
+    second=NewsPolling(tmp_path,enabled=False);second.close()
+
+
+def test_inflight_close_retains_shared_workspace_lock(tmp_path):
+    entered,release=threading.Event(),threading.Event()
+    def scan(db,out,*,may_fetch):
+        assert may_fetch()
+        entered.set()
+        assert release.wait(5)
+        return {"source_status":"error","generated_at":NOW.isoformat()}
+    first=NewsPolling(tmp_path,collector=scan,wall_clock=lambda:NOW)
+    worker=threading.Thread(target=first.step);worker.start()
+    try:
+        assert entered.wait(2)
+        first.close()
+        with pytest.raises(ValueError,match="another host"):
+            NewsPolling(tmp_path,enabled=False)
+    finally:release.set();worker.join(5);first.close()
+    new=NewsPolling(tmp_path,enabled=False);new.close()

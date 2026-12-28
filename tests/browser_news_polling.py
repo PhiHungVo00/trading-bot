@@ -70,11 +70,17 @@ def main():
                         failed.set();offset[0]+=300
                         assert poller.step()
                         page.locator("#refresh").click()
+                        expect(page.locator("#state")).to_contain_text("Dữ liệu cũ")
+                        expect(page.locator("#statusNote")).to_contain_text("Lần thu thất bại gần nhất:")
                         expect(page.locator("#items")).to_contain_text("Nguồn cũ")
                         expect(page.locator("#riskState")).to_have_text("Lỗi")
                         expect(page.locator("#visibleCount")).to_contain_text("3 / 3")
                         expect(page.locator("#freshness")).to_have_text(old_stamp)
                         assert poller.status()["last_source_status"]=="error" and len(calls)==3
+                        page.locator("#lang").click()
+                        expect(page.locator("#state")).to_contain_text("Stale data")
+                        expect(page.locator("#statusNote")).to_contain_text("Last failed collection:")
+                        page.locator("#lang").click()
                         page.locator('#paper-app-nav [data-app-tab="settings"]').click()
                         expect(page.locator("#newsPollToggle")).to_have_text("Tạm dừng cập nhật")
                         page.locator("#lang").click()

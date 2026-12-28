@@ -303,7 +303,10 @@ def main(argv=None):
         print(f"Pairing code (one use, keep private): {code}", flush=True)
     catalog = build_catalog(spot_csv=a.lab_spot_csv, spot_symbol=a.lab_spot_symbol,
                             spot_interval=a.lab_spot_interval, futures_dataset=a.lab_futures_dataset)
-    poller = NewsPolling(a.root, every=a.news_every) if a.collect_news else None
+    try:
+        poller = NewsPolling(a.root, every=a.news_every) if a.collect_news else None
+    except ValueError as exc:
+        p.error(str(exc))
     with create_control(a.root, supervisor=supervisor, port=a.port, public_origin=a.private_https_origin,
                         announce=show, lab_catalog=catalog, news_file=a.news_file,
                         news_events=a.news_events, news_stale_after=a.news_stale_after,
