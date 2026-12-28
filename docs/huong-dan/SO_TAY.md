@@ -4,7 +4,7 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.7 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.8 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
 Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
 
@@ -181,6 +181,8 @@ Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đ�
 1.5–1.6 / 28.12.2026. Tích hợp E2E, win rate, chi phí và nguồn spot độc lập.
 
 1.7 / 28.12.2026. Chọn Sương Mai; gate Android tăng cường; nghiên cứu 90% đợt 2.
+
+1.8 / 28.12.2026. Sương Mai thực tế, catalog nghiên cứu và cổng phân phối tích hợp.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -584,23 +586,21 @@ Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cu�
 
 ## Sổ trên màn rộng: đọc vốn, giá và vị thế
 
-Dashboard Vua Cờ Bạc là màn chỉ đọc; trạm ghép nối là nơi quản lý trạng thái bot. Tại màn tổng quan, chọn Giá để xem nến; chọn Vốn để xem đường vốn của sổ. Hai loại đường này không trả lời cùng một câu hỏi.
+Trong Thị trường mở sổ theo mã; chọn Giá để xem nến, Vốn để xem đường vốn. Bản xem trước Sương Mai #70 dưới đây giữ số liệu mô phỏng và cảnh báo dữ liệu cũ. Dashboard chỉ đọc; điều khiển ở tab Bot.
 
-*Ảnh chụp Chromium 1.280 px. Dữ liệu DEMOUSDT là một sổ mẫu, có 240 nến giả, 17 lần khớp và 8 vị thế đóng; không phải BTC đang giao dịch trên sàn. Bằng chứng V3, không phải thiết kế cuối đã duyệt. (ảnh trong bản PDF/Word).*
+*Chromium 1280 px, #70 ed60fbac. DEMOUSDT là mẫu 240 nến dựng sẵn, 17 lần khớp, 8 vị thế đóng; còn Short mô phỏng. Giá đánh dấu cũ, không phải dữ liệu hiện tại hoặc lợi nhuận tiền thật. (ảnh trong bản PDF/Word).*
 
-Đổi số nến hiển thị để xem một đoạn ngắn hoặc dài mà không thay kết quả mô phỏng. Mở lịch sử để xem từng khớp; mở trang rủi ro để đọc drawdown, phí, thanh lý và funding. Chế độ sáng/tối và VI/EN chỉ đổi cách trình bày.
+Đổi số nến hiển thị, mở Giao dịch/Rủi ro để đọc phí, drawdown, funding và cảnh báo ít mẫu; không làm thay đổi sổ đã ghi. Màu và ngôn ngữ chỉ đổi cách trình bày.
 
-Đọc tiếp: [Mã dashboard và ảnh QA theo phiên bản](https://github.com/PhiHungVo00/trading-bot/pull/24)
+Đọc tiếp: [Preview #70 và clip trước/sau](https://github.com/PhiHungVo00/trading-bot/tree/ed60fbacc1f177081274d6f4a3aa24ac8fdc3626/docs/qa/suong-mai-dashboard-control)
 
 ## Điện thoại: tìm sổ và điều chỉnh phiên chưa bắt đầu
 
-Thanh tab dưới giúp chuyển giữa Bot, Thị trường và Cài đặt. Trong Thị trường, mỗi mã có một sổ mô phỏng riêng. Không cộng các dòng như thể các mã dùng chung một ví; xem mục 8 nếu cần nghiên cứu ví dùng chung.
+Mỗi mã trong Thị trường có sổ riêng. Cài đặt trước lần bắt đầu đầu tiên; nếu đã chạy, khóa thông số, giữ lịch sử và dùng phiên/thư mục mới. Không cộng sổ độc lập như ví chung.
 
-*Hai ảnh Chromium rộng 390 px: danh sách thị trường và cấu hình mô phỏng. Đây là màn web thích ứng trong môi trường kiểm thử; ghép nối trên máy vật lý phải kiểm riêng. Bằng chứng V3, không phải thiết kế cuối đã duyệt. (ảnh trong bản PDF/Word).*
+*Hai ảnh #70, 390 px: Thị trường VI và Cài đặt EN/dark. Giao diện preview, không phải bản phát hành; nhãn DEMOUSDT synthetic, cấu hình khóa khi đã chạy. (ảnh trong bản PDF/Word).*
 
-Trong Cài đặt, chọn khung nến và chiến lược, rồi mở Giới hạn rủi ro nâng cao khi cần thay phân bổ hoặc ngưỡng. Chỉ thay cấu hình trước lần bắt đầu đầu tiên. Khi sổ đã hoạt động, giữ lịch sử và dùng thư mục mới cho phương án khác.
-
-Đọc tiếp: [Hướng dẫn các thao tác của trạm](https://github.com/PhiHungVo00/trading-bot/pull/33)
+Đọc tiếp: [Bằng chứng #70 đủ chiều rộng](https://github.com/PhiHungVo00/trading-bot/pull/70)
 
 ## Nguồn tin chính thức và cách nhận biết lúc lỗi
 
@@ -854,11 +854,74 @@ Ví dụ 90/100 vẫn có thể âm; Wilson một phía chỉ khoảng 83,96%, c
 
 Đọc tiếp: [Video 72,2 giây, stdout thực của ba nghiên cứu](https://github.com/PhiHungVo00/trading-bot/pull/63)
 
+## Sương Mai thay đổi mặt nhìn của trạm
+
+Bản xem trước #70 dùng đúng raster A Sương Mai đã chọn, chuyển thành WebP tĩnh, hero 98 KB và avatar 23 KB. Giữ UI chỉ tiền mô phỏng, API và hành vi cũ; nếu artwork hỏng hoặc thiếu, chức năng vẫn hoạt động. Bản này là bước riêng trước tích hợp #67.
+
+*Ảnh thật trước/sau trên Chromium 390 px, đúng #70 ed60fbac. Mã ghép nối rỗng, giá và đường vốn bên dưới là dữ liệu tổng hợp. Không phải ảnh phát hành Android, không lợi nhuận thật. (ảnh trong bản PDF/Word).*
+
+Đọc tiếp: [Ảnh trước/sau ở 320/390/1280 và video 30,5 giây](https://github.com/PhiHungVo00/trading-bot/tree/ed60fbacc1f177081274d6f4a3aa24ac8fdc3626/docs/qa/suong-mai-dashboard-control)
+
+## Đọc tám báo cáo nghiên cứu ngay trong Chiến lược
+
+Catalog #65 có 16 artifact của tám báo cáo, pin nguồn commit và SHA-256, chỉ đọc. Bản wheel và HTTP loopback trả kết quả giống nhau từng byte, sổ paper không đổi. #66 nối panel Nghiên cứu 90% vào Lab: gập mặc định, bảng chọn báo cáo, tóm tắt VI/EN, thông tin nguồn, tải JSON. Chưa tự bật chiến lược mới.
+
+### Cách dùng khi host đã tích hợp
+
+1. Ghép nối vào máy chủ của bạn. Chọn tab Chiến lược. Quick-run vẫn dùng phiên mô phỏng được chọn; cài đặt nâng cao thu gọn, chọn chính sách/nến/chi phí trước khi phát lại.
+
+2. Mở Nghiên cứu 90% và đọc trạng thái ở đầu: không ứng viên được duyệt, không dữ liệu prospective đủ điều kiện. Chọn một báo cáo để xem từng kết quả, kích thước mẫu, chi phí, giới hạn và provenance.
+
+3. Tải JSON nếu muốn đối chiếu ngoại tuyến. Dữ liệu archived là nghiên cứu đã biết hoặc mẫu tổng hợp có nhãn, không phải kết quả giao dịch trực tiếp. Trình xem độc lập không có catalog sẽ báo không khả dụng, không tự giả kết quả.
+
+| Cổng / thao tác | Nội dung giữ nguyên |
+|---|---|
+| Catalog chỉ đọc | 8 báo cáo, 16 artifact, 234/234 audit bị chặn; không đạt 90%. |
+| Phát lại chiến lược | Nếu chưa chọn, hiện thông báo và đưa focus tới lựa chọn; khi hoàn tất focus tới kết quả. |
+| Tin tức | Đọc snapshot host, bộ lọc và nguồn; lỗi/offline rõ, không đoán headline thành lệnh. |
+
+PR #65 exact e83cc72a: 578 +441, CI/security xanh, 16 artifact khớp blob. #66 đã kiểm cục bộ và trên wheel tích hợp phần catalog; kết quả final chỉ dựa trên #67 đúng SHA.
+
+Đọc tiếp: [API catalog và file định danh](https://github.com/PhiHungVo00/trading-bot/pull/65)
+
+Đọc tiếp: [Chiến lược/Tin tức và kiểm VI/EN](https://github.com/PhiHungVo00/trading-bot/pull/66)
+
+## Bản tích hợp 5 tab và các điều kiện nghiệm thu
+
+Kiểm cục bộ trên tree đóng băng d1240cbe, commit 94a874e: độc lập 56/56 qua trên wheel SHA-256 a74e70d7… (41 ca gốc, 12 Sương Mai, 3 catalog). Chromium 320/390/1280, theme switch WCAG, artwork/fallback, session, tải catalog chỉ đọc. Đây là mốc local, chưa phải kết quả hosted hoặc package cuối.
+
+| Cổng | Trạng thái tại mốc checkpoint |
+|---|---|
+| Browser local trên tree mới | 56/56 xanh trên wheel sạch, fixture synthetic. Cần hosted rerun đúng head. |
+| GitHub #67 c518010f | Core/security xanh; browser và paper-apps đỏ; 320px bị overflow trong môi trường font host. Không bỏ kiểm. |
+| Windows / Android / PWA | #68 có gate QA riêng; #71 validator gói đang chuẩn bị, không dùng thay exact #67. |
+| Chủ dự án / thị trường | A Sương Mai đã chọn, UI tích hợp chưa duyệt. Không có tiền thật, tin/giá realtime, điện thoại vật lý hoặc VPN được xác minh. |
+
+Không gộp hoặc phát hành. Tiếp tục sửa overflow, kiểm lại toàn bộ browser, CI/security, Windows nhúng và đúng APK trên giả lập; giữ kết quả cũ làm đường kiểm lỗi. Gói từ #54 không chứng minh phiên bản Sương Mai.
+
+Đọc tiếp: [GitHub #67 đang tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/67)
+
+Đọc tiếp: [Cổng nghiệm thu độc lập](https://github.com/PhiHungVo00/trading-bot/pull/64)
+
+Đọc tiếp: [Browser checkpoint đỏ (c518010f)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606757)
+
+Đọc tiếp: [Paper-apps checkpoint đỏ (c518010f)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606819)
+
+Đọc tiếp: [Validator checksum, gói thử nghiệm #71](https://github.com/PhiHungVo00/trading-bot/pull/71)
+
+## Lab và News trên bản ghép checkpoint
+
+Hai tab thực đã render trên Chromium 390 px của GitHub #67 c518010f. Bản ghép gốc đang chờ sửa lỗi ở 320 px và chạy gate cuối; không hiểu ảnh tương đối đẹp là toàn bộ đã đạt.
+
+*Ảnh chụp thật từ artifact browser c518010f, ghép nguyên hai khung 390 px. Lab dùng mẫu tổng hợp; News chưa có snapshot/offline 0 mục; không tin thật mới, không lệnh sàn. (ảnh trong bản PDF/Word).*
+
+Đọc tiếp: [Artifact QA của checkpoint có cả kết quả chưa đạt](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606757/artifacts/18047114606)
+
 ## Bản bàn giao để người khác tiếp tục không trùng việc
 
 Bảng PR, mốc CI, file ảnh/video, gói tải thử và vấn đề còn mở được giữ cạnh sổ tay. Các gói #33 đã dùng trên emulator để kiểm chức năng, chưa có bản phát hành cửa hàng, chưa thử điện thoại vật lý hoặc VPN.
 
-Lõi nghiên cứu đang ở main; #55–62 là các PR nghiên cứu riêng, chưa auto-activate/gộp. Gate #54 exact 8cd9512 xanh trên bản trước, mục 35. Chủ dự án chọn A Sương Mai, chưa duyệt app tích hợp. Không lấy kết quả kiểm cũ thay chứng cứ UI mới, không dùng giá dựng làm thành tích.
+A Sương Mai đã chọn; #70 preview thật, #67 checkpoint còn đỏ browser/app. Local tree 94a874e kiểm 56/56, chưa xác minh exact hosted cuối. Catalog #65/#66 chỉ đọc, #62 không ứng viên 90%. Giữ nháp, không phát hành, không tiền thật.
 
 ### Ưu tiên bàn giao
 
@@ -890,5 +953,5 @@ Lõi nghiên cứu đang ở main; #55–62 là các PR nghiên cứu riêng, ch
 
 Đọc tiếp: [Video kiểm định 90% đợt 2](https://github.com/PhiHungVo00/trading-bot/pull/63)
 
-Đọc tiếp: [Catalog nghiên cứu chỉ đọc đang tích hợp, chưa là màn hoàn chỉnh](https://github.com/PhiHungVo00/trading-bot/pull/65)
+Đọc tiếp: [Đầu tích hợp và bằng chứng mới nhất](https://github.com/PhiHungVo00/trading-bot/pull/67)
 
