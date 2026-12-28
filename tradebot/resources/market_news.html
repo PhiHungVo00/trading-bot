@@ -1,36 +1,212 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vua Cờ Bạc · Tin thị trường</title><link rel="icon" href="data:,">
 <style>
-:root{font:15px/1.5 system-ui,sans-serif;color:#18322c;background:#f5f7f2;--green:#176b53;--muted:#52665e;--line:#d8e4dc;--mint:#e3f2e7;--amber:#fff0d7;--red:#fce7e5}
-*{box-sizing:border-box}body{margin:0}header{background:#18322c;color:white;padding:20px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:20px;font-weight:850;letter-spacing:.025em}.brand small{display:block;font-size:13px;color:#bbe2c4;font-weight:500}.pill{border-radius:99px;padding:5px 10px;border:1px solid #8cb59a;color:#d9f7e0;font-size:12px;font-weight:650}
-main{max-width:1100px;margin:auto;padding:24px}.intro{display:flex;align-items:center;gap:18px;justify-content:space-between;margin-bottom:18px}h1{font-size:clamp(26px,3vw,36px);line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:0 0 10px}h3{font-size:17px;line-height:1.4;margin:7px 0 5px;overflow-wrap:anywhere}p{margin:5px 0;color:var(--muted)}.mascot{width:85px;flex:0 0 85px;height:85px}.panel{background:#fffefa;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #18322c0b}
-.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.fresh{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;background:var(--mint);font-weight:700;font-size:13px}.fresh::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}.caution{background:var(--amber);color:#8b5117}.bad{background:var(--red);color:#a23d3d}.neutral{background:#eef1ee;color:#52665e}
-.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;gap:10px}.stat{padding:11px 13px;background:#f5f7f2;border-radius:9px;min-width:0}.stat strong{font-size:19px;display:block;overflow-wrap:anywhere}.stat small{font-size:12px;color:var(--muted)}.controls{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;align-items:end}.controls label{font-weight:600;display:block;font-size:13px}input,select,button,a{font:inherit}input,select,button{min-height:44px;border:1px solid #acbdb0;border-radius:9px;background:white;color:#18322c;padding:8px 11px;max-width:100%}input,select{width:100%;margin-top:4px}button{background:var(--green);border-color:var(--green);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.6;cursor:wait}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #76ba9c;outline-offset:2px}.result-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:20px 0 8px}.result-bar h2{margin:0}.muted{color:var(--muted);font-size:13px}
-.news-row{padding:16px 18px;background:#fffefa;border:1px solid var(--line);border-radius:13px;margin-block:8px}.news-row .top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tag{font-size:12px;font-weight:650;border-radius:7px;padding:3px 7px;background:#e3f2e7;color:#176b53}.tag.gray{background:#eef1ee;color:#46594f}.tag.amber{background:var(--amber);color:#8b5117}.tag.red{background:var(--red);color:#a23d3d}.source{display:flex;flex-wrap:wrap;gap:5px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin:7px 0;overflow-wrap:anywhere}.link{display:inline-flex;align-items:center;min-height:44px;color:var(--green);font-weight:650;text-decoration:none;padding-right:15px}.link:hover{text-decoration:underline}.empty{text-align:center;padding:30px}.empty h2{font-size:19px}.footer{color:var(--muted);font-size:13px;margin-top:18px}.sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sourceDetail{font-size:12px;color:var(--muted);margin:5px 0}.note{border-left:3px solid #5e9877;padding-left:10px;line-height:1.5;margin-top:11px;font-size:13px}
-@media(max-width:680px){main{padding:16px}.mascot{height:65px;width:65px;flex-basis:65px}.overview{grid-template-columns:1fr 1fr}.overview .stat:last-child{grid-column:1/-1}.controls{grid-template-columns:1fr 1fr;gap:8px}.controls label:first-child{grid-column:1/-1}.panel{padding:15px}.news-row{padding:14px}.intro{gap:6px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
-.headerActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.langBtn{background:transparent;min-width:44px;border:1px solid #8cb59a;color:white;font-weight:700}
+:root {
+  color-scheme: light;
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  --bg: #fffbf7;
+  --surface: #fffefc;
+  --ink: #352d43;
+  --muted: #62576e;
+  --accent: #7654a6;
+  --accent-text: #64428e;
+  --accent-ink: #fff;
+  --wash: #f1eaf9;
+  --peach: #fff4eb;
+  --line: #e1d6e7;
+  --control-line: #93849e;
+  --good: #246b50;
+  --mint: #e7f4ec;
+  --danger: #a33b52;
+  --red: #fbe9ee;
+  --caution: #744418;
+  --amber: #fff0dd;
+  background: var(--bg);
+  color: var(--ink);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #211b28;
+  --surface: #2c2435;
+  --ink: #faf0fc;
+  --muted: #d3c3dc;
+  --accent: #ceb2f2;
+  --accent-text: #e0c9ff;
+  --accent-ink: #30223f;
+  --wash: #3b2d4c;
+  --peach: #3b2930;
+  --line: #584761;
+  --control-line: #a791b2;
+  --good: #a0e7bd;
+  --mint: #263e33;
+  --danger: #ffabbc;
+  --red: #4e2937;
+  --caution: #ffcf9e;
+  --amber: #493327;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px max(16px, calc((100% - 1152px) / 2));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.brand { min-width: 0; font-size: 19px; font-weight: 800; letter-spacing: -.025em }
+.brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: normal }
+.headerActions { display: flex; gap: 8px; align-items: center }
+.badge, .pill {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--wash);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.langBtn, .subtle {
+  background: var(--surface);
+  color: var(--accent-text);
+  border: 1px solid var(--control-line);
+  font-weight: 700;
+}
+.langBtn { min-width: 44px }
+main { max-width: 1200px; margin-inline: auto; padding: 22px 24px }
+h1, h2, h3 { margin: 0; line-height: 1.2; overflow-wrap: anywhere }
+h1 { font-size: clamp(26px, 4vw, 42px); letter-spacing: -.035em }
+h2 { font-size: 20px; letter-spacing: -.018em }
+h3 { font-size: 15px }
+p { margin: 6px 0 }
+.muted { color: var(--muted) }
+.studio-intro {
+  padding: 23px 25px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(105deg, var(--peach), var(--wash));
+}
+.studio-intro p { margin: 7px 0 0; max-width: 62ch; color: var(--muted) }
+.panel {
+  min-width: 0;
+  padding: 18px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+input, select, button, summary, a { font: inherit }
+input, select, button { min-height: 44px }
+input:not([type=checkbox]), select, button {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+input:not([type=checkbox]), select { width: 100%; background: var(--surface); color: var(--ink) }
+input::placeholder { color: var(--muted); opacity: 1 }
+button { cursor: pointer }
+button:disabled { opacity: .55; cursor: default }
+:where(input, select, button, summary, a):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+html body.paper-app-mounted > header { background: var(--surface); color: var(--ink); border-color: var(--line) }
+html body.paper-app-mounted > header .brand small { color: var(--muted) }
+html body.paper-app-mounted > header :is(.langBtn, .badge, .pill) {
+  background: var(--wash);
+  color: var(--accent-text);
+  border-color: var(--control-line);
+}
+header .paper-mount-logo:not([src="/art/suong-mai-avatar.webp"]) { display: none }
+html #paper-app-nav { background: var(--surface); border-color: var(--line) }
+html #paper-app-nav .paper-app-link { color: var(--muted) }
+html #paper-app-nav .paper-app-link[aria-current=page] { background: var(--wash); color: var(--accent-text) }
+html #paper-app-nav a:focus-visible { outline-color: var(--accent) }
+@media (max-width: 760px) {
+  main { padding: 14px 12px }
+  .studio-intro { padding: 17px 14px; margin-bottom: 12px }
+  .studio-intro p { font-size: 13px }
+  .panel { padding: 14px; margin-bottom: 10px }
+}
+
+@media (min-width: 1024px) {
+  /* The paired shell supplies this avatar when the shared artwork is installed. */
+  body.paper-app-mounted:has(.paper-mount-logo[src="/art/suong-mai-avatar.webp"]) .studio-intro {
+    min-height: 132px;
+    padding-inline-end: 155px;
+    background-image: url("/art/suong-mai-hero.webp"), linear-gradient(105deg, var(--peach), var(--wash));
+    background-repeat: no-repeat;
+    background-position: right 22px center, center;
+    background-size: auto 115px, cover;
+  }
+}
+@media (prefers-contrast: more) {
+  :root, :root.dark { --line: var(--control-line); --muted: var(--ink) }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; animation: none; transition: none }
+}
+
+.head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px }
+.head > div { min-width: 0 }
+#refresh { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 750 }
+.fresh, .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--wash);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.fresh { background: var(--mint); color: var(--good); font-size: 13px }
+.fresh::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: currentColor }
+.tag.green { background: var(--mint); color: var(--good) }
+.caution, .tag.amber { background: var(--amber); color: var(--caution) }
+.bad, .tag.red { background: var(--red); color: var(--danger) }
+.neutral, .tag.gray { background: var(--bg); color: var(--muted) }
+.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px }
+.stat { min-width: 0; padding: 8px 10px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px }
+.stat strong { display: block; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere }
+.stat small, .meta { font-size: 12px; color: var(--muted) }
+#freshness, .source, .footer, .note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere }
+.sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px }
+.sources:empty { display: none }
+.source-card { min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; padding-inline: 8px }
+.source-card summary { min-height: 44px; padding-block: 7px; color: var(--muted); cursor: pointer }
+.source-card p { margin: 0 0 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere }
+.note { border-inline-start: 3px solid var(--accent); padding-inline-start: 10px; margin-top: 9px }
+.filters h2 { margin-bottom: 9px }
+.controls { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end }
+.controls label { font-size: 13px; font-weight: 650 }
+.controls :is(input, select) { display: block; margin-top: 3px }
+.result-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 16px 0 8px }
+.result-bar .muted { font-size: 13px }
+.news-row { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; margin-bottom: 8px }
+.news-row h3 { margin: 8px 0 5px; font-size: 17px; line-height: 1.3 }
+.news-row .top { display: flex; flex-wrap: wrap; gap: 4px }
+.meta { overflow-wrap: anywhere; margin: 4px 0 }
+.link { display: inline-flex; align-items: center; min-height: 44px; padding-inline-end: 10px; color: var(--accent-text); font-weight: 700; text-underline-offset: 3px }
+.empty { text-align: center; padding-block: 25px; background: var(--peach) }
+.empty p { color: var(--muted) }
+.footer { margin-top: 16px }
+@media (max-width: 680px) {
+  .overview, .controls { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .overview .stat:last-child, .controls label:first-child { grid-column: 1 / -1 }
+  .news-row { padding: 12px }
+}
 </style></head><body>
 <header><div class="brand">Vua Cờ Bạc <small>Tin tức &amp; bối cảnh thị trường</small></div><div class="headerActions"><span class="pill">CHỈ ĐỌC · PAPER TRADING</span><button type="button" id="lang" class="langBtn" aria-label="Switch language">EN</button></div></header>
-<main><div class="intro"><div><h1>Nhịp thị trường</h1><p>Nắm thông tin nguồn công khai, thời điểm công bố và tình trạng cập nhật. Không phải khuyến nghị mua bán.</p></div><svg class="mascot" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
-  <ellipse cx="48" cy="84" rx="31" ry="5" fill="#dce9dd"/>
-  <path d="M21 61c-6 1-11 6-10 11 1 4 6 6 11 3l8-5M75 61c6 1 11 6 10 11-1 4-6 6-11 3l-8-5" fill="#c5e5ca" stroke="#285c4a" stroke-width="2.5" stroke-linecap="round"/>
-  <rect x="24" y="58" width="48" height="24" rx="15" fill="#b7dcbf" stroke="#285c4a" stroke-width="2.5"/>
-  <path d="M36 78v5m24-5v5" stroke="#285c4a" stroke-width="3" stroke-linecap="round"/>
-  <rect x="14" y="29" width="68" height="42" rx="20" fill="#a8d6b6" stroke="#285c4a" stroke-width="2.5"/>
-  <rect x="21" y="35" width="54" height="30" rx="15" fill="#fff9e9" stroke="#285c4a" stroke-width="2"/>
-  <path d="M18 42v14m60-14v14" stroke="#e7f2dc" stroke-width="3" stroke-linecap="round"/>
-  <path d="m32 31-3-20 11 7 8-12 8 12 11-7-3 20z" fill="#f7d581" stroke="#936b35" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M35 25h26" stroke="#c88e45" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="37" cy="48" r="3.5" fill="#18322c"/><circle cx="59" cy="48" r="3.5" fill="#18322c"/>
-  <ellipse cx="30" cy="55" rx="4" ry="2.5" fill="#f2a5a5"/><ellipse cx="66" cy="55" rx="4" ry="2.5" fill="#f2a5a5"/>
-  <path d="M44 54q4 4 8 0" stroke="#285c4a" stroke-width="2.2" stroke-linecap="round"/>
-  <rect x="41" y="72" width="14" height="5" rx="2.5" fill="#fff9e9" stroke="#569574" stroke-width="1.5"/>
-</svg></div>
+<main><div class="studio-intro"><div><h1>Nhịp thị trường</h1><p>Nắm thông tin nguồn công khai, thời điểm công bố và tình trạng cập nhật. Không phải khuyến nghị mua bán.</p></div></div>
 <section class="panel" aria-label="Tình trạng dữ liệu"><div class="head"><div><span class="fresh neutral" id="state" role="status">Chờ dữ liệu</span><p id="freshness" class="muted">Đang đọc tệp cục bộ…</p></div><button id="refresh">Làm mới</button></div>
 <div class="overview"><div class="stat"><small>Bản tin đã nạp</small><strong id="count">—</strong></div><div class="stat"><small>Độ trễ ảnh chụp</small><strong id="age">—</strong></div><div class="stat"><small>Bối cảnh sự kiện</small><strong id="riskState">—</strong><small id="riskTime"></small></div></div>
 <div id="sources" class="sources" role="region" aria-label="Trạng thái từng nguồn"></div><p class="note" id="statusNote">Trang kiểm tệp cục bộ mỗi 30 giây, không tự tải tin từ Internet. Bộ thu tin phải chạy riêng.</p></section>
-<section class="panel"><h2>Lọc bản tin</h2><div class="controls"><label>Tìm theo tiêu đề, nguồn<input type="search" id="query" placeholder="Ví dụ BTC…" autocomplete="off"></label><label>Chủ đề<select id="category"><option value="">Tất cả</option></select></label><label>Thị trường<select id="symbol"><option value="">Tất cả</option></select></label></div></section>
+<section class="panel filters"><h2>Lọc bản tin</h2><div class="controls"><label>Tìm theo tiêu đề, nguồn<input type="search" id="query" placeholder="Ví dụ BTC…" autocomplete="off"></label><label>Chủ đề<select id="category"><option value="">Tất cả</option></select></label><label>Thị trường<select id="symbol"><option value="">Tất cả</option></select></label></div></section>
 <div class="result-bar"><h2>Bản tin</h2><span id="visibleCount" class="muted" aria-live="polite">—</span></div><section id="items" aria-label="Danh sách bản tin"></section>
 <p class="footer">Chỉ hiển thị tiêu đề ngắn, tên nguồn và liên kết đến bài gốc. Mốc thời gian báo UTC và giờ trên thiết bị. Sự kiện và nhãn rủi ro không kích hoạt lệnh, cũng không đảm bảo dự báo giá.</p>
 </main>
@@ -39,7 +215,7 @@ main{max-width:1100px;margin:auto;padding:24px}.intro{display:flex;align-items:c
 const $=id=>document.getElementById(id), categories={market:'Thị trường',exchange:'Sàn giao dịch',regulation:'Pháp lý',security:'An toàn',macro:'Vĩ mô',protocol:'Giao thức',other:'Khác'};
 const TEXT={"Chưa xác minh":"Unverified context","Lần thu thất bại gần nhất:":"Last failed collection:","Tin tức & bối cảnh thị trường":"News & market context","CHỈ ĐỌC · PAPER TRADING":"READ ONLY · PAPER TRADING","Nhịp thị trường":"Market pulse","Nắm thông tin nguồn công khai, thời điểm công bố và tình trạng cập nhật. Không phải khuyến nghị mua bán.":"See public sources, publication times and update status. Not buy or sell advice.","Tình trạng dữ liệu":"Data status","Chờ dữ liệu":"Waiting for data","Đang đọc tệp cục bộ…":"Reading local file…","Làm mới":"Refresh","Bản tin đã nạp":"Loaded headlines","Độ trễ ảnh chụp":"Snapshot age","Bối cảnh sự kiện":"Event context","Trạng thái từng nguồn":"Publisher status","Trang kiểm tệp cục bộ mỗi 30 giây, không tự tải tin từ Internet. Bộ thu tin phải chạy riêng.":"This page reads the local file every 30 seconds; it does not fetch internet news. Run the collector separately.","Lọc bản tin":"Filter headlines","Tìm theo tiêu đề, nguồn":"Search title or publisher","Ví dụ BTC…":"For example BTC…","Chủ đề":"Category","Tất cả":"All","Thị trường":"Market","Bản tin":"Headlines","Danh sách bản tin":"Headline list","Chỉ hiển thị tiêu đề ngắn, tên nguồn và liên kết đến bài gốc. Mốc thời gian báo UTC và giờ trên thiết bị. Sự kiện và nhãn rủi ro không kích hoạt lệnh, cũng không đảm bảo dự báo giá.":"Only short original-language titles, publisher and source links are shown. Times use UTC and local device time. Event labels do not trigger orders or guarantee price forecasts.","Sàn giao dịch":"Exchange","Pháp lý":"Regulation","An toàn":"Security","Vĩ mô":"Macro","Giao thức":"Protocol","Khác":"Other","Đã có dữ liệu":"Data loaded","Thiếu một phần":"Partial coverage","Dữ liệu cũ":"Stale data","Không đọc được nguồn":"Source unavailable","Chưa có / ngoại tuyến":"No data / offline","Thấp":"Low","Vừa":"Moderate","Cao":"High","Nghiêm trọng":"Critical","Chưa đánh giá":"Not assessed","giây":"sec","phút":"min","giờ":"hr","ngày":"days","Không rõ thời điểm":"Time unavailable","(máy)":"(local)","MẪU KIỂM THỬ · KHÔNG TIN THẬT":"TEST FIXTURE · NOT REAL NEWS","mục MẪU":"TEST ITEMS","Ảnh chụp nguồn:":"Source snapshot:","Chưa có ảnh chụp nguồn hợp lệ.":"No valid source snapshot.","mục":"items","Đã đọc":"Loaded","Một phần":"Partial","Cũ":"Stale","Lỗi":"Error","Ngoại tuyến":"Offline","Lần thành công:":"Last success:","nhận":"accepted","bỏ":"rejected","Đã nạp":"Loaded","Chưa nạp":"Not loaded","Mẫu kiểm thử":"Test fixture","Chưa rõ":"Unknown","Đọc tệp mỗi 30 giây, không tự lấy tin từ mạng.":"Reading the local file every 30 seconds; no direct internet fetch.","Đã đọc thành công ảnh chụp gần đây; không bảo đảm nguồn cập nhật theo thời gian thực.":"Recent snapshot loaded; this does not guarantee real-time source updates.","Nguồn cũ: không coi đây là tin hiện tại.":"Stale source: do not treat these headlines as current.","Nguồn báo thiếu một phần; không coi danh sách là đầy đủ.":"The source reports partial coverage; this list may be incomplete.","Nguồn không sẵn sàng; bộ thu có thể bị lỗi mạng. Không tạo tin thay thế.":"Sources are unavailable; the collector may have network errors. No replacement news is fabricated.","Đánh giá:":"Assessment:","Không có mục khớp bộ lọc":"No matching headlines","Chưa có bản tin":"No headlines","Thử bỏ bớt bộ lọc.":"Try clearing a filter.","Khởi chạy bộ thu tin hoặc cung cấp tệp JSON, sau đó bấm Làm mới. Không có tin giả được tạo tự động.":"Start the collector or provide a JSON file, then refresh. No fictional news is generated automatically.","Thị trường chung":"Broad market","MẪU GIẢ · KHÔNG PHẢI TIN THẬT":"SYNTHETIC FIXTURE · NOT ACTUAL NEWS","Nguồn cũ":"Stale source","Nguồn chưa đầy đủ":"Incomplete source","Ngoài phạm vi":"Out of scope","Chưa đủ căn cứ":"Insufficient evidence","Bối cảnh sắp tới:":"Upcoming context:","Bối cảnh hiện tại:":"Current context:","Công bố:":"Published:","trước":"ago","Bộ thu ghi nhận:":"Observed by collector:","Mốc sự kiện:":"Event time:","Hết hạn:":"Expires:","Mở nguồn ↗":"Open source ↗","Mẫu kiểm thử; không mở liên kết như tin thật.":"Test fixture; source link is not offered as real news.","Đang đọc…":"Reading…","Mất kết nối cục bộ":"Local connection lost","Không hiển thị bản tin cũ như mới.":"Cached headlines are not presented as new.","Kiểm tra chương trình đọc tin rồi thử lại.":"Check the local news process and retry."};
 const REVERSE=Object.fromEntries(Object.entries(TEXT).map(([v,e])=>[e,v]));
-let language='vi';try{if(localStorage.getItem('paperlab.ui.language')==='en')language='en'}catch{}
+let language='vi';try{document.documentElement.classList.toggle('dark',localStorage.getItem('paper-look')==='dark');if(localStorage.getItem('paperlab.ui.language')==='en')language='en'}catch{}
 const tr=text=>typeof text==='string'?(language==='en'?(TEXT[text]||text):(REVERSE[text]||text)):text;
 function translateTree(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(['SCRIPT','STYLE'].includes(node.parentElement?.tagName)||node.parentElement?.closest('#items,#sources'))continue;const raw=node.nodeValue,trim=raw.trim();if(trim){const translated=tr(trim);if(translated!==trim)node.nodeValue=raw.replace(trim,translated)}}for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const attr of ['aria-label','placeholder'])if(e.hasAttribute(attr))e.setAttribute(attr,tr(e.getAttribute(attr)))}
 function displayLanguage(next){language=next==='en'?'en':'vi';document.documentElement.lang=language;document.title='Vua Cờ Bạc · '+(language==='en'?'Market news':'Tin thị trường');try{localStorage.setItem('paperlab.ui.language',language)}catch{};translateTree();$('lang').textContent=language==='en'?'VI':'EN';$('lang').setAttribute('aria-label',language==='en'?'Switch to Vietnamese':'Chuyển sang tiếng Anh');if(snapshot){setupFilters();show()}else if($('items').textContent)$('items').replaceChildren(el('p',tr('Kiểm tra chương trình đọc tin rồi thử lại.'),'panel empty'))}
@@ -63,9 +239,23 @@ function show(){
  $('freshness').textContent=snapshot.generated_at?tr('Ảnh chụp nguồn:')+' '+stamp(snapshot.generated_at):tr('Chưa có ảnh chụp nguồn hợp lệ.');
  $('count').textContent=String(snapshot.items.length)+' '+tr('mục');
  $('age').textContent=age(snapshot.age_seconds);
- const sourceBox=$('sources');sourceBox.replaceChildren();
+ const sourceBox=$('sources'), focusedSource=document.activeElement.closest('.source-card')?.dataset.source;
+ const openSources=new Set([...sourceBox.querySelectorAll('details[open]')].map(item=>item.dataset.source));
+ sourceBox.replaceChildren();
  const publisherNames={fed:'Federal Reserve',sec:'SEC',kraken:'Kraken'};
- for(const pub of snapshot.sources||[]){const status=({ok:'Đã đọc',partial:'Một phần',stale:'Cũ',error:'Lỗi',offline:'Ngoại tuyến'})[pub.status];const badge=el('span',(publisherNames[pub.source]||pub.source)+' · '+tr(status),'tag '+(pub.status==='error'?'red':pub.status==='ok'?'':'amber'));badge.title=tr('Lần thành công:')+' '+stamp(pub.last_success)+' · '+pub.accepted+' '+tr('nhận')+', '+pub.rejected+' '+tr('bỏ');sourceBox.append(badge)}
+ for(const pub of snapshot.sources||[]){
+  const status=({ok:'Đã đọc',partial:'Một phần',stale:'Cũ',error:'Lỗi',offline:'Ngoại tuyến'})[pub.status];
+  const tone=pub.status==='ok'?'green':pub.status==='error'?'red':'amber';
+  const badge=el('span',(publisherNames[pub.source]||pub.source)+' · '+tr(status),'tag '+tone);
+  const detail=el('details',undefined,'source-card'), summary=el('summary');
+  summary.append(badge);
+  const info=tr('Lần thành công:')+' '+stamp(pub.last_success)+' · '+pub.accepted+' '+tr('nhận')+', '+pub.rejected+' '+tr('bỏ');
+  detail.append(summary,el('p',info));
+  detail.open=openSources.has(pub.source);
+  detail.dataset.source=pub.source;
+  sourceBox.append(detail);
+  if(pub.source===focusedSource)summary.focus({preventScroll:true});
+ }
  const context=snapshot.event_context;
  $('riskState').textContent=tr(({ok:'Đã nạp',offline:'Chưa nạp',stale:'Dữ liệu cũ',partial:'Thiếu một phần',synthetic:'Mẫu kiểm thử',unverified:'Chưa xác minh',error:'Lỗi'})[context.state]||'Chưa rõ')+(context.symbol?' · '+context.symbol:'');
  $('statusNote').textContent=tr('Đọc tệp mỗi 30 giây, không tự lấy tin từ mạng.')+' '+tr(snapshot.state==='ok'?'Đã đọc thành công ảnh chụp gần đây; không bảo đảm nguồn cập nhật theo thời gian thực.':snapshot.state==='stale'?'Nguồn cũ: không coi đây là tin hiện tại.':snapshot.state==='partial'?'Nguồn báo thiếu một phần; không coi danh sách là đầy đủ.':'Nguồn không sẵn sàng; bộ thu có thể bị lỗi mạng. Không tạo tin thay thế.');

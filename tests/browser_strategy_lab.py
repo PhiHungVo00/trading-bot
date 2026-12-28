@@ -21,7 +21,7 @@ def main():
         browser = p.chromium.launch(executable_path=args.browser, headless=True)
         try:
             for width in (320,390,1280):
-                page = browser.new_page(viewport={"width":width,"height":900}, accept_downloads=True, bypass_csp=bool(args.axe))
+                page = browser.new_page(viewport={"width":width,"height":640 if width == 320 else 900}, accept_downloads=True, bypass_csp=bool(args.axe))
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -43,8 +43,25 @@ def main():
                 page.get_by_text("Chi phí & ký quỹ nâng cao",exact=True).click()
                 page.locator("[data-key=fee_bps]").fill("7")
                 page.get_by_text("Chi phí & ký quỹ nâng cao",exact=True).click()
+                choices = page.locator("#strategies input[type=checkbox]")
+                checked = [i for i, choice in enumerate(choices.all()) if choice.is_checked()]
+                for i in checked:
+                    choices.nth(i).focus()
+                    page.keyboard.press("Space")
+                page.locator("#quickRun").focus()
+                page.keyboard.press("Enter")
+                assert choices.first.evaluate("(element) => document.activeElement === element")
+                status = page.locator("#status")
+                assert status.inner_text() == "Chọn ít nhất một chiến lược."
+                assert status.evaluate("element => { const box = element.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight }")
+                assert page.locator('#form [role=status]').count() == 2  # catalog and shared run status
+                for i in checked:
+                    choices.nth(i).focus()
+                    page.keyboard.press("Space")
                 with page.expect_response(lambda r:r.url.endswith("/lab/backtest")) as response:
-                    page.locator("#quickRun").click()
+                    page.locator("#quickRun").focus()
+                    page.keyboard.press("Enter")
+                page.wait_for_function("document.activeElement.id === 'resultHeading'")
                 assert response.value.json()["simulation"]["allocation"]==.10
                 assert response.value.json()["simulation"]["fee_bps"]==7
                 page.locator("#cards article").first.wait_for()
