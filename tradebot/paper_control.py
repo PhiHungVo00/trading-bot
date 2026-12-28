@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from .dashboard import _demo_result, _policy, _snapshot
+from .brand_art import BRAND_ART
 from .futures_dashboard import read_futures_snapshot
 from .experiment_config import _reject_constant, _unique_object
 from .paired_app import mount_doc, news_settings, normalize, root_nav
@@ -28,7 +29,8 @@ FORM = {"markets", "strategy", "interval", "initial_cash", "allocation", "max_dr
 ASSETS = {"/": ("control.html", "text/html; charset=utf-8"),
           "/manifest.webmanifest": ("paper.webmanifest", "application/manifest+json"),
           "/sw.js": ("paper-worker.js", "application/javascript"),
-          "/icon192.png": ("paper192.png", "image/png"), "/icon512.png": ("paper512.png", "image/png")}
+          "/icon192.png": ("paper192.png", "image/png"), "/icon512.png": ("paper512.png", "image/png"),
+          **BRAND_ART}
 
 
 class Pairing:
@@ -91,8 +93,8 @@ def home_link(html, dest):
     if 'id="back-control"' in html:
         return re.sub(r'<a\b[^>]*\bid="back-control"[^>]*>', owns, html, count=1)
     style = """.paper-return{display:inline-flex;min-height:44px;align-items:center;padding:5px 18px;
-color:#175e48;background:#f5f7f2;font:650 14px system-ui;text-decoration:none}
-.paper-return:focus-visible{outline:3px solid #96570f}.paper-return [lang=en]{display:none}
+color:var(--accent,#7654a6);background:var(--paper,#fffefc);font:650 14px system-ui;text-decoration:none}
+.paper-return:focus-visible{outline:3px solid #7654a6}.paper-return [lang=en]{display:none}
 html[lang=en] .paper-return [lang=vi]{display:none}html[lang=en] .paper-return [lang=en]{display:inline}"""
     link = f'<a class="paper-return" href="/#{dest}"><span lang="vi">‹ Về bot</span><span lang="en">‹ Back to bot</span></a>'
     return re.sub(r"(<body\b[^>]*>)", lambda found: found[0] + link,

@@ -195,7 +195,7 @@ def test_named_client_manifest_and_real_navigation(service):
     html=call("/")[1].decode("utf-8")
     for name in ("bot","watch","settings"):
         assert f'data-tab="{name}"' in html
-    assert 'name="theme-color" content="#f5f7f2"' in html
+    assert 'name="theme-color" content="#fffbf7"' in html
     assert 'prefers-reduced-motion:no-preference' in html
     assert 'transition:transform .14s' in html and 'transition:background-color' not in html
     assert 'Dữ liệu tổng hợp' in html and 'Synthetic' in html
@@ -428,3 +428,19 @@ def test_failed_collection_preserves_only_stale_archived_headlines(tmp_path):
             recovery=call("/api/news",token=token)[1]
             assert recovery["state"]=="offline" and "last_poll_failed_at" not in recovery
         finally:server.shutdown();thread.join(4);poller.close()
+
+def test_approved_brand_assets_are_local_images_only(service):
+    call,_,_,_=service
+    from tradebot.brand_art import load_brand_art
+    for route,(data,mime) in load_brand_art().items():
+        status,body,headers=call(route)
+        assert status==200 and body==data and mime=="image/webp"
+        assert headers["Content-Type"]==mime and headers["X-Content-Type-Options"]=="nosniff"
+        assert data[:4]==b"RIFF" and data[8:12]==b"WEBP"
+        assert len(data)<125_000
+        assert call(route,method="HEAD")[1]==b""
+        assert call(route,headers={"Host":"other.invalid"})[0]==403
+        assert call(route+"?path=private")[0]==401
+    assert b'/art/suong-mai-hero.webp' in call("/")[1]
+    assert b'/art/suong-mai-hero.webp' in call("/market/DEMOUSDT/")[1]
+    assert b'/art/suong-mai-hero.webp' in call("/sample/")[1]

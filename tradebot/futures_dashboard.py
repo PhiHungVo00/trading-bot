@@ -5,6 +5,7 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
+
 import json
 from math import fsum
 from pathlib import Path
@@ -17,6 +18,7 @@ from .futures_data import _symbol
 from .futures_paper import _status
 from .models import finite_number
 from .paper import _tx
+from .brand_art import load_brand_art
 from .research_catalog import CATALOG_PATH, research_payload
 
 _MAX_FILLS = 100
@@ -211,6 +213,7 @@ def create_futures_server(db_path, *, host="127.0.0.1", port=0):
     document = files("tradebot").joinpath("resources", "futures_dashboard.html").read_bytes()
     document = document.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     policy = _policy(document)
+    art = load_brand_art()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "PaperLab"
@@ -245,6 +248,9 @@ def create_futures_server(db_path, *, host="127.0.0.1", port=0):
                 return self._write(403, "text/plain; charset=utf-8", b"Local access only.")
             if self.path == "/":
                 return self._write(200, "text/html; charset=utf-8", document)
+            if self.path in art:
+                data, mime = art[self.path]
+                return self._write(200, mime, data)
             if self.path == CATALOG_PATH or self.path.startswith(CATALOG_PATH + "/"):
                 try:
                     research = research_payload(self.path)
