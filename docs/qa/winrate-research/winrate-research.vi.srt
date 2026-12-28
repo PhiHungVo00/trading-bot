@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:08,470
+Ba PR nghiên cứu dùng cùng dữ liệu lịch sử đã xem, không phải tập kiểm định độc lập. Chỉ tiền ảo.
+
+2
+00:00:08,720 --> 00:00:18,870
+Mốc 1h: thắng 35/115; +1,14% ròng. Mức hòa vốn theo phân phối lãi/lỗ cũ là 27,86%, không phải dự báo.
+
+3
+00:00:19,120 --> 00:00:27,910
+Ở 1h, một bộ lọc đạt 32,95% thắng và +2,38% ròng; có kết quả thuận lợi nhưng chưa xác nhận.
+
+4
+00:00:28,160 --> 00:00:34,590
+Khi kiểm tập 4h tháng 12, mẫu rất ít và các bộ lọc vẫn lỗ. Qua tiêu chí định trước: 0/4.
+
+5
+00:00:34,840 --> 00:00:45,230
+ATR target gần: 41,74% thắng nhưng −2,09% ròng; PF chỉ 0,620. Baseline là +1,14%.
+
+6
+00:00:45,480 --> 00:00:52,630
+4h có đúng 8 lệnh mỗi ca; target gần thắng 4/8 nhưng −0,32%. Không đủ mẫu.
+
+7
+00:00:52,880 --> 00:01:01,350
+45/45 ca chi phí gấp đôi mỗi tập đều lỗ trong ma trận kiểm định. Kịch bản bất định cũng có giá trị âm.
+
+8
+00:01:01,600 --> 00:01:10,070
+Reversal-5 ở 4h thắng 14/25, 56%, nhưng −1,75% ròng. Mẫu 1/1 cũng chưa đủ căn cứ.
+
+9
+00:01:10,320 --> 00:01:20,430
+Không lựa chọn ứng viên từ dữ liệu đã xem. Cần holdout mới và forward paper trước khi cân nhắc tiếp.
