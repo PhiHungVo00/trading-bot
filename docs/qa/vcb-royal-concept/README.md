@@ -15,3 +15,7 @@ Prototype sử dụng futures dashboard thật, không kê số bịa. Ảnh t�
 Kiểm 320/390/1280, đổi chart Giá/Vốn, phạm vi, tab giao dịch/rủi ro, theme và VI/EN; không tràn ngang hoặc lỗi JavaScript. Không đổi logic, API, backend, không kết nối sàn. Chưa thử máy vật lý.
 
 Phạm vi PR chỉ hero/read-only futures và ảnh concept, dựa trên #40. Chưa đổi spot/controller/strategy lab, biểu tượng native hoặc giao diện khác; đồng bộ toàn bộ sau khi được duyệt. Không tự gộp.
+
+## Clip duyệt 41,3 giây
+
+[MP4 có thuyết minh tiếng Việt và phụ đề](Concept-Vua-Co-Bac-anime.mp4), 720×1280, H264/AAC, 0,58 MB. Mở minh họa nhân vật rồi quay dashboard thật trên sổ DEMOUSDT tổng hợp, chọn 30 điểm, đổi sang vốn, màn desktop và tab giao dịch/rủi ro. Không mô phỏng UI bằng hình giả, không ghi tài khoản hay mã ghép nối. Thuyết minh giọng nam tổng hợp offline bằng Piper (model tramvang đã ghi nguồn trong [V3](../vcb-dashboard/README.md)); không nhạc. Đã giải mã toàn clip. Chỉ là duyệt hướng nghệ thuật, chưa triển khai toàn sản phẩm.
