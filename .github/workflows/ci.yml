@@ -58,7 +58,8 @@ jobs:
           if-no-files-found: warn
       - name: Build distribution using locked dependencies
         run: |
-          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          export SOURCE_DATE_EPOCH
           export PYTHONHASHSEED=0
           PIP_NO_INDEX=1 python -m build --no-isolation
       - name: Independent operational smoke
