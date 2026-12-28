@@ -4,7 +4,7 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.8.1 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.8.2 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
 Đi thẳng tới mục 42 nếu bạn muốn làm thử đủ năm tab theo video Sương Mai có lời dẫn tiếng Việt. Các ảnh Paper Lab ở phần trước ghi lại phiên bản cũ. Bản thân tên giao diện hoặc hình nhân vật không chứng minh đã có bản phát hành.
 
@@ -182,7 +182,7 @@ Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đ�
 
 1.7 / 28.12.2026. Chọn Sương Mai; gate Android tăng cường; nghiên cứu 90% đợt 2.
 
-1.8–1.8.1 / 28.12.2026. Bổ sung thao tác 5 tab, danh mục nghiên cứu, bằng chứng khắc phục trên màn 320 px và bảng kiểm bản cài.
+1.8–1.8.2 / 28.12.2026. Thêm hướng dẫn năm tab, bằng chứng 320 px, bản cài đối chiếu SHA-256 và gate PWA thật.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -293,25 +293,33 @@ Trong tùy chỉnh, chọn giao diện sáng hoặc tối, bố cục gọn và 
 
 ## Cài và ghép nối Sương Mai
 
-Đây là bản thử của PR #67 (78078c17), không phải bản phát hành. Không cần mua server, nhập khóa sàn hay nạp tiền. Hai gói còn mang tên kỹ thuật Paper Lab. GitHub có thể yêu cầu đăng nhập để tải artifact.
+Đây là bản thử của PR #67 (78078c17), không phải bản phát hành. Không cần mua server, nhập khóa sàn hay nạp tiền. Ưu tiên tải gói QA đã đối chiếu bên dưới; GitHub có thể yêu cầu đăng nhập.
 
-Đọc tiếp: [Tải Windows x64](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821/artifacts/18064326181)
-
-Đọc tiếp: [Tải Android debug](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821/artifacts/18065025480)
+Đọc tiếp: [Tải cả Windows, Android và danh mục SHA-256 (đã kiểm)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52331880309/artifacts/18064472799)
 
 ### 1. Kiểm tệp trước khi cài
 
-Giải nén ZIP ngoài của từng artifact. So SHA-256 của tệp ZIP Windows hoặc APK bên trong với tệp SHA256SUMS đi kèm; không so mã của ZIP ngoài với mã của tệp con. Nếu khác thì dừng.
+Giải nén ZIP ngoài. So SHA-256 của ZIP Windows và APK bên trong với SHA256SUMS trong gói; nếu khác thì dừng. Hai mã dưới đây là của tệp con, không phải ZIP ngoài.
 
 ```console
-Get-FileHash -Algorithm SHA256 .\Paper-Lab-Windows-x64.zip
+Windows (ZIP):
+83b0b48b17dcc70e6ec243d9bc9a0c4910fa3eba981850ac274394152a5f8bb4
+Android (APK):
+640e5bf231c20fbaa92d87b4bed3e732956f8751f9d5a463f04e303c84d13a47
+```
+
+Mở PowerShell trong thư mục vừa giải nén:
+
+```console
+Get-FileHash -Algorithm SHA256 .\Vua-Co-Bac-Windows*.zip
+Get-FileHash -Algorithm SHA256 .\Vua-Co-Bac-Android*.apk
 ```
 
 ### 2. Windows x64 hoặc web
 
 Giải nén tiếp ZIP Windows. Chạy Vua Cờ Bạc.cmd (tên tương thích: Start-Paper-Lab.cmd); không cần cài Python. Giữ cửa sổ đó mở. Truy cập http://127.0.0.1:8770/, nhập mã một lần do máy vừa cấp. Chỉ chạy Vua Cờ Bạc - Tin tức.cmd nếu muốn bật nguồn RSS.
 
-Muốn mở như ứng dụng, dùng mục cài ứng dụng trong Chrome/Edge khi trình duyệt hỗ trợ. Ứng dụng web vẫn cần máy chủ đang chạy. Không đưa cổng ra Internet và không chia sẻ mã ghép nối.
+Trong Chrome/Edge, dùng nút cài ứng dụng nếu có. PWA mở riêng như ứng dụng, vẫn cần máy chủ đang chạy; không công khai cổng hoặc mã. Chrome 159 trên Windows runner đã thử cài, chạy, đăng xuất và gỡ PWA thành công.
 
 ### 3. Android 8+ qua USB
 
@@ -324,7 +332,9 @@ adb reverse tcp:8770 tcp:8770
 
 Mở app, chọn máy chủ mặc định, ghép bằng mã riêng. Đây là APK debug, không phải bản Play Store. Sau khi thử, có thể tắt USB debugging. Chưa kiểm trên máy Android vật lý của bạn.
 
-Đọc tiếp: [Kết quả và phạm vi kiểm của chính lượt build này](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821)
+Đọc tiếp: [Kết quả build và Android giả lập](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821)
+
+Đọc tiếp: [Kiểm cài PWA thật trên Windows runner](https://github.com/PhiHungVo00/trading-bot/actions/runs/52331880309/artifacts/18063334348)
 
 ## Trạm điều khiển: Bot, Thị trường, Cài đặt
 
@@ -892,7 +902,7 @@ Lần kiểm cục bộ dùng bản 2c9db355 (tree 5381b103) sau khi sửa hai l
 | E2E độc lập | 56/56 trên cùng wheel: 41 ca chức năng/giao diện, 12 ca nhận diện và 3 ca bổ sung cho quyền truy cập và báo cáo. |
 | Độ rộng và tương thích | 3/3 ở 320, 390 và 1280 px; ép DejaVu Sans ở 320 px. So sánh với main cũ bằng script đúng phiên bản: 1/1. |
 | CI của PR #67 | Bản 78078c17 đạt cả 4 workflow: kiểm lõi, bảo mật, trình duyệt và paper-apps. Trình duyệt CI có 53 ca và 1 ca đối chiếu main. Kết quả này thay mốc đỏ c518010f, không phải bản phát hành. |
-| Windows, Android, PWA | paper-apps đạt 4/4: web, Windows x64, build Android và cài APK trên giả lập Android 35. Lượt kiểm riêng #71 đối chiếu byte ZIP/APK đạt, nhưng bước kiểm cài/khởi chạy PWA trên Windows chưa đạt. Chưa kiểm Android vật lý. |
+| Windows, Android, PWA | paper-apps đạt 4/4: web, Windows, build Android và cài APK trên giả lập Android 35. Kiểm PWA riêng #71 đạt: Chrome 159 cài và mở cửa sổ độc lập, ghép nối, chạy/tạm dừng, đăng xuất và gỡ ứng dụng; ảnh Sương Mai đọc đúng. News mặc định tắt. Chưa kiểm máy vật lý của bạn. |
 | Dữ liệu và tiền thật | Chỉ kiểm mô phỏng. Chưa có ứng viên đạt mục tiêu thắng 90%; chưa xác minh dữ liệu tin/giá trực tiếp hoặc thiết bị vật lý. |
 
 Ảnh, video và kiểm thử trình duyệt không tự chứng minh đã cài đúng APK. Khi đối chiếu bản tải xuống, dùng mã phiên bản, checksum của artifact và kết quả cài đúng tệp trên cùng bản mã.
@@ -901,7 +911,9 @@ Lần kiểm cục bộ dùng bản 2c9db355 (tree 5381b103) sau khi sửa hai l
 
 Đọc tiếp: [Đối chiếu 16 tệp của tám báo cáo](https://github.com/PhiHungVo00/trading-bot/blob/7264023fb3f7c7baf89209726eeca0bae7b5fb90/docs/qa/SUONG_MAI_LAB_NEWS_REVIEW.md)
 
-Đọc tiếp: [Kiểm tra đóng gói và giới hạn](https://github.com/PhiHungVo00/trading-bot/pull/71)
+Đọc tiếp: [Gate PWA cài và chạy độc lập](https://github.com/PhiHungVo00/trading-bot/actions/runs/52331880309)
+
+Đọc tiếp: [Ảnh và JSON kiểm PWA](https://github.com/PhiHungVo00/trading-bot/actions/runs/52331880309/artifacts/18063334348)
 
 ## Lab và News trên bản ghép checkpoint
 
@@ -935,7 +947,7 @@ Video dài 1 phút 35 giây quay trình duyệt ở 390 và 1280 px. Để đố
 
 ## Bản bàn giao để người khác tiếp tục không trùng việc
 
-Bản tích hợp 78078c17 đã qua CI trên GitHub; có gói Windows x64 và APK kiểm thử chạy trên giả lập Android 35. Kiểm PWA độc lập là bước khác với web: hiện chưa xác nhận cài PWA thành công trên Windows. Chưa phát hành, chưa kiểm thiết bị vật lý và không bật giao dịch thật.
+Bản tích hợp 78078c17 đạt bốn workflow trên GitHub và gate PWA riêng #71. Có ZIP Windows x64, APK chạy trên giả lập Android 35 và PWA cài/mở cửa sổ độc lập trên runner Windows Chrome 159. Chưa phát hành, chưa kiểm máy thật của anh, không bật giao dịch thật.
 
 ### Bạn có thể làm ngay
 
@@ -943,7 +955,7 @@ Tải đúng gói ở mục 12; thử ghép nối, đổi cấu hình, chạy v�
 
 ### Những gì còn mở
 
-Sương Mai là phương án nhân vật đã chọn, không phải xác nhận mọi màn hình. Thiết bị Android vật lý, VPN cá nhân, triển khai công khai, giao dịch thật và iOS chưa được xác nhận. Nếu nguồn tin thật không truy cập được, giữ cảnh báo và thời điểm cập nhật cuối, không thay bằng tin giả.
+Sương Mai là phương án nhân vật đã chọn, không phải xác nhận mọi màn hình. Máy Windows/Android của anh, VPN cá nhân, triển khai công khai, giao dịch thật và iOS chưa được xác nhận. Nếu nguồn tin thật không truy cập được, giữ cảnh báo và thời điểm cập nhật cuối, không thay bằng tin giả.
 
 Bộ nghiên cứu chưa đưa ra chiến lược đạt 90% ngoài mẫu. Không sử dụng kết quả kiểm phần mềm, dữ liệu tổng hợp hoặc tỷ lệ trên số ít lệnh để suy thành lợi nhuận.
 
@@ -951,9 +963,9 @@ Bộ nghiên cứu chưa đưa ra chiến lược đạt 90% ngoài mẫu. Khôn
 
 Đọc tiếp: [Trạng thái PR tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/67)
 
-Đọc tiếp: [Windows và APK của đúng phiên bản](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821)
+Đọc tiếp: [Tải gói Windows và APK đã kiểm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52331880309/artifacts/18064472799)
 
-Đọc tiếp: [Kiểm cài ứng dụng web trên Windows](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328916271)
+Đọc tiếp: [Bằng chứng cài PWA trên Windows](https://github.com/PhiHungVo00/trading-bot/actions/runs/52331880309/artifacts/18063334348)
 
 Đọc tiếp: [Đối chiếu các báo cáo ngoài mẫu](https://github.com/PhiHungVo00/trading-bot/blob/7264023fb3f7c7baf89209726eeca0bae7b5fb90/docs/qa/SUONG_MAI_LAB_NEWS_REVIEW.md)
 
