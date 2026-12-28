@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sqlite3
 import threading
+import time
 from unittest import mock
 
 import pytest
@@ -31,17 +32,24 @@ class Fake:
         return self.status(root)
 
 
+class _OpaqueCodes(list):
+    def __repr__(self):
+        # Pytest prints fixture repr on assertion failure; never expose local
+        # one-time pairing codes in logs, even when they are test-only.
+        return "<pairing codes redacted>"
+
+
 @pytest.fixture
 def service(tmp_path):
-    codes, fake = [], Fake()
+    codes, fake = _OpaqueCodes(), Fake()
     with m.create_control(tmp_path, supervisor=fake, port=0, public_origin="https://paper.example", announce=codes.append,
                           news_file=tmp_path/"news.json", news_events=tmp_path/"events.json") as server:
         t = threading.Thread(target=server.serve_forever, daemon=True)
         t.start()
-        def request(path, *, method="GET", body=None, headers=None, raw=None, duplicates=()):
+        def request(path, *, method="GET", body=None, headers=None, raw=None, duplicates=(), split_body=False):
             conn = http.client.HTTPConnection("127.0.0.1",server.server_port, timeout=3)
             h = {"Origin":f"http://127.0.0.1:{server.server_port}","Content-Type":"application/json",**(headers or {})}
-            data = json.dumps(body).encode() if raw is None else raw
+            data = (b"" if method in ("GET","HEAD") and body is None else json.dumps(body).encode()) if raw is None else raw
             conn.putrequest(method,path,skip_host="Host" in h)
             for k,v in h.items():
                 conn.putheader(k,v)
@@ -49,7 +57,12 @@ def service(tmp_path):
                 conn.putheader("Content-Length",str(len(data)))
             for k,v in duplicates:
                 conn.putheader(k,v)
-            conn.endheaders(data)
+            if split_body:
+                conn.endheaders()
+                time.sleep(.002)
+                conn.send(data)
+            else:
+                conn.endheaders(data)
             r=conn.getresponse()
             out=r.status,r.read(),dict(r.getheaders())
             conn.close()
@@ -65,7 +78,7 @@ def test_assets_and_host(service):
     call,_,_,_=service
     for path in (*m.ASSETS,"/sample/","/sample/result","/market/BTCUSDT/"):
         n,b,h=call(path)
-        assert n==200 and b and h["Cache-Control"]=="no-store" and h["X-Frame-Options"]=="DENY"
+        assert n==200 and b and len(b)==int(h["Content-Length"]) and h["Cache-Control"]=="no-store" and h["X-Frame-Options"]=="DENY"
     assert b'href="/#bot"' in call("/market/BTCUSDT/")[1] and b'href="/#bot"' in call("/sample/")[1]
     assert "connect-src 'self'" in call("/sw.js")[2]["Content-Security-Policy"]
     assert call("/",method="HEAD")[1]==b""
@@ -326,3 +339,17 @@ def test_provisioned_news_control_uses_same_pair_and_snapshot(tmp_path):
         finally:server.shutdown();loop.join(4);p.close()
     with pytest.raises(ValueError):
         m.create_control(tmp_path,supervisor=Fake(),port=0,announce=lambda _:None,news_poller=p,news_file=tmp_path/"other.json")
+
+
+def test_read_body_rejected_and_fully_delivered(service):
+    call=service[0]
+    for method in ("GET","HEAD"):
+        # Body split from headers exposes the unread TCP bytes race in the
+        # old fixture/server, not a browser timing workaround.
+        status, body, headers=call("/market/BTCUSDT/",method=method,raw=b"null",split_body=True)
+        assert status==400 and body==b"" and headers["Content-Length"]=="0"
+    assert call("/",method="GET",duplicates=[("Content-Length","0")])[0]==400
+    assert call("/",method="GET",headers={"Transfer-Encoding":"chunked"})[0]==400
+    assert call("/",method="GET",headers={"Content-Length":"5000"})[0]==400
+    assert call("/",method="GET",headers={"Content-Length":"invalid"})[0]==400
+    assert "redacted" in repr(_OpaqueCodes(["ephemeral"]))
