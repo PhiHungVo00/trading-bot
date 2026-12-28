@@ -1,5 +1,6 @@
 import json
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from threading import Thread
@@ -39,25 +40,34 @@ def write(path,data):
     return path
 
 
+def bound_context(feed, **overrides):
+    return context(input_sha256=sha256(feed.read_bytes()).hexdigest(),
+                   snapshot_generated_at=json.loads(feed.read_text())["generated_at"],
+                   execution_authorized=False, **overrides)
+
+
 def test_snapshot_empty_stale_error_and_context(tmp_path):
     feed=tmp_path/"feed.json"
     ctx=tmp_path/"context.json"
     assert read_news()["state"]=="offline"
     assert read_news(feed,now=NOW)["state"]=="offline"
-    write(feed,snapshot(sources=[{"source":"fed","status":"error","last_success":None,"accepted":0,"rejected":0}]))
+    write(feed,snapshot(sources=[{"source":"fed","status":"ok","last_success":stamp(-1),"accepted":1,"rejected":0}]))
     write(ctx,context())
+    legacy=read_news(feed,events_path=ctx,now=NOW)
+    assert legacy["event_context"]["state"]=="unverified" and not legacy["event_context"]["items"]
+    write(ctx,bound_context(feed))
     good=read_news(feed,events_path=ctx,now=NOW)
     assert good["state"]=="ok" and good["items"][0]["host"]=="www.sec.gov"
-    assert good["sources"][0]["status"]=="error"
+    assert good["sources"][0]["status"]=="ok"
     assert good["event_context"]["items"]["first"]=={"status":"active","risk_level":"high"}
     assert "recommendation" not in json.dumps(good) and "private arbitrary text" not in json.dumps(good)
     assert "onerror=alert" in good["items"][0]["title"]  # literal data; DOM uses textContent
     assert read_news(feed,events_path=ctx,now=NOW+timedelta(seconds=601))["state"]=="stale"
-    write(ctx,context(as_of=stamp(-1)))
+    write(ctx,bound_context(feed,as_of=stamp(-1)))
     assert read_news(feed,events_path=ctx,now=NOW)["event_context"]["state"]=="stale"
-    write(ctx,context(is_synthetic=True))
+    write(ctx,bound_context(feed,is_synthetic=True))
     assert read_news(feed,events_path=ctx,now=NOW)["event_context"]["state"]=="synthetic"
-    write(ctx,context(source_status="partial"))
+    write(ctx,bound_context(feed,source_status="partial"))
     assert read_news(feed,events_path=ctx,now=NOW)["event_context"]["state"]=="partial"
     ctx.write_text("broken")
     assert read_news(feed,events_path=ctx,now=NOW)["event_context"]["state"]=="error"
@@ -90,7 +100,7 @@ def test_explicit_synthetic_scope_and_duplicate_protection(tmp_path):
     f=tmp_path/"file"
     write(f,snapshot(items=[item(is_synthetic=True,broad_market=True,scope="broad_market",
                                event_at=stamp(600),expires_at=stamp(1200))]))
-    ctx=write(tmp_path/"events",context())
+    ctx=write(tmp_path/"events",bound_context(f))
     out=read_news(f,now=NOW,events_path=ctx)
     assert out["items"][0]["is_synthetic"] and out["items"][0]["broad_market"]
     assert out["items"][0]["event_at"]==stamp(600) and not out["event_context"]["items"]
@@ -161,3 +171,59 @@ def test_source_status_contract(tmp_path):
     for sources in ([{**publisher,"source":"<img>"}],[{**publisher,"accepted":True}],
                     [{**publisher,"last_success":stamp(1)}],[publisher,publisher],["bad"],"bad"):
         assert read_news(write(f,snapshot(sources=sources)),now=NOW)["state"]=="error"
+
+
+def test_context_requires_exact_current_feed_and_effective_ok(tmp_path):
+    feed=write(tmp_path/"feed.json",snapshot())
+    events=write(tmp_path/"events.json",bound_context(feed))
+    assert read_news(feed,events_path=events,now=NOW)["event_context"]["state"]=="ok"
+    # Different bytes, even same data/time/ID, cannot be dressed as verified.
+    feed.write_text(feed.read_text()+"\n")
+    mismatch=read_news(feed,events_path=events,now=NOW)
+    assert mismatch["event_context"]["state"]=="unverified" and mismatch["event_context"]["items"]=={}
+    write(events,bound_context(feed)|{"snapshot_generated_at":stamp(-1)})
+    assert read_news(feed,events_path=events,now=NOW)["event_context"]["state"]=="unverified"
+    write(events,bound_context(feed)|{"execution_authorized":True})
+    assert read_news(feed,events_path=events,now=NOW)["event_context"]["state"]=="unverified"
+    for degraded in ("error","partial","stale","offline"):
+        write(feed,snapshot(source_status=degraded))
+        write(events,bound_context(feed))
+        report=read_news(feed,events_path=events,now=NOW)
+        assert report["event_context"]["state"]==degraded and report["event_context"]["items"]=={}
+    write(feed,snapshot(sources=[{"source":"fed","status":"error","last_success":None,"accepted":0,"rejected":0}]))
+    write(events,bound_context(feed))
+    contradictory=read_news(feed,events_path=events,now=NOW)
+    assert contradictory["state"]=="partial" and contradictory["event_context"]["items"]=={}
+    write(feed,snapshot())
+    write(events,bound_context(feed))
+    assert read_news(feed,events_path=events,now=NOW+timedelta(seconds=601))["event_context"]["state"]=="stale"
+
+
+def test_http_context_binding_rejects_malicious_mismatch(tmp_path):
+    now=datetime.now(timezone.utc)
+    raw=snapshot(generated_at=now.isoformat(),items=[item(published_at=(now-timedelta(minutes=2)).isoformat(),
+                                                observed_at=(now-timedelta(minutes=1)).isoformat())])
+    feed=write(tmp_path/"local-feed.json",raw)
+    events=write(tmp_path/"local-events.json",bound_context(feed,as_of=now.isoformat()))
+    with create_server(feed,events_path=events,port=0) as server:
+        thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+        origin=f"http://127.0.0.1:{server.server_address[1]}"
+        try:
+            def get():
+                with urlopen(origin+"/news/feed",timeout=3) as response:
+                    return json.load(response)
+            assert get()["event_context"]["items"]["first"]["risk_level"]=="high"
+            write(events,bound_context(feed,as_of=now.isoformat())|{"input_sha256":"0"*64,
+                   "events":[{"item_id":"first","status":"active","risk_level":"critical"}]})
+            assert get()["event_context"]["state"]=="unverified" and get()["event_context"]["items"]=={}
+            write(feed,{**raw,"source_status":"error"})
+            write(events,bound_context(feed,as_of=now.isoformat()))
+            degraded=get()
+            assert degraded["state"]=="error" and degraded["event_context"]["state"]=="error"
+            assert degraded["event_context"]["items"]=={}
+            # Escaped surrogate from hostile JSON must not crash UTF-8 output.
+            write(feed,{**raw,"items":[{**raw["items"][0],"title":"bad \ud800 text"}]})
+            assert get()["state"]=="error" and not get()["items"]
+        finally:
+            server.shutdown()
+            thread.join()

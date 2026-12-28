@@ -5,10 +5,12 @@ import argparse
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
+from hashlib import sha256
 import ipaddress
 import json
 from pathlib import Path
 import re
+import unicodedata
 from urllib.parse import urlsplit
 
 from .dashboard import _policy
@@ -43,8 +45,7 @@ def _text(raw, label, maxlen, *, optional=False):
     if optional and raw is None:
         return None
     if (not isinstance(raw,str) or not 1 <= len(raw) <= maxlen or not raw.strip()
-            or any(ord(c)<32 or 0x7f<=ord(c)<0xa0 or 0x202a<=ord(c)<=0x202e
-                   or 0x2066<=ord(c)<=0x2069 for c in raw)):
+            or any(unicodedata.category(c) in ("Cc","Cf","Cs") for c in raw)):
         raise ValueError(f"invalid {label}")
     return raw
 
@@ -66,7 +67,7 @@ def _link(raw):
     raise ValueError("numeric source host forbidden")
 
 
-def _load(path):
+def _load_bound(path):
     with Path(path).open("rb") as stream:
         raw = stream.read(MAX_BYTES+1)
     if len(raw)>MAX_BYTES:
@@ -74,7 +75,11 @@ def _load(path):
     value = json.loads(raw,object_pairs_hook=_unique_object,parse_constant=_reject_constant)
     if not isinstance(value,dict):
         raise ValueError("feed must be an object")
-    return value
+    return value,sha256(raw).hexdigest()
+
+
+def _load(path):
+    return _load_bound(path)[0]
 
 
 def _items(obj, now, generated):
@@ -144,10 +149,13 @@ def _sources(obj, generated):
     return result
 
 
-def _risks(path, ids, now, generated, stale_after):
+def _risks(path, ids, now, generated, stale_after, *, feed_state, snapshot_digest):
     base = {"state":"offline","generated_at":None,"items":{},"symbol":None,"venue":None}
     if path is None:
         return base
+    # A successful older evaluation cannot override a degraded current feed.
+    if feed_state!="ok":
+        return {**base,"state":feed_state}
     try:
         value = _load(path)
         stamp = _stamp(value.get("as_of"),"event report")
@@ -163,12 +171,24 @@ def _risks(path, ids, now, generated, stale_after):
         if source not in STATES:
             raise ValueError("unavailable source context")
         base.update(generated_at=stamp.isoformat(),symbol=symbol,venue=venue)
-        if value["is_synthetic"]:
-            return {**base,"state":"synthetic"}
         if source!="ok":
             return {**base,"state":source}
         if stamp < generated or (now-stamp).total_seconds()>stale_after:
             return {**base,"state":"stale"}
+        # Require exact-byte binding from the news_context adapter. A timestamp
+        # alone does not prove the evaluator read THIS version of the snapshot.
+        digest = value.get("input_sha256")
+        if (not isinstance(digest,str) or not re.fullmatch("[0-9a-f]{64}",digest)
+                or digest!=snapshot_digest or value.get("execution_authorized") is not False):
+            return {**base,"state":"unverified"}
+        try:
+            bound_generated = _stamp(value.get("snapshot_generated_at"),"snapshot binding")
+        except ValueError:
+            return {**base,"state":"unverified"}
+        if bound_generated!=generated:
+            return {**base,"state":"unverified"}
+        if value["is_synthetic"]:
+            return {**base,"state":"synthetic"}
         rows = value.get("events")
         if not isinstance(rows,list) or len(rows)>MAX_ITEMS:
             raise ValueError("invalid event context")
@@ -197,13 +217,13 @@ def read_news(feed_path=None, *, events_path=None, stale_after=600, now=None):
         raise ValueError("aware observation time required")
     now = _now() if now is None else now.astimezone(timezone.utc)
     base = {"version":VERSION,"read_at":now.isoformat(),"stale_after_seconds":stale_after,
-            "generated_at":None,"age_seconds":None,"items":[],"sources":[],
+            "generated_at":None,"age_seconds":None,"snapshot_sha256":None,"items":[],"sources":[],
             "event_context":{"state":"offline","generated_at":None,"items":{},"symbol":None,"venue":None},
             "state":"offline","source_status":"offline"}
     if feed_path is None:
         return base
     try:
-        obj = _load(feed_path)
+        obj,digest = _load_bound(feed_path)
         if type(obj.get("schema_version")) is not int or obj["schema_version"]!=1:
             raise ValueError("unsupported news schema")
         stamp = _stamp(obj.get("generated_at"),"feed")
@@ -215,9 +235,13 @@ def read_news(feed_path=None, *, events_path=None, stale_after=600, now=None):
         items = _items(obj,now,stamp)
         sources = _sources(obj,stamp)
         age = max(0,(now-stamp).total_seconds())
-        risks = _risks(events_path,{r["id"] for r in items if not r["is_synthetic"]},now,stamp,stale_after)
-        return {**base,"source_status":state,"state":("stale" if state in ("ok","partial") and age>stale_after else state),
-                "generated_at":stamp.isoformat(),"age_seconds":age,"items":items,"sources":sources,
+        effective = "partial" if state=="ok" and any(pub["status"]!="ok" for pub in sources) else state
+        if effective in ("ok","partial") and age>stale_after:
+            effective="stale"
+        risks = _risks(events_path,{r["id"] for r in items if not r["is_synthetic"]},now,stamp,stale_after,
+                       feed_state=effective,snapshot_digest=digest)
+        return {**base,"source_status":state,"state":effective,
+                "generated_at":stamp.isoformat(),"age_seconds":age,"snapshot_sha256":digest,"items":items,"sources":sources,
                 "event_context":risks}
     except FileNotFoundError:
         return base
