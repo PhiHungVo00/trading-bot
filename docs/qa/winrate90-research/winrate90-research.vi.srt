@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:10,310
+Ít nhất 100 vị thế đóng không terminal, ≥90% thắng, kiểm cả chi phí gấp đôi, mức lỗ và độ bất định.
+
+2
+00:00:10,560 --> 00:00:18,830
+0/234 đạt. Hai trường hợp chạm 90% thực ra mỗi ca chỉ có 1 lệnh thắng duy nhất.
+
+3
+00:00:19,080 --> 00:00:26,950
+Baseline 18/43 thắng, +1,62% ròng. Bốn bộ lọc độ tin cậy không nhận lệnh nào.
+
+4
+00:00:27,200 --> 00:00:35,510
+4h có 4 cơ hội. Cả bốn bộ lọc vẫn đóng 0 lệnh; win rate không xác định.
+
+5
+00:00:35,760 --> 00:00:48,310
+Regime-switch 533 lệnh, 34,52% thắng nhưng −6,39% ròng; stress chi phí lỗ −9,96%, dừng vì drawdown.
+
+6
+00:00:48,560 --> 00:00:59,390
+Hai policy đạt 100% với 1/1 lệnh; coverage 1,19%, Wilson lower 26,99%, không đạt mẫu tối thiểu.
+
+7
+00:00:59,640 --> 00:01:11,910
+Regime 0/20 đạt; confidence 16/16 ca không giao dịch. Cần dữ liệu mới tách riêng, không tự kích hoạt bot.

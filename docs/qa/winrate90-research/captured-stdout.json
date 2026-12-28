@@ -1,0 +1,51 @@
+{
+  "input_sha256": {
+    "audit.json": "52412463b7b6533f1ce7515d3478aff41880302305bc440e317f3e4277ed98e9",
+    "regime.json": "d1465707e8357358bad16b704711900eb4f977523bd6cb97cda5bd20a4b72b50",
+    "selective.json": "f1aca967ab3d0e3d9f10dc13b2a34530d122718bb193b88695612197676d40b4"
+  },
+  "captures": [
+    {
+      "scene": "gate",
+      "command": "python report_view.py --sources sources --scene gate",
+      "exit_code": 0,
+      "stdout": "90% is a TARGET, not guaranteed profitability\nNonterminal closed trades >= 100 | win rate >= 90.00%\nNominal one-sided Wilson lower >= 85.00%\nBlock lengths [5, 10]: p05 win >= 80.00%, mean net P&L > 0\nBase + double friction | positive return and expectancy | PF > 1\nDD <= 10.00%; exposure & coverage >= 10.00%\nMark notional/equity <= 20.00%; no liquidation/halt\nData previously inspected; full execution evidence absent; PAPER ONLY.\n"
+    },
+    {
+      "scene": "audit",
+      "command": "python report_view.py --sources sources --scene audit",
+      "exit_code": 0,
+      "stdout": "Prior historical audit: 234 rows; passed=0   blocked=234\n  paper-exploratory-exit-policy               16\n  paper_entry_filter_study                    20\n  historical_paper_diagnostics_only          198\nBelow 90% or undefined: 232\nCases with fewer than 100 closed: 189\n4h long-perpetual cost1x: 1/1 = 100.00% -> blocked\n4h long-perpetual cost2x: 1/1 = 100.00% -> blocked\n"
+    },
+    {
+      "scene": "selective1",
+      "command": "python report_view.py --sources sources --scene selective1",
+      "exit_code": 0,
+      "stdout": "BTC 1h | selective confidence: 43 eligible epochs\ncandidate                  closed1x  win1x        net1x  closed2x  win2x        net2x\ntrend8-24                     43     41.86%   +1.62%     43     37.21%   +1.19%\nmomentum-70                    0  undefined   +0.00%      0  undefined   +0.00%\nmomentum-90                    0  undefined   +0.00%      0  undefined   +0.00%\nmomentum-volatility-70         0  undefined   +0.00%      0  undefined   +0.00%\nmomentum-volatility-90         0  undefined   +0.00%      0  undefined   +0.00%\nBaseline terminal closes: 2 (included in table)\nZero closed trades = undefined win rate, NOT 100%.\n"
+    },
+    {
+      "scene": "selective4",
+      "command": "python report_view.py --sources sources --scene selective4",
+      "exit_code": 0,
+      "stdout": "BTC 4h | selective confidence: 4 eligible epochs\ncandidate                  closed1x  win1x        net1x  closed2x  win2x        net2x\ntrend8-24                      4     50.00%   -0.10%      4     50.00%   -0.14%\nmomentum-70                    0  undefined   +0.00%      0  undefined   +0.00%\nmomentum-90                    0  undefined   +0.00%      0  undefined   +0.00%\nmomentum-volatility-70         0  undefined   +0.00%      0  undefined   +0.00%\nmomentum-volatility-90         0  undefined   +0.00%      0  undefined   +0.00%\nBaseline terminal closes: 2 (included in table)\nZero closed trades = undefined win rate, NOT 100%.\n"
+    },
+    {
+      "scene": "regime1",
+      "command": "python report_view.py --sources sources --scene regime1",
+      "exit_code": 0,
+      "stdout": "BTC 1h | regime / ensemble | nonterminal closes and win rate\npolicy                 cost  N    win       net       DD   coverage  Wilson LB\ntrend8-24              1x 113    30.09%   +0.72%    4.09%   99.96%     23.53%\ntrend8-24              2x 113    25.66%   -1.55%    5.68%   99.96%     19.53%\ntrend-regime           1x  52    25.00%   -0.71%    0.71%    5.46%     16.53%\ntrend-regime           2x  52     9.62%   -1.76%    1.76%    5.46%      4.76%\ntrend-regime-dual      1x  32    28.12%   -0.22%    0.51%    3.61%     17.16%\ntrend-regime-dual      2x  32     9.38%   -0.85%    0.85%    3.61%      3.81%\nregime-switch          1x 533    34.52%   -6.39%    6.49%   52.02%     31.22%\nregime-switch          2x 252    13.10%   -9.96%   10.03%   26.59%      9.99%\nstrict-evidence-cash   1x   0 undefined   +0.00%    0.00%    0.00%  undefined\nstrict-evidence-cash   2x   0 undefined   +0.00%    0.00%    0.00%  undefined\n"
+    },
+    {
+      "scene": "regime4",
+      "command": "python report_view.py --sources sources --scene regime4",
+      "exit_code": 0,
+      "stdout": "BTC 4h | regime / ensemble | nonterminal closes and win rate\npolicy                 cost  N    win       net       DD   coverage  Wilson LB\ntrend8-24              1x   5    60.00%   -0.30%    1.28%   98.81%     27.25%\ntrend8-24              2x   5    40.00%   -0.42%    1.30%   98.81%     14.27%\ntrend-regime           1x   1   100.00%   +0.04%    0.01%    1.19%     26.99%\ntrend-regime           2x   1   100.00%   +0.02%    0.02%    1.19%     26.99%\ntrend-regime-dual      1x   1   100.00%   +0.04%    0.01%    1.19%     26.99%\ntrend-regime-dual      2x   1   100.00%   +0.02%    0.02%    1.19%     26.99%\nregime-switch          1x   6    50.00%   -0.23%    0.36%   10.71%     22.13%\nregime-switch          2x   6    33.33%   -0.37%    0.46%   10.71%     11.73%\nstrict-evidence-cash   1x   0 undefined   +0.00%    0.00%    0.00%  undefined\nstrict-evidence-cash   2x   0 undefined   +0.00%    0.00%    0.00%  undefined\n"
+    },
+    {
+      "scene": "decision",
+      "command": "python report_view.py --sources sources --scene decision",
+      "exit_code": 0,
+      "stdout": "Regime numerical gate passes: 0/20\nStrict existing execution gate: 0 trades, win undefined\nConfidence candidates with zero trades: 16/16 cells\nPrior audit: 234 blocked; no promotion\nindependent_validation = false\nselection_allowed = false\nexchange_orders = false\nNext step: independently frozen unseen data, no automatic activation.\n"
+    }
+  ]
+}
