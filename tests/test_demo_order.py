@@ -2,9 +2,13 @@ import hashlib
 import hmac
 from http.client import BadStatusLine
 import json
+import ssl
+from pathlib import Path
+import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from urllib.parse import parse_qs, urlsplit
+from urllib.request import HTTPSHandler, Request
 
 from tradebot import demo_order as order
 from tradebot.demo_exchange import DemoError
@@ -29,6 +33,8 @@ class FakeDemo:
         self.fill = "0"
         self.fault = {}
         self.created = None
+        self.order_id = 98765
+        self.price = self.quantity = None
         self.mode = False
         self.positions = []
         self.open_orders = []
@@ -62,10 +68,12 @@ class FakeDemo:
         if (method, path) == ("POST", order._ORDER):
             # Model an accepted request followed by unknown-response faults.
             self.created = params["newClientOrderId"]
+            self.price, self.quantity = params["price"], params["quantity"]
             if self.status is None:
                 self.status = "NEW"
         if (method, path) == ("DELETE", order._ORDER):
-            assert params["origClientOrderId"] == self.created
+            assert (params.get("origClientOrderId") == self.created
+                    or params.get("orderId") == str(self.order_id))
             if self.status in order._OPEN_STATUS:
                 self.status = "CANCELED"
         fault = self.take_fault(method, path)
@@ -91,6 +99,7 @@ class FakeDemo:
             assert params.get("origClientOrderId", self.created) == self.created
             return {"symbol": "BTCUSDT", "clientOrderId": self.created, "status": self.status,
                     "side": "BUY", "type": "LIMIT", "timeInForce": "GTX", "positionSide": "BOTH",
+                    "orderId": self.order_id, "price": self.price, "origQty": self.quantity,
                     "executedQty": self.fill}
         raise DemoError("unknown order")
 
@@ -105,6 +114,8 @@ class SmokeTests(unittest.TestCase):
         self.patcher = patch.object(order, "_millis", return_value=NOW)
         self.patcher.start()
         self.addCleanup(self.patcher.stop)
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(Path, "home", return_value=self.home))
 
     def test_default_only_test_endpoint(self):
         result = order.smoke(self.client)
@@ -246,6 +257,94 @@ class SmokeTests(unittest.TestCase):
         with self.assertRaises(DemoError):
             order.smoke(self.client, lifecycle=True, approve=approve)
         self.assertEqual([(m, p) for m, p, _ in self.demo.mutating()], [("POST", order._TEST)])
+
+    def test_second_lifecycle_cannot_submit_during_first_lifecycle(self):
+        second_demo = FakeDemo()
+        second_client = order.DemoClient("fake-demo-key", "fake-demo-secret", transport=second_demo)
+        blocked = []
+
+        def overlap(request):
+            if urlsplit(request.full_url).path == order._ORDER and request.get_method() == "POST":
+                try:
+                    order.smoke(second_client, lifecycle=True, approve=lambda _: True)
+                except DemoError:
+                    blocked.append(True)
+            return self.demo(request)
+
+        self.client._transport = overlap
+        first = order.smoke(self.client, lifecycle=True, approve=lambda _: True)
+        self.assertTrue(first["cleanup_confirmed"])
+        self.assertEqual(blocked, [True])
+        self.assertEqual([(m, p) for m, p, _ in second_demo.mutating()], [("POST", order._TEST)])
+        sequential = order.smoke(second_client, lifecycle=True, approve=lambda _: True)
+        self.assertTrue(sequential["cleanup_confirmed"])
+
+    def test_notional_cap_is_exact_at_decimal_precision_boundary(self):
+        plan = order.Plan(order.Decimal("1"), order.Decimal("1"),
+                          "tb_demo_0123456789abcdef0123").params()
+        params = dict(plan) | {"price": "0.00000000001", "quantity": "12500000000000.00000000000000000001"}
+        with self.assertRaises(DemoError):
+            self.client.signed("POST", order._ORDER, params.items())
+        self.assertFalse(self.demo.calls)
+
+    def test_transport_uses_verified_tls_without_inherited_key_logging(self):
+        response = MagicMock()
+        response.__enter__.return_value.status = 200
+        response.__enter__.return_value.read.return_value = b"{}"
+        with patch.dict("os.environ", {"SSLKEYLOGFILE": "unused-tls-test.log"}):
+            with patch.object(order, "build_opener") as build:
+                build.return_value.open.return_value = response
+                self.assertEqual(order._transport(Request(order._HOST + order._TIME)), {})
+        handlers = [h for h in build.call_args.args if isinstance(h, HTTPSHandler)]
+        self.assertEqual(len(handlers), 1)
+        context = handlers[0]._context
+        self.assertIsNone(context.keylog_filename)
+        self.assertTrue(context.check_hostname)
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+
+    def test_cleanup_cannot_cancel_replacement_that_reuses_client_id(self):
+        replacement = {"status": "NEW"}
+
+        def reuse_client_id(request):
+            url = urlsplit(request.full_url)
+            if url.path == order._ORDER and request.get_method() == "DELETE":
+                # The verified order expired after GET, releasing its client ID.
+                self.demo.status = "EXPIRED"
+                if "origClientOrderId" in parse_qs(url.query):
+                    replacement["status"] = "CANCELED"
+            return self.demo(request)
+
+        self.client._transport = reuse_client_id
+        result = order.smoke(self.client, lifecycle=True, approve=lambda _: True)
+        delete = next(args for method, _, args in self.demo.mutating() if method == "DELETE")
+        self.assertEqual(delete.get("orderId"), str(self.demo.order_id))
+        self.assertEqual(replacement["status"], "NEW")
+        self.assertEqual(result["terminal_status"], "EXPIRED")
+
+    def test_same_run_mismatching_order_is_not_blindly_cancelled(self):
+        def mismatched_read(request):
+            result = self.demo(request)
+            if urlsplit(request.full_url).path == order._ORDER and request.get_method() == "GET":
+                result["price"] = "42000"
+            return result
+
+        self.client._transport = mismatched_read
+        result = order.smoke(self.client, lifecycle=True, approve=lambda _: True)
+        self.assertFalse(result["cleanup_confirmed"])
+        self.assertTrue(result["manual_reconciliation_required"])
+        self.assertFalse(any(method == "DELETE" for method, _, _ in self.demo.mutating()))
+
+    def test_cancel_fill_cannot_disappear_on_final_query(self):
+        def inconsistent_fills(request):
+            result = self.demo(request)
+            if request.get_method() == "DELETE":
+                result["executedQty"] = "0.0001"
+            return result
+
+        self.client._transport = inconsistent_fills
+        result = order.smoke(self.client, lifecycle=True, approve=lambda _: True)
+        self.assertEqual(result["filled_qty"], "0.0001")
+        self.assertTrue(result["manual_reconciliation_required"])
 
     def test_recovery_never_blind_cancels_unverified_order(self):
         with self.assertRaises(DemoError):

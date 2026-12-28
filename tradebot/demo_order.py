@@ -2,20 +2,24 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 import getpass
 import hashlib
 import hmac
 from http.client import HTTPException
 import json
+from pathlib import Path
 import re
 import secrets
+import sqlite3
+import ssl
 import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import ProxyHandler, Request, build_opener
+from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 import warnings
 
 from .demo_exchange import DemoError, _NoRedirect
@@ -61,6 +65,30 @@ def _dec(value, *, positive=False) -> Decimal:
     return result
 
 
+def _notional(price: Decimal, quantity: Decimal) -> Decimal:
+    # Each decimal accepted on the wire has at most 40 significant digits.
+    with localcontext(prec=80):
+        return price * quantity
+
+
+@contextmanager
+def _order_lock():
+    """Serialize lifecycle and recovery across processes under this OS user."""
+    try:
+        connection = sqlite3.connect(Path.home() / ".tradebot-demo-order.lock", timeout=0)
+        try:
+            connection.execute("BEGIN EXCLUSIVE")
+        except sqlite3.Error:
+            connection.close()
+            raise
+    except (RuntimeError, sqlite3.Error):
+        raise DemoError("Another demo order operation is running or its local lock is unavailable.") from None
+    try:
+        yield
+    finally:
+        connection.close()
+
+
 def _txt(number: Decimal) -> str:
     return format(number, "f")
 
@@ -84,7 +112,11 @@ def _require_rows(value):
 def _transport(req: Request):
     # No proxy inheritance, host override, redirect, retry, or logging.
     try:
-        with build_opener(ProxyHandler({}), _NoRedirect()).open(req, timeout=8) as response:
+        # Build explicitly so SSLKEYLOGFILE cannot enable TLS session key logging.
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.load_default_certs()
+        opener = build_opener(ProxyHandler({}), _NoRedirect(), HTTPSHandler(context=context))
+        with opener.open(req, timeout=8) as response:
             if response.status != 200:
                 raise DemoError("Unexpected demo HTTP status.")
             raw = response.read(_LIMIT + 1)
@@ -111,12 +143,17 @@ def _validate_params(method, path, params):
                 or any(values.get(k) != v for k, v in expected.items())):
             raise DemoError("Unsupported demo order parameters.")
         _id_params(values["newClientOrderId"])
-        if _dec(values["price"], positive=True) * _dec(values["quantity"], positive=True) > _CAP:
+        if _notional(_dec(values["price"], positive=True), _dec(values["quantity"], positive=True)) > _CAP:
             raise DemoError("Demo notional exceeds the cap.")
     elif path == _ORDER:
-        if set(values) != {"symbol", "origClientOrderId"} or values.get("symbol") != _SYMBOL:
-            raise DemoError("Only dedicated smoke ID can be queried or cancelled.")
-        _id_params(values["origClientOrderId"])
+        if values.get("symbol") != _SYMBOL:
+            raise DemoError("Only BTCUSDT demo orders can be queried or cancelled.")
+        if set(values) == {"symbol", "origClientOrderId"}:
+            _id_params(values["origClientOrderId"])
+        elif set(values) == {"symbol", "orderId"}:
+            _exchange_order_id(values["orderId"])
+        else:
+            raise DemoError("Exactly one smoke order ID is required.")
     elif path in (_MARK, _BOOK, _OPEN, _POSITION):
         if values != {"symbol": _SYMBOL}:
             raise DemoError("Only BTCUSDT demo checks are supported.")
@@ -182,7 +219,7 @@ class Plan:
 
     @property
     def notional(self):
-        return self.price * self.quantity
+        return _notional(self.price, self.quantity)
 
     def params(self):
         return (("symbol", _SYMBOL), ("side", "BUY"), ("positionSide", "BOTH"),
@@ -242,7 +279,7 @@ def _plan(client) -> Plan:
         raise DemoError("Candidate price violates demo price filters.")
     quantity = _quantize(max(_dec(lot.get("minQty"), positive=True),
                              minimum * Decimal("1.01") / price), step, ROUND_CEILING)
-    if quantity > _dec(lot.get("maxQty"), positive=True) or not Decimal(0) < quantity * price <= _CAP:
+    if quantity > _dec(lot.get("maxQty"), positive=True) or not Decimal(0) < _notional(price, quantity) <= _CAP:
         raise DemoError("No valid demo order within the 125 virtual USDT notional cap.")
     return Plan(price, quantity, "tb_demo_" + secrets.token_hex(10))
 
@@ -265,7 +302,20 @@ def _id_params(client_id):
     return (("symbol", _SYMBOL), ("origClientOrderId", client_id))
 
 
-def _order_info(payload, client_id):
+def _exchange_order_id(value):
+    if type(value) is not int or not 0 < value < 2**63:
+        raise DemoError("Invalid demo exchange order ID.")
+    return value
+
+
+@dataclass(frozen=True)
+class OrderInfo:
+    order_id: int
+    status: str
+    executed: Decimal
+
+
+def _order_info(payload, client_id, *, plan=None, expected_id=None):
     row = _require_dict(payload)
     status = row.get("status")
     if (row.get("symbol") != _SYMBOL or row.get("clientOrderId") != client_id
@@ -273,14 +323,19 @@ def _order_info(payload, client_id):
             or row.get("side") != "BUY" or row.get("type") != "LIMIT"
             or row.get("timeInForce") != "GTX" or row.get("positionSide") != "BOTH"):
         raise DemoError("Demo order response did not match the dedicated smoke order.")
+    order_id = _exchange_order_id(row.get("orderId"))
+    price = _dec(row.get("price"), positive=True)
+    quantity = _dec(row.get("origQty"), positive=True)
+    if ((expected_id is not None and order_id != expected_id) or _notional(price, quantity) > _CAP
+            or (plan is not None and (price, quantity) != (plan.price, plan.quantity))):
+        raise DemoError("Demo order identity or parameters did not match.")
     executed = _dec(row.get("executedQty"))
-    if executed < 0 or (status in {"PARTIALLY_FILLED", "FILLED"} and executed == 0):
+    if (not 0 <= executed <= quantity
+            or (status == "NEW" and executed != 0)
+            or (status == "PARTIALLY_FILLED" and not 0 < executed < quantity)
+            or (status == "FILLED" and executed != quantity)):
         raise DemoError("Invalid executed quantity.")
-    return status, executed
-
-
-def _read_order(client, client_id):
-    return _order_info(client.signed("GET", _ORDER, _id_params(client_id)), client_id)
+    return OrderInfo(order_id, status, executed)
 
 
 @dataclass(frozen=True)
@@ -291,26 +346,45 @@ class Cleanup:
     cancel_acknowledged: bool
 
 
-def cleanup_order(client, client_id, *, cancel_if_read_fails=False) -> Cleanup:
-    """Cancel only the generated client ID, then query its terminal status. No new order."""
+def cleanup_order(client, client_id, *, plan=None, created=None) -> Cleanup:
+    """Cancel only the smoke order, then query its terminal status."""
     params = _id_params(client_id)
+    order_id = created.order_id if created is not None else None
+    executed = created.executed if created is not None else Decimal(0)
+    if order_id is not None:
+        params = (("symbol", _SYMBOL), ("orderId", order_id))
+
     try:
-        status, executed = _read_order(client, client_id)
+        payload = client.signed("GET", _ORDER, params)
     except DemoError:
-        # Allowed only in same-run cleanup: ID was minted and create attempted here.
-        if not cancel_if_read_fails:
+        if plan is None:
             raise
-        status, executed = "UNKNOWN", None
-    cancel_attempted = cancel_acknowledged = False
-    if status not in _TERMINAL:
-        cancel_attempted = True
+        status = "UNKNOWN"
+    else:
+        # A contradictory response is not a communication failure. Never cancel it.
+        first = _order_info(payload, client_id, plan=plan, expected_id=order_id)
+        order_id, status = first.order_id, first.status
+        executed = max(executed, first.executed)
+        params = (("symbol", _SYMBOL), ("orderId", order_id))
+
+    cancel_attempted = status not in _TERMINAL
+    cancel_acknowledged = False
+    if cancel_attempted:
         try:
-            cancelled_status, _ = _order_info(client.signed("DELETE", _ORDER, params), client_id)
-            cancel_acknowledged = cancelled_status == "CANCELED"
+            payload = client.signed("DELETE", _ORDER, params)
+            cancelled = _order_info(payload, client_id, plan=plan, expected_id=order_id)
         except DemoError:
             # A cancel timeout/race is not proof of no cancellation. Query once.
             pass
-        status, executed = _read_order(client, client_id)
+        else:
+            cancel_acknowledged = cancelled.status == "CANCELED"
+            executed = max(executed, cancelled.executed)
+            order_id = cancelled.order_id
+            params = (("symbol", _SYMBOL), ("orderId", order_id))
+        final = _order_info(client.signed("GET", _ORDER, params), client_id,
+                            plan=plan, expected_id=order_id)
+        status = final.status
+        executed = max(executed, final.executed)
     if status not in _TERMINAL:
         raise DemoError("Order still open or unknown; manually reconcile on demo site.")
     return Cleanup(status, executed, cancel_attempted, cancel_acknowledged)
@@ -328,27 +402,35 @@ def smoke(client, *, lifecycle=False, approve=None):
               "cancel_attempted": False, "cancel_acknowledged": False}
     if not lifecycle or approve is None or not approve(dict(report)):
         return report
+    with _order_lock():
+        return _run_lifecycle(client, plan, report)
+
+
+def _run_lifecycle(client, plan, report):
     # Confirm the exact plan remains away from the latest best bid; if not, abort.
     # Never automatically reprice or resubmit. Concurrent account uses are prohibited.
     _clean_account(client)
     bid, mark = _quotes(client)
     if (plan.price > min(bid, mark) * Decimal(".98")
             or plan.price < mark * Decimal(".96")
-            or plan.quantity * mark > _CAP):
+            or _notional(mark, plan.quantity) > _CAP):
         raise DemoError("Demo conditions moved after preview; run a new validation instead.")
     report["create_attempted"] = True
+    created = None
     try:
-        _order_info(client.signed("POST", _ORDER, plan.params()), plan.client_id)
+        created = _order_info(client.signed("POST", _ORDER, plan.params()), plan.client_id, plan=plan)
         report["create_acknowledged"] = True
     except DemoError:
         # Never resend create. It may already exist even on timeout or HTTP errors.
         pass
     finally:
         try:
-            outcome = cleanup_order(client, plan.client_id, cancel_if_read_fails=True)
+            outcome = cleanup_order(client, plan.client_id, plan=plan, created=created)
         except DemoError:
             report["manual_reconciliation_required"] = True
             report["terminal_status"] = "UNKNOWN"
+            if created is not None and created.executed:
+                report["filled_qty"] = _txt(created.executed)
             report["cancel_attempted"] = None
             report["cancel_acknowledged"] = None
         else:
@@ -384,7 +466,8 @@ def main(argv=None):
             # Recovery only cancels if it can first verify the matching dedicated order.
             if input("Type CANCEL DEMO to inspect/cancel that DEMO order: ") != "CANCEL DEMO":
                 return 1
-            outcome = cleanup_order(client, options.recover)
+            with _order_lock():
+                outcome = cleanup_order(client, options.recover)
             report = {"environment": "binance_usdm_demo", "client_id": options.recover,
                       "terminal_status": outcome.status, "filled_qty": _txt(outcome.executed),
                       "cancel_attempted": outcome.cancel_attempted,

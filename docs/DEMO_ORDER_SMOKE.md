@@ -8,7 +8,7 @@
 
 - Đăng nhập [Binance Demo Trading](https://demo.binance.com/); đảm bảo giao diện ghi rõ Demo Trading, chọn Futures USDⓈ-M. Không nạp tài sản thật.
 - Trong **API Management của Demo**, tạo một khóa HMAC dành riêng cho tài khoản **Demo** có quyền xem dữ liệu tài khoản. Để thử lệnh ảo, cần thêm quyền giao dịch trong chính môi trường Demo. Không cấp quyền rút/chuyển tài sản và tuyệt đối không dùng khóa thật.
-- Cần tài khoản Demo dùng chế độ One-way, BTCUSDT không có vị thế và không có lệnh đang mở. Công cụ không đổi chế độ, đòn bẩy, margin hay cài đặt sàn. Không chạy song song bot hoặc thao tác BTCUSDT khác trong cùng tài khoản khi kiểm.
+- Cần tài khoản Demo dùng chế độ One-way, BTCUSDT không có vị thế và không có lệnh đang mở. Công cụ không đổi chế độ, đòn bẩy, margin hay cài đặt sàn. Công cụ dùng khóa cục bộ để tuần tự hóa các lần chạy lifecycle và khôi phục dưới cùng tài khoản hệ điều hành. Hãy dừng bot và thao tác BTCUSDT khác trên tài khoản Demo, kể cả từ thiết bị khác, trong lúc kiểm.
 - Không gửi khóa qua chat, GitHub, CI, file cấu hình, tham số dòng lệnh, biến môi trường hay ảnh màn hình. Công cụ nhận hai khóa bằng lời nhắc ẩn trong terminal tương tác trên chính máy của chủ tài khoản. Đồng bộ đồng hồ hệ thống.
 
 Có thể dùng bước chỉ đọc trong [DEMO_EXCHANGE.md](DEMO_EXCHANGE.md) trước, không cần quyền đặt lệnh.
@@ -35,8 +35,8 @@ python -m tradebot.demo_order --lifecycle
 
 Sau một lần gửi `POST /fapi/v1/order`:
 
-1. Query lại chính xác lệnh đó bằng `origClientOrderId`.
-2. Nếu chưa có trạng thái kết thúc, hủy riêng ID đó bằng `DELETE /fapi/v1/order` và truy vấn lại trạng thái.
+1. Query lại chính xác lệnh đó bằng `orderId` từ phản hồi đặt lệnh đã xác minh, hoặc bằng `origClientOrderId` nếu chưa nhận được `orderId`.
+2. Nếu chưa có trạng thái kết thúc, hủy riêng lệnh đó bằng `DELETE /fapi/v1/order` và truy vấn lại trạng thái. Khi có `orderId` do sàn cấp và đã được xác minh, dùng ID đó cho các thao tác tiếp theo.
 3. Không gửi lại lệnh đặt khi timeout/response bất thường. Nếu cần hủy sau timeout, chỉ dùng client ID vừa tạo. Không hủy toàn bộ lệnh hay đóng vị thế của người khác.
 4. Mong đợi `create_acknowledged: true`, `terminal_status: "CANCELED"`, `cleanup_confirmed: true`, `cancel_attempted: true`, `filled_qty: "0"`, và không cần xử lý thủ công. Mục đích kiểm kết nối và vòng đời lệnh, **không nhằm khớp lệnh**. Nếu sàn vô tình khớp một phần/toàn bộ lệnh ảo trong thời gian chờ, công cụ báo số lượng khớp, đánh dấu cần đối soát; không tự đặt thêm lệnh để đóng vị thế. Nếu truy vấn cuối xác nhận hủy nhưng bản thân phản hồi hủy bị mất, `cancel_acknowledged` là false; không nhầm với xác nhận hủy trực tiếp.
 
@@ -52,7 +52,7 @@ Chỉ cung cấp chính ID đã in ở bước trên. Lệnh khôi phục yêu c
 
 ## Bảo vệ và kiểm tra
 
-- Host HTTPS cố định, không proxy nhận từ môi trường, không redirect, không URL đầu vào. Danh sách endpoint và HTTP method khép kín, không có nạp/rút, chuyển tiền, thị trường thật hay lệnh thay đổi cài đặt tài khoản.
+- Host HTTPS cố định, không kế thừa proxy hay cấu hình ghi khóa phiên TLS từ môi trường, không redirect, không URL đầu vào. Danh sách endpoint và HTTP method khép kín, không có nạp/rút, chuyển tiền, thị trường thật hay lệnh thay đổi cài đặt tài khoản.
 - Không có chế độ gửi lệnh mặc định, không để khóa trong CI và không ghi request có chữ ký hoặc phản hồi tài khoản thô vào log. Không gửi lệnh MARKET. Không tự tạo khóa, không cần kết nối bot tự động.
 - Không thể cam kết lời bằng demo, càng không thể cam kết sinh lời thực tế. Dữ liệu, mức phí và cơ chế khớp trong demo có thể khác thực tế.
 
