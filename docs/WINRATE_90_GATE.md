@@ -68,3 +68,64 @@ mô tả thay z hai phía bằng z một phía; [Politis, block bootstrap thời
 nhấn mạnh phụ thuộc; [Bailey et al., backtest overfitting](https://escholarship.org/uc/item/4w1110bb).
 [CFTC: cảnh báo tuyên bố bot AI có tỷ lệ thắng hay lợi nhuận bảo đảm](https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/SITradingBots.html).
 Các nguồn không chứng minh ngưỡng thực nghiệm cho crypto trên một venue.
+
+## CLI sử dụng
+
+Dùng một sổ nghiên cứu cục bộ duy nhất, lưu plan và output riêng. Chọn
+khoảng UTC **trong tương lai** trước khi quan sát, ví dụ cấu trúc sau
+(đổi ngày trước khi đăng ký nếu ví dụ đã qua; sau đăng ký không sửa):
+
+```json
+{
+  "schema": 1, "strategy": "sma-8-24", "symbol": "BTCUSDT", "interval": "1h",
+  "start": "2027-02-01T00:00:00Z", "end": "2027-03-03T00:00:00Z",
+  "initial_cash": 10000, "allocation": 0.10, "fee_bps": 5, "slippage_bps": 5
+}
+```
+
+```sh
+python -m tradebot.winrate90_gate freeze --ledger run/research90.sqlite --manifest run/plan90.json
+# Sau khi kỳ đã kết thúc: file tương thích exact horizon + 30 nến warmup.
+python -m tradebot.winrate90_gate evaluate --ledger run/research90.sqlite \
+  --plan-id PLAN_ID_TRONG_KET_QUA --dataset run/prospective.json
+```
+
+Chỉ các quy tắc đã định nghĩa cố định SMA 8/24, trend-8, trend-20,
+reversal-5 được chạy; phiên bản classifier/exit mới phải được review và
+bổ sung riêng trước đăng ký, không dùng code tự khai hay parameter grid.
+Mã không thu thập dữ liệu. Khi xác thực provenance ngoài chương trình, một
+người độc lập cần đối chiếu bản đăng ký (đã công bố trước kỳ, giờ xác thực,
+hash mã/plan), nguồn và timestamps/funding, history của các lần thử kể cả
+không đạt. Ứng viên pass kỹ thuật vẫn không được auto-accept; program không
+cấp duyệt, không chứng minh đã kiểm independently. Không dùng synthetic/
+custom hoặc dữ liệu tùy chỉnh để kết luận thị trường.
+
+## Audit thực tế năm báo cáo lịch sử
+
+Dùng CLI audit đọc các JSON đã sinh từ #55, #56, #58, bao gồm cả ca âm/hòa,
+không rerun hoặc retune mô hình. Tổng **234/234 chặn, 0 pass**; 232/234
+không đạt 90% quan sát, 189/234 có dưới 100 vị thế đóng ngay cả trước khi
+kiểm nonterminal. Hai dòng đạt tỷ lệ điểm là cùng ca long-only tháng 12
+với hai mức phí, mỗi dòng chỉ có **1/1 vị thế**, không phải 100 quan sát.
+Không được dùng để chốt 90%, cả 234 thiếu prospective evidence.
+
+| Nguồn | Số dòng đã audit | Pass | Bị chặn |
+|---|---:|---:|---:|
+| [#55 exit](https://github.com/PhiHungVo00/trading-bot/pull/55) | 16 | 0 | 16 |
+| [#56 entry](https://github.com/PhiHungVo00/trading-bot/pull/56) | 20 | 0 | 20 |
+| [#58 diagnostics](https://github.com/PhiHungVo00/trading-bot/pull/58), gồm 2 cash và 16 benchmark | 198 | 0 | 198 |
+
+[Các dòng thực chứng + lý do chặn](research/winrate90/historical-audit.csv);
+[tóm tắt từng báo cáo, raw SHA-256 và số lần từng lý do](research/winrate90/historical-audit-summary.json).
+CSV không chứa dữ liệu nến gốc hoặc thông tin tài khoản; ô trống là null.
+SHA-256 JSON gốc audit: `52412463b7b6533f1ce7515d3478aff41880302305bc440e317f3e4277ed98e9`.
+CLI tái hiện:
+
+```sh
+python -m tradebot.winrate90_gate audit --report exit-1h.json --report exit-4h.json \
+  --report entry.json --report diagnostics-1h.json --report diagnostics-4h.json
+```
+
+Số liệu kiểm tra chỉ là summary lịch sử. Không suy diễn raw ledger, horizon
+độc lập, forced positions, block sensitivity hay cost replay proof từ
+summary. Không có kết quả prospective đạt gate hiện nay.
