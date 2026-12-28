@@ -4,7 +4,7 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.6 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.7 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
 Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
 
@@ -168,23 +168,19 @@ Nếu cần đánh giá tiếp, tách chi phí từng chiều; giữ cả giai �
 
 Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đã được kiểm bằng Chromium ở chiều rộng 320, 390 và 1280 px. Thử kích thước trình duyệt không tương đương cài ứng dụng lên điện thoại thật. Địa chỉ 127.0.0.1 trên Android trỏ tới điện thoại, không phải PC.
 
-Đã có gói Windows x64 và Android debug kiểm thử, không phải bản cửa hàng. Đợt V3 đã chạy E2E Windows và Android trên giả lập API 35; máy Android vật lý chưa kiểm. Chủ dự án đang đổi nhận diện mới, không hiểu ảnh V3 là bản đã duyệt. Trạm chủ phải còn chạy; không cung cấp hosting 24/7 hoặc bản iOS.
+Đã có gói Windows x64 và Android debug kiểm thử, không phải bản cửa hàng. Đợt V3 đã chạy E2E Windows và Android trên giả lập API 35; máy Android vật lý chưa kiểm. Chủ dự án chọn A Sương Mai; UI tích hợp chưa duyệt. Ảnh V3 là hồ sơ kiểm, không phải bản cuối. Trạm chủ phải còn chạy; không cung cấp hosting 24/7 hoặc bản iOS.
 
 ### Nhật ký hướng dẫn
 
 1.0  /  28.12.2026. Bổ sung bước chạy miễn phí, cấu hình, đọc dashboard, dữ liệu thử, cách dừng/khôi phục và giới hạn kiểm định.
 
-1.1  /  28.12.2026. Thêm hướng dẫn ví chung, cấu hình, điều phối và dashboard.
+1.1–1.2 / 28.12.2026. Ví chung, cấu hình, worker, nền tảng và kiểm định.
 
-1.2  /  28.12.2026. Bổ sung cách cài và điều khiển trên các nền tảng; xem mục 12 trở đi để biết giới hạn thực tế.
+1.3–1.4 / 28.12.2026. Strategy Lab, CI native, nghiên cứu lõi, nguồn tin.
 
-1.3 / 28.12.2026. Thêm Phòng thử chiến lược trên web, kiểm kết nối Binance Demo và bằng chứng sản phẩm có thể tải.
+1.5–1.6 / 28.12.2026. Tích hợp E2E, win rate, chi phí và nguồn spot độc lập.
 
-1.4 / 28.12.2026. Cập nhật gộp lõi nghiên cứu, kiểm E2E giả lập Android và hướng dẫn nguồn tin có kiểm chứng.
-
-1.5 / 28.12.2026. Thu tin tự động và E2E tích hợp.
-
-1.6 / 28.12.2026. Win rate, chi phí, nguồn spot độc lập, gate Android mới.
+1.7 / 28.12.2026. Chọn Sương Mai; gate Android tăng cường; nghiên cứu 90% đợt 2.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -576,13 +572,15 @@ Windows và web rộng cần dành chỗ cho biểu đồ, vị thế, số dư,
 
 Android ưu tiên một việc mỗi màn: xem vốn ảo và độ mới dữ liệu, xem chi tiết hoặc mở cài đặt. Nút cần nhãn dễ hiểu và dễ chạm; không dùng riêng màu xanh/đỏ để báo trạng thái. Kích thước web mô phỏng không thay thế việc thử ghép nối, USB và cảm ứng trên điện thoại thật.
 
-Robot nhỏ đội vương miện là hình V3 đã thử, bị chủ dự án yêu cầu thay. Concept SVG anime SD #46 cũng chưa được duyệt; đang nghiên cứu nét mới, không ghi là đã hoàn thiện, dùng ở các màn mới mà không che số liệu. Ảnh ở mục 14, 22 và sau đây là từ phần mềm đã chạy; ảnh giao diện cũ ở mục 3 và 11 dùng để đối chiếu. iOS chưa thuộc phạm vi.
+Robot nhỏ đội vương miện là hình V3 đã thử, được yêu cầu thay. Concept SVG SD #46 cũng bị từ chối. Lúc 18:44 ngày 28/12, chủ dự án đã chọn hướng A Sương Mai với raster nguyên bản nền trong suốt ở #49 (b1edb02d). Đây là phê duyệt hướng nhân vật, không phải phê duyệt toàn bộ giao diện. Ảnh minh họa cũ giữ để đối chiếu, chưa thay bằng ảnh app mới khi không có QA.
 
 Quy tắc bàn giao: thay đổi chức năng cần qua kiểm thử đầu-cuối (E2E) trên luồng thật trước khi gộp. Ảnh chứng minh màn chạy được, không chứng minh mọi luồng đã hoàn tất, đã được chủ dự án duyệt hoặc đã phát hành. Bộ thu, màn tin và E2E cục bộ đã có minh chứng tại các nhánh; tình trạng tin thật, UI và tích hợp cuối đọc ở mục 27–31.
 
 Đọc tiếp: [Video và hình đã quay của giao diện trước](https://github.com/PhiHungVo00/trading-bot/tree/52791f7e2c62deb20f473b108b8562a1edb6d3ff/docs/qa/walkthrough)
 
-Đọc tiếp: [Hai hướng bố cục nghiên cứu, chưa có tranh và chưa duyệt](https://github.com/PhiHungVo00/trading-bot/pull/49)
+Đọc tiếp: [Nhân vật A Sương Mai đã chọn, PNG gốc đúng phiên bản](https://github.com/PhiHungVo00/trading-bot/blob/b1edb02dff2400932d87df78e9b678aa00e2fd5e/docs/qa/vcb-anime-art-direction/suong-mai-master.png)
+
+Đọc tiếp: [Cổng kiểm riêng Sương Mai trước gộp, còn nháp](https://github.com/PhiHungVo00/trading-bot/pull/64)
 
 ## Sổ trên màn rộng: đọc vốn, giá và vị thế
 
@@ -746,7 +744,7 @@ Kỳ vọng mỗi lần đóng ≈ xác suất thắng × mức thắng trung b�
 
 Các khoảng Wilson chỉ là tham khảo với giả định lần giao dịch độc lập; moving-block bootstrap giữ cụm theo thứ tự nhưng không phải khoảng dự báo tương lai. Dữ liệu đã xem không phải holdout mới. Giữ nguyên kết quả xấu, không thử nhiều cấu hình rồi chỉ công bố cấu hình đẹp.
 
-Mốc chấp nhận mới do chủ dự án yêu cầu là 90% thắng; chưa đạt và không phải bảo đảm. Các nhánh nghiên cứu tiếp theo xét ngưỡng chọn lọc, chế độ thị trường và cổng kiểm nghiêm: tối thiểu 100 lần đóng trên tập thực sự chưa xem, ròng dương sau stress chi phí, không thanh lý. Không tự kích hoạt hoặc gọi 90% từ vài lần thắng.
+Mốc chấp nhận 90% thắng chưa đạt, không phải bảo đảm. Ba nghiên cứu tiếp theo #60–62 đã chạy trên dữ liệu đã biết và không ca nào đủ chuẩn; xem mục 36–37. Không tự kích hoạt hoặc gọi 90% từ vài lần thắng.
 
 Đọc tiếp: [Báo cáo, toàn bộ bảng số và nguồn nghiên cứu](https://github.com/PhiHungVo00/trading-bot/pull/58)
 
@@ -800,19 +798,67 @@ Cổng này không thử smartphone vật lý, VPN thật, thu nguồn RSS ngoà
 
 Đọc tiếp: [Browser E2E #54](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633331)
 
-Đọc tiếp: [Windows portable thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043711240)
+Đọc tiếp: [Windows portable thử nghiệm (8cd9512)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52281299011/artifacts/18044587071)
 
-Đọc tiếp: [APK debug thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043746197)
+Đọc tiếp: [APK debug thử nghiệm (8cd9512)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52281299011/artifacts/18044876334)
 
-Đọc tiếp: [Ảnh/video Android giả lập](https://github.com/PhiHungVo00/trading-bot/actions/runs/52279633238/artifacts/18043318375)
+Đọc tiếp: [Ảnh/video Android giả lập (8cd9512)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52281299011/artifacts/18043268352)
 
-Đợt củng cố bằng chứng 8cd9512a và video tập trung mới đang kiểm; không sử dụng thay các run dcbf7166 đã xác minh.
+Gate tăng cường #54 exact 8cd9512 cũng xanh 4/4 paper-apps, core và browser độc lập. Đã xác minh tải biểu đồ, ghép nối và logout thật. Đây là bằng chứng mới đúng bản giao diện trước khi Sương Mai tích hợp, không thay cổng kiểm riêng UI mới.
+
+Đọc tiếp: [Gate tăng cường 8cd9512](https://github.com/PhiHungVo00/trading-bot/actions/runs/52281299011)
+
+Đọc tiếp: [Clip Android cập nhật](https://github.com/PhiHungVo00/trading-bot/pull/52)
+
+## Lọc theo độ tin cậy và chế độ thị trường
+
+Đợt nghiên cứu 90% thứ hai dùng quy tắc khóa trước, trên hai tập lịch sử BTC futures đã xem. Không tự chỉnh ngưỡng sau kết quả. Không có dữ liệu độc lập mới. Tất cả các nhánh vẫn riêng, không kích hoạt bot hoặc giao dịch thật.
+
+### Độ tin cậy chọn lọc (#60): khi không đủ chứng cứ thì không giao dịch
+
+| Kiểm trước chi phí / độ tin cậy | Kết quả |
+|---|---|
+| Baseline 1h không lọc | 18/43 = 41,86%, +1,622% ròng; stress 16/43, +1,188%. |
+| Cả bốn ứng viên chọn lọc | 0 lần đóng trên 43 epoch 1h và 4 epoch 4h; win rate không xác định, lợi nhuận 0%, coverage 0%. |
+| Hỗ trợ của mẫu | Bin calibration cao nhất 37,5% ở 1h; 4h thiếu mẫu. Không được chọn tín hiệu. |
+
+### Chế độ và xác nhận nhiều chỉ báo (#61): 0/20 ca đạt
+
+| Mẫu 1h hoặc 4h | Quan sát mô phỏng sau chi phí |
+|---|---|
+| SMA đối chiếu 1h | 113 nonterminal đóng, 30,09% thắng, +0,716%. |
+| Trend theo regime / xác nhận kép | 52/32 nonterminal đóng; 25%/28,13% thắng, −0,715%/−0,215%. |
+| Regime-switch 1h | 533 nonterminal, 34,52%, −6,391%; chi phí ×2 dừng drawdown ở −9,961%. |
+| Hai biến thể 4h | 1 trên 1 thắng, coverage 1,19%, Wilson lower 26,99%. Mẫu thiếu, không kết luận 100%. |
+
+Cổng full yêu cầu thanh khoản/chi phí có bằng chứng; thiếu depth/spread thì đứng ngoài. Thử chỉ giá mang tính giả định, không tín hiệu hợp lệ. Cả #60 và #61 đã kiểm CI/security, không chứng minh hiệu suất tương lai.
+
+Đọc tiếp: [Đủ ca chọn lọc và phương pháp](https://github.com/PhiHungVo00/trading-bot/pull/60)
+
+Đọc tiếp: [Đủ 20 ca regime/ensemble và phương pháp](https://github.com/PhiHungVo00/trading-bot/pull/61)
+
+## Cổng 90% nghiêm: điều kiện, không phải lời hứa
+
+PR #62 đã ghi protocol trước khi chạy. Audit lại 234 dòng kết quả từ #55, #56, #58: tất cả bị chặn, 232 dưới 90%; hai dòng apparent 100% đều là một giao dịch thắng của cùng long-only với hai mức phí. 189/234 dưới 100 lần đóng ngay cả trước loại vị thế terminal. Mẫu 1/1 hay 9/10 không đủ.
+
+| Cổng kiểm | Yêu cầu khóa trước cho cả cơ sở và stress chi phí ×2 |
+|---|---|
+| Mẫu và kết quả | ≥100 vị thế đã đóng không-terminal mỗi nhánh, ≥90% tỷ lệ thắng quan sát (hòa vẫn trong mẫu số), net return và kỳ vọng sau phí dương. Không bỏ lỗ/vị thế cuối. |
+| Độ không chắc chắn | Wilson lower một phía tham chiếu ≥85%; block 5/10 p05 thắng ≥80%, expectancy dương. Đây là phân tích nhạy, không dự báo xác suất tương lai. |
+| Rủi ro và độ phủ | DD ≤10%, leverage 1×, allocation ≤10%, gross-mark/equity proxy ≤20%, exposure coverage ≥10% bar; 0 thanh lý/halt. Không martingale/grid. |
+| Tách khỏi tối ưu | Một quy tắc allowlist/plan, cửa sổ tương lai ≥30 ngày, hash dữ liệu, engine/protocol, không chồng lấn, SQLite one-use. Chỉ người giữ dữ liệu độc lập xác nhận unseen/provenance sau chạy. |
+
+Ví dụ 90/100 vẫn có thể âm; Wilson một phía chỉ khoảng 83,96%, chưa đạt floor85. Gate không tự chấp nhận hay đổi config đang chạy; kết quả qua vẫn chỉ đủ gửi review. Chưa có dữ liệu prospective đủ điều kiện. Không có bằng chứng đạt 90%.
+
+Đọc tiếp: [Giao thức khóa, toàn bộ 234 dòng audit và kiểm thử](https://github.com/PhiHungVo00/trading-bot/pull/62)
+
+Đọc tiếp: [Video 72,2 giây, stdout thực của ba nghiên cứu](https://github.com/PhiHungVo00/trading-bot/pull/63)
 
 ## Bản bàn giao để người khác tiếp tục không trùng việc
 
 Bảng PR, mốc CI, file ảnh/video, gói tải thử và vấn đề còn mở được giữ cạnh sổ tay. Các gói #33 đã dùng trên emulator để kiểm chức năng, chưa có bản phát hành cửa hàng, chưa thử điện thoại vật lý hoặc VPN.
 
-Lõi nghiên cứu ở main. Không chọn lại UI bị từ chối hoặc dùng giá dựng làm thành tích. Gate #50 đã qua trên tổ hợp offline; gate #54 mới nhất đã đạt đủ native trên nhánh phụ thuộc #48, xem mục 35. Mẫu thực thi nghiên cứu #55–58 còn là PR riêng, không tự gộp hoặc kích hoạt.
+Lõi nghiên cứu đang ở main; #55–62 là các PR nghiên cứu riêng, chưa auto-activate/gộp. Gate #54 exact 8cd9512 xanh trên bản trước, mục 35. Chủ dự án chọn A Sương Mai, chưa duyệt app tích hợp. Không lấy kết quả kiểm cũ thay chứng cứ UI mới, không dùng giá dựng làm thành tích.
 
 ### Ưu tiên bàn giao
 
@@ -842,5 +888,7 @@ Lõi nghiên cứu ở main. Không chọn lại UI bị từ chối hoặc dùn
 
 Đọc tiếp: [Video năm tab và tùy chọn News #48](https://github.com/PhiHungVo00/trading-bot/pull/53)
 
-Đọc tiếp: [Video nghiên cứu #59 và bảng PR tiếp tục](https://github.com/PhiHungVo00/trading-bot/pull/59)
+Đọc tiếp: [Video kiểm định 90% đợt 2](https://github.com/PhiHungVo00/trading-bot/pull/63)
+
+Đọc tiếp: [Catalog nghiên cứu chỉ đọc đang tích hợp, chưa là màn hoàn chỉnh](https://github.com/PhiHungVo00/trading-bot/pull/65)
 
