@@ -15,9 +15,9 @@
   --peach: #fff4eb;
   --line: #e1d6e7;
   --control-line: #93849e;
-  --good: #216242;
+  --good: #246b50;
   --mint: #e7f4ec;
-  --danger: #942d48;
+  --danger: #a33b52;
   --red: #fbe9ee;
   --caution: #744418;
   --amber: #fff0dd;
@@ -120,6 +120,7 @@ html body.paper-app-mounted > header :is(.langBtn, .badge, .pill) {
   color: var(--accent-text);
   border-color: var(--control-line);
 }
+header .paper-mount-logo:not([src="/art/suong-mai-avatar.webp"]) { display: none }
 html #paper-app-nav { background: var(--surface); border-color: var(--line) }
 html #paper-app-nav .paper-app-link { color: var(--muted) }
 html #paper-app-nav .paper-app-link[aria-current=page] { background: var(--wash); color: var(--accent-text) }
@@ -129,6 +130,18 @@ html #paper-app-nav a:focus-visible { outline-color: var(--accent) }
   .studio-intro { padding: 17px 14px; margin-bottom: 12px }
   .studio-intro p { font-size: 13px }
   .panel { padding: 14px; margin-bottom: 10px }
+}
+
+@media (min-width: 1024px) {
+  /* The paired shell supplies this avatar when the shared artwork is installed. */
+  body.paper-app-mounted:has(.paper-mount-logo[src="/art/suong-mai-avatar.webp"]) .studio-intro {
+    min-height: 132px;
+    padding-inline-end: 155px;
+    background-image: url("/art/suong-mai-hero.webp"), linear-gradient(105deg, var(--peach), var(--wash));
+    background-repeat: no-repeat;
+    background-position: right 22px center, center;
+    background-size: auto 115px, cover;
+  }
 }
 @media (prefers-contrast: more) {
   :root, :root.dark { --line: var(--control-line); --muted: var(--ink) }
@@ -153,6 +166,7 @@ html #paper-app-nav a:focus-visible { outline-color: var(--accent) }
 }
 .fresh { background: var(--mint); color: var(--good); font-size: 13px }
 .fresh::before { content: ""; flex: 0 0 8px; height: 8px; border-radius: 50%; background: currentColor }
+.tag.green { background: var(--mint); color: var(--good) }
 .caution, .tag.amber { background: var(--amber); color: var(--caution) }
 .bad, .tag.red { background: var(--red); color: var(--danger) }
 .neutral, .tag.gray { background: var(--bg); color: var(--muted) }
@@ -225,9 +239,23 @@ function show(){
  $('freshness').textContent=snapshot.generated_at?tr('Ảnh chụp nguồn:')+' '+stamp(snapshot.generated_at):tr('Chưa có ảnh chụp nguồn hợp lệ.');
  $('count').textContent=String(snapshot.items.length)+' '+tr('mục');
  $('age').textContent=age(snapshot.age_seconds);
- const sourceBox=$('sources');const openSources=new Set([...sourceBox.querySelectorAll('details[open]')].map(item=>item.dataset.source));sourceBox.replaceChildren();
+ const sourceBox=$('sources'), focusedSource=document.activeElement.closest('.source-card')?.dataset.source;
+ const openSources=new Set([...sourceBox.querySelectorAll('details[open]')].map(item=>item.dataset.source));
+ sourceBox.replaceChildren();
  const publisherNames={fed:'Federal Reserve',sec:'SEC',kraken:'Kraken'};
- for(const pub of snapshot.sources||[]){const status=({ok:'Đã đọc',partial:'Một phần',stale:'Cũ',error:'Lỗi',offline:'Ngoại tuyến'})[pub.status];const badge=el('span',(publisherNames[pub.source]||pub.source)+' · '+tr(status),'tag '+(pub.status==='error'?'red':pub.status==='ok'?'':'amber'));const detail=el('details',undefined,'source-card'), summary=el('summary');summary.append(badge);detail.append(summary,el('p',tr('Lần thành công:')+' '+stamp(pub.last_success)+' · '+pub.accepted+' '+tr('nhận')+', '+pub.rejected+' '+tr('bỏ'),'sourceDetail'));detail.open=openSources.has(pub.source);detail.dataset.source=pub.source;sourceBox.append(detail)}
+ for(const pub of snapshot.sources||[]){
+  const status=({ok:'Đã đọc',partial:'Một phần',stale:'Cũ',error:'Lỗi',offline:'Ngoại tuyến'})[pub.status];
+  const tone=pub.status==='ok'?'green':pub.status==='error'?'red':'amber';
+  const badge=el('span',(publisherNames[pub.source]||pub.source)+' · '+tr(status),'tag '+tone);
+  const detail=el('details',undefined,'source-card'), summary=el('summary');
+  summary.append(badge);
+  const info=tr('Lần thành công:')+' '+stamp(pub.last_success)+' · '+pub.accepted+' '+tr('nhận')+', '+pub.rejected+' '+tr('bỏ');
+  detail.append(summary,el('p',info));
+  detail.open=openSources.has(pub.source);
+  detail.dataset.source=pub.source;
+  sourceBox.append(detail);
+  if(pub.source===focusedSource)summary.focus({preventScroll:true});
+ }
  const context=snapshot.event_context;
  $('riskState').textContent=tr(({ok:'Đã nạp',offline:'Chưa nạp',stale:'Dữ liệu cũ',partial:'Thiếu một phần',synthetic:'Mẫu kiểm thử',unverified:'Chưa xác minh',error:'Lỗi'})[context.state]||'Chưa rõ')+(context.symbol?' · '+context.symbol:'');
  $('statusNote').textContent=tr('Đọc tệp mỗi 30 giây, không tự lấy tin từ mạng.')+' '+tr(snapshot.state==='ok'?'Đã đọc thành công ảnh chụp gần đây; không bảo đảm nguồn cập nhật theo thời gian thực.':snapshot.state==='stale'?'Nguồn cũ: không coi đây là tin hiện tại.':snapshot.state==='partial'?'Nguồn báo thiếu một phần; không coi danh sách là đầy đủ.':'Nguồn không sẵn sàng; bộ thu có thể bị lỗi mạng. Không tạo tin thay thế.');
