@@ -12,6 +12,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--browser", required=True, help="installed Chromium executable")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--axe", type=Path, help="optional local axe.min.js for accessibility checks")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with create_server(port=0) as server, sync_playwright() as p:
@@ -20,7 +21,7 @@ def main():
         browser = p.chromium.launch(executable_path=args.browser, headless=True)
         try:
             for width in (320,390,1280):
-                page = browser.new_page(viewport={"width":width,"height":900}, accept_downloads=True)
+                page = browser.new_page(viewport={"width":width,"height":900}, accept_downloads=True, bypass_csp=bool(args.axe))
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -28,6 +29,14 @@ def main():
                 page.wait_for_function("!document.querySelector('#run').disabled")
                 assert page.locator("[data-key=leverage]").input_value()=="1"
                 assert page.locator("[data-key=allocation]").input_value()=="10"
+                page.locator("#lang").click()
+                assert page.locator("h1").inner_text()=="Compare strategies"
+                assert "Virtual capital" in page.locator("#settings").inner_text()
+                if args.axe:
+                    page.add_script_tag(path=str(args.axe))
+                    assert not page.evaluate("async()=> (await axe.run()).violations")
+                page.locator("#lang").click()
+                assert page.locator("h1").inner_text()=="So sánh chiến lược"
                 page.screenshot(path=str(args.out/f"strategy-lab-setup-{width}.png"),full_page=True)
                 page.screenshot(path=str(args.out/f"strategy-lab-setup-viewport-{width}.png"))
                 page.locator("[data-key=leverage]").fill("3")
@@ -41,6 +50,15 @@ def main():
                 page.locator("#cards article").first.wait_for()
                 assert page.locator("#cards article").count() == 2
                 assert page.locator("#chart path").count() == 2
+                page.locator("#lang").click()
+                assert "Final equity" in page.locator("#cards").inner_text()
+                assert "SYNTHETIC DATA" in page.locator("#runInfo").inner_text()
+                if args.axe:
+                    assert not page.evaluate("async()=> (await axe.run()).violations")
+                page.locator("#lang").click()
+                assert "Vốn cuối" in page.locator("#cards").inner_text()
+                if args.axe:
+                    assert not page.evaluate("async()=> (await axe.run()).violations")
                 assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
                 page.screenshot(path=str(args.out/f"strategy-lab-{width}.png"), full_page=True)
                 page.screenshot(path=str(args.out/f"strategy-lab-result-viewport-{width}.png"))
