@@ -23,7 +23,16 @@ from pathlib import Path
 import runpy
 import sys
 
+MASCOT_FILES = {'suong-mai-avatar.webp', 'suong-mai-hero.webp'}
+
 def guard(event, args):
+    if event == 'open' and os.environ.get('E2E_MISSING_MASCOT') == '1':
+        filename = args[0]
+        if isinstance(filename, (str, bytes)):
+            path = Path(os.fsdecode(filename))
+            if path.parent.parts[-2:] == ('tradebot', 'resources') and path.name in MASCOT_FILES:
+                raise FileNotFoundError('Sương Mai asset omitted by the installed-artifact test')
+
     if event == 'socket.connect':
         address = args[1]
         host = address[0] if isinstance(address, tuple) else None
@@ -159,7 +168,7 @@ def launch(installed, tmp_path):
     python, root, env = installed
 
     @contextmanager
-    def server(module, *args, path="/"):
+    def server(module, *args, path="/", missing_mascot=False):
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
             port = probe.getsockname()[1]
@@ -176,7 +185,8 @@ def launch(installed, tmp_path):
             process = subprocess.Popen(
                 [python, "-I", "-c", SERVER_BOOTSTRAP, module, *args, "--port", str(port)],
                 cwd=root, env={**env, "E2E_EXTERNAL": str(egress), "E2E_PAIR_TIME": str(clock),
-                     "E2E_FEED_MODE": str(feed_mode), "E2E_FEED_TIME": str(feed_time)},
+                     "E2E_FEED_MODE": str(feed_mode), "E2E_FEED_TIME": str(feed_time),
+                     "E2E_MISSING_MASCOT": str(int(missing_mascot))},
                 stdout=output, stderr=output,
             )
             try:
