@@ -66,6 +66,7 @@ def parser():
             q.add_argument("--cycles", type=int, default=0, help="0 = until interrupted, otherwise number of polls")
         if name == "dashboard":
             q.add_argument("--port", type=int, default=8765)
+            q.add_argument("--futures-db", type=Path, help="view an existing paper futures ledger, read-only")
     q = cmd.add_parser("fetch", help="download public market candles to a new CSV (no account)")
     _market_args(q)
     q.add_argument("--out", type=Path, required=True)
@@ -95,6 +96,14 @@ def _report(result, emit_json):
 
 
 def _execute(a):
+    if a.cmd == "dashboard" and a.futures_db is not None:
+        from .futures_dashboard import serve_futures_dashboard
+        if a.csv is not None:
+            raise ValueError("--futures-db cannot be combined with --csv")
+        if not 1 <= a.port <= 65535:
+            raise ValueError("invalid port")
+        serve_futures_dashboard(a.futures_db, host="127.0.0.1", port=a.port)
+        return
     if a.cmd == "futures":
         if a.futures_mode in ("watch", "status", "halt", "resume"):
             from .futures_watch_cli import execute
