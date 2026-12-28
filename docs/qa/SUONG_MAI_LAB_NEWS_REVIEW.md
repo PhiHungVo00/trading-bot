@@ -138,3 +138,34 @@ changes made by reviewer.
 Final composition must include this fix or equivalent, mounted artwork,
 shared auth/navigation, catalog adapter and applicable real-browser
 checks; standalone recheck is not the final paired acceptance.
+
+## Interim paired composition: 3167a8a
+
+Real paired browser flow reviewed in independently cloned local stack
+`3167a8a2399571c9831b24c38cf320d148953e20`, tree
+`813dc556f7cbb47a571e5424d0b7cb0036fe683f` (before final dashboard
+artwork/catalog UI integration). Ephemeral isolated paper state and
+pairing code, no credentials or pairing codes in evidence. This is a
+genuine HTTP controller mount and not an injected response.
+
+At all three widths 320×640, 390×844, 1280×800:
+- Paired Lab futures default 1x/10% allocation, bilingual EN/VI content,
+  no-selection error visible/unobstructed with first checkbox focus.
+  Cash-only replay real response has wins/closed `0 / 0`,
+  `win_rate: null`, equity 10,000, 0% return; UI shows an em dash,
+  not 100% or 0% wins. Download JSON parsed exactly equals HTTP body.
+  Keyboard success focuses resultHeading.
+- Shared five-tab targets unobstructed: mobile min 59×65 (320) and
+  73×65 (390), desktop 160×48. No horizontal overflow, axe WCAG A/AA
+  violations, browser JS errors or attempted external page requests.
+- Navigating to News retains EN, toggles to VI; actual collector error
+  remains unavailable and zero headlines. Publisher-focused summary
+  stays open and focused after actual refresh.
+- Desktop shared hero background mounted; compact phone layout leaves
+  hero art out rather than crowd the content. Logout revokes Lab
+  catalogue access (HTTP 401).
+
+[Interim paired evidence](suong-mai-paired-interim-results.json) is
+explicitly not approval of the final composed layout or archive. The
+research API and user-facing report disclosure were not yet in this
+tree. Repeat on exact final integrated candidate.
