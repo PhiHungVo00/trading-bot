@@ -33,6 +33,31 @@ toàn bộ test kèm đo branch; JSON lưu 7 ngày. Kết quả mô phỏng ho�
 sàn demo không phải lợi nhuận thật và không phải xác nhận bot đã được triển
 khai.
 
+## Kiểm tra smoke trên Windows
+
+Job `windows-smoke` của `paper-trading-ci` chạy trên runner GitHub-hosted tiêu
+chuẩn `windows-2025` (x64, miễn phí cho repo công khai) với Python 3.12. Job
+build wheel từ mã nguồn của lần chạy, cài wheel vào môi trường ảo mới ngoài thư
+mục dự án, rồi gọi `tradebot.exe` để kiểm tra CLI và dữ liệu demo đi kèm.
+
+- Dashboard chỉ đọc chạy qua HTTP trên `127.0.0.1`. Smoke kiểm tra HTML, JSON,
+  phản hồi HEAD, từ chối POST và từ chối Host ngoài loopback.
+- Các tiến trình độc lập mở lại sổ SQLite. Chạy lại cùng nến tổng hợp giữ
+  nguyên số khớp và vốn cuối kỳ. Kiểm tra cũng xác nhận trạng thái dừng còn
+  sau khi khởi động lại và `watch` không ghi trùng khớp khi phát lại nến.
+- Smoke chỉ dùng dữ liệu tổng hợp và HTTP loopback. Không cần khóa sàn hay
+  tài khoản. Phạm vi Windows là wheel Python x64 trên 3.12; kiểm thử trình
+  duyệt, installer và ứng dụng Android nằm ngoài phạm vi job này.
+
+Sau khi cài các công cụ từ `requirements/ci.lock.txt`, có thể lặp lại trên
+Windows PowerShell từ bản checkout sạch:
+
+```powershell
+python -m build --wheel --no-isolation
+$wheel = Get-ChildItem -LiteralPath dist -File -Filter '*.whl'
+python scripts/smoke_operational.py $wheel.FullName
+```
+
 ## Khóa các công cụ phát triển
 
 Runtime hiện không yêu cầu thư viện Python bên thứ ba. CI, kiểm thử và build

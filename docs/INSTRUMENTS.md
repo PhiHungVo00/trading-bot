@@ -46,8 +46,8 @@ btc.require_same_rules(fetch_instrument("BTCUSDT"))
 - `InstrumentRules` chứa Decimal bất biến gồm tick và biên giá, bước/số lượng
   min/max của LOT_SIZE, bước/số lượng min/max riêng của MARKET_LOT_SIZE và
   MIN_NOTIONAL theo USDT. Không dùng pricePrecision thay tick hoặc
-  quantityPrecision thay step. Không chuyển đổi số float hoặc làm tròn giá trị
-  đầu vào. Khi kiểm lệnh LIMIT, kiểm khoảng giá và lưới bước
+  quantityPrecision thay step. Hàm kiểm tra nhận giá trị thập phân chính xác.
+  Khi kiểm lệnh LIMIT, kiểm khoảng giá và lưới bước
   `(price - minPrice) % tickSize == 0`; LOT_SIZE tương tự với gốc minQty.
   Với lệnh giả định MARKET chỉ dùng MARKET_LOT_SIZE và mark cho min-notional.
   Mark không phải một giá đặt lệnh nên không bị ép theo tick.
@@ -79,8 +79,10 @@ Không thể lấy metadata hiện tại rồi suy ra quy tắc hiệu lực t�
 lịch sử. Việc hỗ trợ các trường trên không đủ để đảm bảo lệnh hợp lệ trong
 thực tế: chưa bao phủ PERCENT_PRICE, price protection, kiểm soát vị thế,
 maintenance-margin tiers, đòn bẩy tài khoản, dynamic restrictions, độ trễ,
-khối lượng tại sổ lệnh và phí riêng. Engine paper hiện hữu chưa được sửa để
-tự dùng quy tắc này. Không coi kiểm cú pháp/static filters là bằng chứng
+khối lượng tại sổ lệnh và phí riêng. Có thể truyền snapshot vào [hàm ước tính
+khớp lệnh từ sổ lệnh](ORDERBOOK.md#optional-usd-m-market-rules) để kiểm quy tắc
+MARKET và bật làm tròn số lượng xuống. Engine paper theo nến vẫn chạy độc lập.
+Không coi kiểm cú pháp/static filters là bằng chứng
 khớp lệnh; không có bảo đảm lợi nhuận hay an toàn khi dùng tiền thật.
 
 Nguồn: [Binance Exchange Information](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data),

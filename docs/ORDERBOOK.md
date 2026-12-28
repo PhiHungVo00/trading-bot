@@ -103,15 +103,53 @@ only the filled amount, fees are shown separately, and no later quote may be
 used for an earlier decision. A user-selected `liquidity_fraction` can reduce
 assumed visible quantity, but is a sensitivity setting, not a calibrated
 probability. Estimated fee bps is provided by the caller, NOT fetched from an
-account. Account balances, leverage/margin, contract rules, quantity/tick
-rounding, liquidation, latency, hidden liquidity, queue position, market
-impact/replenishment and venue-specific rejection rules are NOT modeled here.
+account. The depth-only call uses the requested quantity directly. The optional static
+checks below require an instrument observation and a mark. Account balances,
+leverage/margin, liquidation, latency, hidden liquidity, queue position, market
+impact/replenishment and dynamic venue rejection rules are outside this model.
 No maker fill-on-touch assumption is included. Repeatedly estimating the same
 snapshot is independent, not cumulative capacity consumed by a paper account.
 Never substitute these hypothetical estimates for actual executions or use the
 module to bypass account permissions. Public market-data API behavior and
 sandbox support change over time. A demo account's fills are also not evidence
 of production fills or profitability.
+
+### Optional USD-M market rules
+
+Pass an immutable [instrument snapshot](INSTRUMENTS.md) and a caller-observed
+mark price for the same symbol to enable the checks. Use the original UTC
+receipt timestamp of the mark. The mark must have been available by the
+decision and observed within `max_age_ms`. The caller supplies the mark's source,
+symbol match and receipt time. The estimator checks the supplied timestamp.
+The instrument observation must
+also have been available by the decision and match the quote's listing.
+
+```python
+def estimate_checked(quote, instrument, mark_price, mark_observed_ms, decision_ms):
+    return estimate_taker_fill(
+        quote, "buy", "0.005", decision_ms=decision_ms,
+        instrument=instrument, mark_price=mark_price,
+        mark_observed_ms=mark_observed_ms, round_quantity=True,
+    )
+```
+
+The estimator checks MARKET_LOT_SIZE and the order's minimum notional at the
+mark. It checks both sides of depth against PRICE_FILTER and retains the
+observed execution prices. The market mark and computed VWAP may be off-tick.
+The default rejects an off-grid size. With `round_quantity=True`, the estimator
+floors an in-range size to the market lot grid anchored at the reported minimum
+and checks minimum notional on the resulting size. Below-minimum and above-maximum
+requests are rejected in both modes. A partial execution can be smaller than
+the minimum order size. `requested` is the original size, `remaining` includes
+any discarded size, and `complete` means the entire original size was estimated
+to fill. `market_check` records the admitted size, the caller's mark and its
+observation time, and the instrument snapshot with its provenance and version
+digests. The estimate keeps its separate depth provenance and update ID.
+
+Use recorded inputs for offline replay. A current exchangeInfo response gives
+rules as observed when retrieved. It cannot establish the rules at an earlier
+decision, and the supplied payload and mark retain their caller-supplied
+provenance. These market checks apply only to the depth estimator.
 
 See official documentation:
 - [Binance USD-M REST market data (Order Book)](https://developers.binance.com/en/docs/catalog/core-trading-derivatives-trading-usd-s-m-futures/api/rest-api/market-data#order-book)
