@@ -22,6 +22,9 @@ on:
       - "tradebot/*dashboard.py"
       - "tradebot/resources/**"
       - "apps/**"
+      - "scripts/acceptance/acceptance.py"
+      - "scripts/acceptance/suong_mai.py"
+      - ".github/workflows/product-browser-e2e.yml"
 
 permissions:
   contents: read
@@ -119,7 +122,8 @@ jobs:
           python -m pytest -q scripts/acceptance/acceptance.py::test_installed_wheel_and_persistent_paper \
             --wheel "${baseline[0]}" --junitxml "$RUNNER_TEMP/e2e-evidence/baseline.xml" || base_status=$?
           product_status=0
-          python -m pytest -q scripts/acceptance/acceptance.py \
+          export SUONG_MAI_EVIDENCE="$RUNNER_TEMP/e2e-evidence"
+          python -m pytest -q scripts/acceptance/acceptance.py scripts/acceptance/suong_mai.py \
             --wheel "${candidate[0]}" --axe "$RUNNER_TEMP/acceptance-axe.min.js" \
             --junitxml "$RUNNER_TEMP/e2e-evidence/candidate.xml" || product_status=$?
           test "$base_status" -eq 0 && test "$product_status" -eq 0
