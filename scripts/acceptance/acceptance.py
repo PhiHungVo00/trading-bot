@@ -544,17 +544,70 @@ def test_result_accessibility(size, view, launch, open_page, tmp_path, pytestcon
         axe(page,pytestconfig)
 
 
+def sample_theme_contrast(page):
+    # Record the actual computed colors across the user-triggered theme
+    # switch. Endpoints can both pass while an interpolated frame is illegible.
+    page.evaluate("""() => {
+        const label = document.querySelector('span[data-t=bot]');
+        const button = label.closest('button[data-tab=bot]');
+        const sample = () => ({
+            foreground: getComputedStyle(label).color,
+            background: getComputedStyle(button).backgroundColor
+        });
+        const frames = [sample()];
+        window.qaThemeFrames = new Promise(resolve => {
+            document.querySelector('#theme').addEventListener('click', () => {
+                frames.push(sample());
+                const next = () => {
+                    frames.push(sample());
+                    if (frames.length < 16) requestAnimationFrame(next);
+                    else resolve(frames);
+                };
+                requestAnimationFrame(next);
+            }, {once: true});
+        });
+    }""")
+
+
+def assert_theme_contrast(page):
+    def luminance(color):
+        match = re.fullmatch(r"rgba?\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)(?:,\s*1(?:\.0+)?)?\)", color)
+        assert match, f"Expected opaque computed RGB, got {color}"
+        linear = []
+        for component in match.groups():
+            x = float(component) / 255
+            linear.append(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4)
+        return sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+    frames = page.evaluate("window.qaThemeFrames")
+    assert len(frames) == 16
+    for frame in frames:
+        a, b = sorted((luminance(frame["foreground"]), luminance(frame["background"])))
+        frame["ratio"] = (b + 0.05) / (a + 0.05)
+    assert min(f["ratio"] for f in frames) >= 4.5, frames
+
+
 @pytest.mark.parametrize("size", SIZES)
 def test_controller_theme_persistence(size, launch, open_page, tmp_path, pytestconfig):
     with launch("tradebot.paper_control","--root",str(tmp_path/"theme-state")) as (origin,log,_), open_page(origin,size) as page:
         page.goto(origin)
         pair(page,origin,log)
+        sample_theme_contrast(page)
         activate(page,"#theme")
         expect(page.locator("html")).to_have_class(re.compile(r"\bdark\b"))
+        assert page.evaluate("localStorage.getItem('paper-look')") == "dark"
+        # Do not wait for animation end before checking axe.
         axe(page,pytestconfig)
+        assert_theme_contrast(page)
         page.reload()
         expect(page.locator("#session")).to_be_visible()
         expect(page.locator("html")).to_have_class(re.compile(r"\bdark\b"))
+        assert page.evaluate("localStorage.getItem('paper-look')") == "dark"
         measure(page,size[0],["#start","#refresh","#lang","#theme"])
+        axe(page,pytestconfig)
+        sample_theme_contrast(page)
         activate(page,"#theme")
         expect(page.locator("html")).not_to_have_class(re.compile(r"\bdark\b"))
+        assert page.evaluate("localStorage.getItem('paper-look')") == "light"
+        axe(page,pytestconfig)
+        assert_theme_contrast(page)
