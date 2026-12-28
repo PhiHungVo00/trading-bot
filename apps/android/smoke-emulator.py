@@ -147,7 +147,7 @@ def run():
                 # Seed an explicitly synthetic ledger only after both real
                 # intents were proven (worker intentionally never polls data).
                 seed(root/"BTCUSDT.sqlite",datetime(2026,1,1,tzinfo=timezone.utc))
-                tap(node(r"^\s*(làm mới|refresh)\s*$",klass="android.widget.Button"))
+                tap(seek(r"^\s*(làm mới|refresh)\s*$",klass="android.widget.Button"))
                 tab("Thị trường|Markets")
                 # Open the real detail for the seeded market from the tab.
                 click_market = seek(r"BTC\s*/\s*USDT")
