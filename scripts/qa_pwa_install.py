@@ -11,12 +11,9 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 from tempfile import TemporaryDirectory
 from threading import Timer
-import time
-from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright, expect, Error as PlaywrightError
 
@@ -32,27 +29,6 @@ def chrome_path(value: Path | None) -> Path:
     raise ValueError("full Chrome executable not found")
 
 
-def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1",0))
-        return s.getsockname()[1]
-
-
-def debug_ready(port: int, proc: subprocess.Popen) -> str:
-    url=f"http://127.0.0.1:{port}"
-    for _ in range(100):
-        if proc.poll() is not None:
-            raise RuntimeError(f"full Chrome exited before CDP ({proc.returncode})")
-        try:
-            with urlopen(url+"/json/version",timeout=1) as response:
-                info=json.load(response)
-                if info.get("webSocketDebuggerUrl"):
-                    return url
-        except OSError:
-            time.sleep(.2)
-    raise RuntimeError("browser CDP unavailable")
-
-
 def run(portable: Path, chrome: Path, out: Path, *, revision: str,
         run_id: int, headless: bool=False) -> dict:
     if not re.fullmatch(r"[a-f0-9]{40}",revision) or run_id<1:
@@ -66,7 +42,6 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                               stderr=subprocess.DEVNULL,text=True)
         startup=Timer(30,host.kill)
         startup.start()
-        chrome_proc=None
         try:
             # A fresh disposable state directory; no real portfolio or keys.
             first=host.stdout.readline().strip()
@@ -77,21 +52,22 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
             url=banner.split()[2]
             assert re.fullmatch(r"http://127\.0\.0\.1:[0-9]+/",url)
             startup.cancel()
-            port=free_port()
-            args=[str(chrome),"--disable-gpu","--disable-background-networking","--disable-sync",
-                  "--no-first-run","--no-default-browser-check","--remote-debugging-address=127.0.0.1",
-                  f"--user-data-dir={root/'chrome-profile'}",f"--remote-debugging-port={port}","about:blank"]
-            if headless:
-                args.insert(1,"--headless=new")
-            # Windows runner owns the temporary account/profile; no normal
-            # browser session or owner's local device is opened.
-            chrome_proc=subprocess.Popen(args,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            endpoint=debug_ready(port,chrome_proc)
+            # Chromium exposes OS PWA lifecycle methods on a browser CDP
+            # session over its private pipe, not the localhost debug socket.
+            # A persistent, fresh profile enables actual installation; no
+            # automation connection is exposed on the network.
+            # https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/web_applications/docs/cdp-integration.md
             with sync_playwright() as pw:
-                browser=pw.chromium.connect_over_cdp(endpoint)
+                context=pw.chromium.launch_persistent_context(
+                    user_data_dir=root/"chrome-profile", executable_path=str(chrome),
+                    headless=headless, chromium_sandbox=True, no_viewport=True,
+                    args=["--disable-background-networking","--disable-sync"],
+                )
+                browser=context.browser
+                assert browser is not None,"persistent Chrome did not expose a browser CDP session"
                 controller=browser.new_browser_cdp_session()
-                context=browser.contexts[0]  # default *temporary* profile, not incognito
-                page=context.pages[0]
+                print(f"Windows Chrome {browser.version}; fresh persistent profile; private CDP pipe",flush=True)
+                page=context.pages[0] if context.pages else context.new_page()
                 installed=False
                 try:
                     page.goto(url)
@@ -127,7 +103,7 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                                 break
                         if app:
                             break
-                        time.sleep(.25)
+                        page.wait_for_timeout(250)
                     assert app is not None,"PWA launch did not create a real standalone app window"
                     app.wait_for_selector("#code",state="visible")
                     # Screenshot before entering the temporary code, then only
@@ -159,16 +135,15 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                             "physical_owner_device":False,"chrome":browser.version,
                             "evidence":"temporary Windows Chrome profile against verified portable host"}
                 finally:
-                    if installed:
-                        controller.send("PWA.uninstall",{"manifestId":mid})
-                    browser.close()
+                    try:
+                        if installed:
+                            controller.send("PWA.uninstall",{"manifestId":mid})
+                    finally:
+                        context.close()
             (out/"pwa-qa.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
             return result
         finally:
             startup.cancel()
-            if chrome_proc and chrome_proc.poll() is None:
-                chrome_proc.terminate()
-                chrome_proc.wait(timeout=12)
             if host.poll() is None:
                 host.terminate()
                 host.wait(timeout=12)
