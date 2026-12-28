@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vua Cờ Bạc · Strategy Lab</title>
+<link rel="icon" href="data:,">
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#18322c;background:#f5f7f2;--blue:#176b53;--line:#d8e4dc;--green:#08734e;--red:#a23d3d}
+*{box-sizing:border-box}body{margin:0}html{scroll-padding-bottom:80px}header{background:#18322c;color:white;padding:21px max(20px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;letter-spacing:.025em;font-size:20px}.brand small{font-size:13px}small,.muted{color:#52665e}.brand small{color:#bbe2c4;display:block;font-weight:500}.badge{border:1px solid #8cb59a;color:#d9f7e0;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:bold}.wrap{max-width:1200px;padding:24px;margin:auto}h1{font-size:clamp(26px,3vw,36px);margin:0 0 4px}h2{font-size:20px;line-height:1.25;margin:0 0 12px}h3{font-size:15px;margin:0 0 10px}p{margin:6px 0 14px}
+.layout{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:#fffefa;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 3px 12px #18322c0b}
+label{display:block;font-weight:600;margin-bottom:7px}input,select,button{font:inherit;min-height:44px}input[type=number],select{border:1px solid #acbdb0;border-radius:8px;color:#18322c;background:white;padding:9px;width:100%}input[type=checkbox]{min-height:unset;width:20px;height:20px;accent-color:var(--blue);margin:0 10px 0 0}input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #76ba9c;outline-offset:3px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.check{display:flex;align-items:center;min-height:44px;margin:0}.options{border-bottom:1px solid var(--line);padding:8px 0 12px}.options:last-child{border:0}.params{padding-left:30px}.params label{font-size:13px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.hero-text{min-width:0}.heading p{margin-bottom:0}.hero-mascot{flex:0 0 85px;width:85px;height:85px}.hint{border-left:3px solid #5e9877;background:#e3f2e7;border-radius:4px;padding:10px 12px;overflow-wrap:anywhere}.run{border:0;background:var(--blue);color:white;font-weight:bold;border-radius:10px;padding:10px 16px;cursor:pointer;width:100%}.run:disabled{opacity:.55;cursor:wait}.subtle{border:1px solid var(--line);border-radius:10px;background:white;color:var(--blue);padding:8px 13px}.status{margin-top:12px;font-size:14px}.warn{color:var(--red);font-weight:600}.empty{display:grid;place-items:center;text-align:center;min-height:300px;color:#52665e}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}.value{font-size:24px;font-weight:800;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}.metrics{display:grid;grid-template-columns:1fr auto;gap:5px;margin-top:9px;font-size:13px}.metrics span:nth-child(even){text-align:right;font-weight:650;overflow-wrap:anywhere}.dots{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}.swatch{display:inline-block;height:10px;width:10px;border-radius:50%;margin-right:6px}.chart{display:block;width:100%;height:auto;min-height:160px}.caption{font-size:12px;color:#52665e}.labels{display:flex;justify-content:space-between;gap:8px}.hash{font-family:monospace;overflow-wrap:anywhere;font-size:11px}.foot{color:#52665e;font-size:13px;margin-bottom:20px}.hide{display:none}
+@media(max-width:760px){.hero-mascot{width:65px;height:65px;flex-basis:65px}.wrap{padding:16px}.layout{display:block}.panel{padding:16px}.grid{grid-template-columns:1fr}.row{gap:9px}.empty{min-height:200px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.quickHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.quickHead h2{margin:2px 0 0}.eyebrow{font-size:11px;letter-spacing:.08em;font-weight:700;color:#176b53}.sectionLabel{margin-top:14px}.choiceGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 10px}.choice{border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#f5f7f2;font-size:13px}.choice:has(input:checked){background:#e3f2e7;border-color:#76ba9c}.choice label{margin:0;min-height:44px;line-height:1.25;cursor:pointer}.choice input{flex:0 0 20px}.advanced{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:0 11px;background:#f9fbf7}.advanced summary{font-weight:650;font-size:13px;min-height:44px;display:list-item;padding:12px 0;cursor:pointer}.advanced[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}.advanced .row{margin-top:10px}.paramBlock{padding:8px 0;border-bottom:1px solid var(--line)}.advanced .paramBlock:last-of-type{border:0}.paramBlock h3{margin-bottom:4px}.subtle{white-space:nowrap}.card details{margin-top:8px;border-top:1px solid var(--line);font-size:13px}.card summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:650}.localNav{display:none}#localNav{display:none}
+@media(max-width:760px){body{padding-bottom:68px}header{padding:14px 16px}.wrap{padding-top:12px}.heading{margin-bottom:12px}.heading h1{font-size:25px}.heading p{font-size:13px}.panel{margin-bottom:11px}.quick{padding:14px}.quick h2{font-size:18px}.quickHead .subtle{font-size:13px;padding:8px 11px}.quick .hint{font-size:12px;margin:7px 0 12px}.quick label{font-size:13px}.quick .row{gap:8px}.quick .caption{margin:7px 0}.header .badge{font-size:11px}#localNav{display:flex;position:fixed;z-index:5;bottom:0;left:0;right:0;justify-content:center;gap:8px;border-top:1px solid var(--line);background:#fffefa;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#localNav button{flex:1;min-height:46px;border:0;border-radius:10px;background:#f0f4ed;color:#52665e;font-weight:750}#localNav button.navActive{background:#e3f2e7;color:#176b53}#localNav button:disabled{opacity:.45}.resultMode #configPane{display:none}.setupMode #output{display:none}.resultMode .heading p{font-size:12px}.grid{gap:8px}.card{padding:12px}.card .value{font-size:22px}.metrics{font-size:13px}.foot{margin-bottom:10px}}
+</style>
+</head>
+<body><header><div class="brand">Vua Cờ Bạc <small>Phòng thử chiến lược · Paper Lab</small></div><div class="badge">MÔ PHỎNG · KHÔNG LỆNH THẬT</div></header>
+<main class="wrap"><div class="heading"><div class="hero-text"><h1>So sánh chiến lược</h1><p class="muted">Thử cùng dữ liệu và cùng vốn ảo. Kết quả lịch sử, không phải tín hiệu giao dịch tương lai.</p></div><svg class="hero-mascot" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <ellipse cx="48" cy="84" rx="31" ry="5" fill="#dce9dd"/>
+  <path d="M21 61c-6 1-11 6-10 11 1 4 6 6 11 3l8-5M75 61c6 1 11 6 10 11-1 4-6 6-11 3l-8-5" fill="#c5e5ca" stroke="#285c4a" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="24" y="58" width="48" height="24" rx="15" fill="#b7dcbf" stroke="#285c4a" stroke-width="2.5"/>
+  <path d="M36 78v5m24-5v5" stroke="#285c4a" stroke-width="3" stroke-linecap="round"/>
+  <rect x="14" y="29" width="68" height="42" rx="20" fill="#a8d6b6" stroke="#285c4a" stroke-width="2.5"/>
+  <rect x="21" y="35" width="54" height="30" rx="15" fill="#fff9e9" stroke="#285c4a" stroke-width="2"/>
+  <path d="M18 42v14m60-14v14" stroke="#e7f2dc" stroke-width="3" stroke-linecap="round"/>
+  <path d="m32 31-3-20 11 7 8-12 8 12 11-7-3 20z" fill="#f7d581" stroke="#936b35" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M35 25h26" stroke="#c88e45" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="37" cy="48" r="3.5" fill="#18322c"/><circle cx="59" cy="48" r="3.5" fill="#18322c"/>
+  <ellipse cx="30" cy="55" rx="4" ry="2.5" fill="#f2a5a5"/><ellipse cx="66" cy="55" rx="4" ry="2.5" fill="#f2a5a5"/>
+  <path d="M44 54q4 4 8 0" stroke="#285c4a" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="41" y="72" width="14" height="5" rx="2.5" fill="#fff9e9" stroke="#569574" stroke-width="1.5"/>
+</svg></div>
+<div class="layout"><section id="configPane">
+<form id="form" novalidate>
+<div class="panel quick"><div class="quickHead"><div><span class="eyebrow">CHẠY THỬ NHANH</span><h2>Thiết lập mô phỏng</h2></div><button type="button" id="preset" class="subtle">Mặc định</button></div><label for="dataset">1. Dữ liệu &amp; thị trường</label><select id="dataset" required></select><p id="datasetInfo" class="hint" role="status">Đang tải dữ liệu cục bộ…</p>
+<h3 class="sectionLabel">2. Quy tắc muốn so sánh</h3><div id="strategies" class="choiceGrid"></div><details class="advanced"><summary>Tham số chiến lược &amp; làm nóng</summary><div id="strategyParams"></div><label for="warmup">Số nến làm nóng (tự tính nếu trống)</label><input type="number" id="warmup" min="1" step="1" placeholder="Tự tính"></details><p id="quickSummary" class="hint"></p><button type="submit" class="run" id="quickRun" disabled>Chạy thử ngay</button></div>
+<div class="panel quick"><h2>3. Vốn &amp; rủi ro</h2><div id="settings" class="row"></div><p id="riskNote" class="caption"></p><details class="advanced"><summary>Chi phí &amp; ký quỹ nâng cao</summary><div id="advancedSettings" class="row"></div><p class="caption">5 bps = 0,05%. Phí và trượt giá tính mỗi bên.</p></details><button class="run" id="run" type="submit" disabled>Chạy so sánh</button><div id="status" class="status" role="status">Chọn một hoặc nhiều chiến lược.</div></div>
+</form></section>
+<section id="output" aria-label="Kết quả mô phỏng">
+<div id="empty" class="panel empty"><div><h2>Chưa chạy so sánh</h2><p>Chọn dữ liệu và chiến lược, sau đó bấm “Chạy mô phỏng”.</p></div></div>
+<div id="results" hidden>
+<div class="panel"><h2>Đường vốn</h2><p id="runInfo" class="muted"></p><svg id="chart" class="chart" viewBox="0 0 600 260" role="img" aria-label="So sánh đường vốn giả lập"></svg><div id="legend" class="dots"></div><p class="caption">Điểm hiển thị lấy mẫu; số liệu bên dưới tính trên toàn bộ nến. Vị thế còn mở được định giá cuối kỳ.</p></div>
+<div class="panel"><h2>Kết quả từng chiến lược</h2><p class="muted">Giữ đúng thứ tự đã chọn, không xếp hạng hay tự kích hoạt.</p><div class="grid" id="cards"></div></div>
+<div class="panel"><h2>Dữ liệu và giới hạn</h2><p>Phí và funding tính trong mô hình. Số lệnh ít không chứng minh tỷ lệ thắng ổn định. Giai đoạn lịch sử không bảo đảm lợi nhuận tương lai, ngay cả khi toàn bộ lệnh đóng có lãi.</p><p id="identity" class="hash"></p><button type="button" id="download" class="subtle">Tải kết quả JSON</button></div>
+</div></section></div>
+<p class="foot">Không dùng tài khoản sàn, không lấy dữ liệu mới, không lưu lệnh hay thông tin xác thực. Tệp dữ liệu riêng phải được nạp khi chủ máy khởi động.</p></main>
+<nav id="localNav" aria-label="Các bước Strategy Lab"><button type="button" id="navSetup" class="navActive" aria-current="step">Thiết lập</button><button type="button" id="navResults" disabled>Kết quả</button></nav>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), colors=['#176b53','#2d5fab','#a25e19','#704695'];
+const names={'buy-and-hold':'Mua và giữ','sma':'Giao cắt SMA','rsi':'Hồi quy RSI','trend':'Theo xu hướng SMA','always-long':'Luôn Long','always-short':'Luôn Short','cash':'Giữ tiền mặt'};
+const paramNames={fast:'SMA nhanh',slow:'SMA chậm',period:'Chu kỳ RSI',oversold:'Quá bán',overbought:'Quá mua'};
+const fieldNames={initial_cash:'Vốn ảo',allocation:'Phân bổ (%)',fee_bps:'Phí mỗi bên (bps)',slippage_bps:'Trượt giá (bps)',min_notional:'Giá trị tối thiểu',leverage:'Đòn bẩy (x)',maintenance_margin:'Ký quỹ duy trì (%)',max_drawdown:'Ngưỡng giảm vốn (%)'};const percentKeys=new Set(['allocation','maintenance_margin','max_drawdown']);
+let catalog=null,last=null,revision=0;
+function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x}
+function field(label,key,value){const wrap=el('label',label),x=el('input');x.type='number';x.step='any';x.required=true;x.value=String(percentKeys.has(key)?Number((value*100).toFixed(8)):value);x.dataset.key=key;
+ const bounds={fast:[1,10000,1],slow:[1,10000,1],period:[1,10000,1],oversold:[0,100],overbought:[0,100],initial_cash:[0.01,1e12],allocation:[0.000001,100],fee_bps:[0,9999.99],slippage_bps:[0,9999.99],min_notional:[0,1e12],leverage:[1,10],maintenance_margin:[0,100],max_drawdown:[0.000001,100]}[key];
+ if(bounds){x.min=bounds[0];x.max=bounds[1];if(bounds[2])x.step=bounds[2]}wrap.append(x);return wrap}
+function mobileView(results){document.body.classList.toggle('resultMode',results);document.body.classList.toggle('setupMode',!results);$('navSetup').classList.toggle('navActive',!results);$('navResults').classList.toggle('navActive',results);if(results){$('navResults').setAttribute('aria-current','step');$('navSetup').removeAttribute('aria-current')}else{$('navSetup').setAttribute('aria-current','step');$('navResults').removeAttribute('aria-current')}}
+function clearResult(){last=null;$('results').hidden=true;$('empty').hidden=false;$('empty').classList.remove('hide');$('navResults').disabled=true;mobileView(false)}
+function selected(){return catalog.datasets.find(d=>d.id===$('dataset').value)}
+function quickSummary(){const s=nums($('settings')),parts=[fmt(s.initial_cash)+' vốn ảo',pct(s.allocation)+' phân bổ'];if(s.leverage!==undefined)parts.push(fmt(s.leverage)+'x',pct(s.max_drawdown)+' ngưỡng giảm vốn');$('quickSummary').textContent=parts.join(' · ')+' · Không bảo đảm giới hạn lỗ.'}
+function setup(){
+ const d=selected();clearResult();$('datasetInfo').textContent=(d.source==='synthetic'?'Dữ liệu mẫu · không phải giá thật. ':'File chưa xác thực nguồn. ')+d.bars+' nến · '+d.first_bar_open.slice(0,10)+' → '+d.last_bar_open.slice(0,10);
+ $('strategies').replaceChildren();$('strategyParams').replaceChildren();$('settings').replaceChildren();$('advancedSettings').replaceChildren();$('warmup').value='';
+ for(const [i,s] of catalog.strategies.filter(s=>s.signal_semantics===d.signal_semantics).entries()){
+  const block=el('div');block.className='choice';block.dataset.strategy=s.name;block.dataset.version=s.version;
+  const check=el('label');check.className='check';const x=el('input');x.type='checkbox';x.checked=i<2;check.append(x,document.createTextNode(names[s.name]||s.name));block.append(check);
+  const params=el('section');params.className='paramBlock';params.dataset.forStrategy=s.name;
+  if(Object.keys(s.parameters).length){params.append(el('h3',names[s.name]||s.name));const grid=el('div');grid.className='row';for(const [k,v] of Object.entries(s.parameters))grid.append(field(paramNames[k]||k,k,v));params.append(grid);$('strategyParams').append(params)}
+  x.addEventListener('change',()=>{for(const f of params.querySelectorAll('input'))f.disabled=!x.checked;params.hidden=!x.checked});x.dispatchEvent(new Event('change'));$('strategies').append(block);
+ }
+ for(const [k,v] of Object.entries(catalog.defaults[d.signal_semantics]))(['initial_cash','allocation','leverage','max_drawdown'].includes(k)?$('settings'):$('advancedSettings')).append(field(fieldNames[k]||k,k,v));
+ $('riskNote').textContent=d.signal_semantics==='futures-target'?'Đòn bẩy 1–10x. Ngưỡng giảm vốn không bảo đảm chặn lỗ; tăng đòn bẩy có thể thanh lý.':'Spot không bán khống hoặc đòn bẩy. Vốn và phân bổ đều là tiền ảo.';quickSummary();
+}
+function nums(root){return Object.fromEntries([...root.querySelectorAll('input[data-key]')].map(x=>[x.dataset.key,Number(x.value)/(percentKeys.has(x.dataset.key)?100:1)]))}
+function fmt(n){return n==null?'—':Number(Math.abs(n)<.005?0:n).toLocaleString('vi-VN',{maximumFractionDigits:2})}
+function pct(n){return n==null?'—':fmt(n*100)+'%'}
+function svg(tag,attrs){const x=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,v));return x}
+function show(report){
+ last=report;$('navResults').disabled=false;mobileView(true);$('empty').hidden=true;$('empty').classList.add('hide');$('results').hidden=false;
+ $('runInfo').textContent=report.input.symbol+' · '+report.input.interval+' · '+report.input.bars+' nến · warmup '+report.common_warmup_bars+' · '+(report.input.source==='synthetic'?'DỮ LIỆU GIẢ':'FILE CỤC BỘ')+' · '+fmt(report.simulation.initial_cash)+' vốn ảo';
+ const cards=$('cards');cards.replaceChildren();const legend=$('legend');legend.replaceChildren();
+ const chart=$('chart');chart.replaceChildren();const w=Math.max(230,Math.round(chart.getBoundingClientRect().width)),left=66,right=w-12;chart.setAttribute('viewBox','0 0 '+w+' 260');
+ const points=report.results.flatMap(r=>r.equity_curve.map(p=>p[1]));let low=Math.min(...points),high=Math.max(...points);if(low===high){low*=.995;high*=1.005;}
+ const y=v=>16+(high-v)/(high-low)*209;const xStart=svg('text',{x:left,y:249,'font-size':11,fill:'#52665e'}),xEnd=svg('text',{x:right,y:249,'text-anchor':'end','font-size':11,fill:'#52665e'});xStart.textContent=report.input.first_bar_open.slice(0,10);xEnd.textContent=report.input.last_bar_open.slice(0,10);chart.append(xStart,xEnd);
+ for(let j=0;j<=4;j++){const yp=16+j*209/4;chart.append(svg('line',{x1:left,y1:yp,x2:right,y2:yp,stroke:'#d8e4dc'}));const t=svg('text',{x:left-6,y:yp+4,'text-anchor':'end','font-size':12,fill:'#52665e'});t.textContent=fmt(high-j*(high-low)/4);chart.append(t);}
+ for(const [i,r] of report.results.entries()){
+  const title=names[r.strategy.name]||r.strategy.name,c=colors[i];
+  const path=r.equity_curve.map(([_,value],j)=>(j?'L':'M')+(left+j*(right-left)/(r.equity_curve.length-1)).toFixed(2)+' '+y(value).toFixed(2)).join(' ');
+  chart.append(svg('path',{d:path,stroke:c,'stroke-width':2.6,fill:'none','stroke-linejoin':'round'}));
+  const leg=el('span');const dot=el('i');dot.className='swatch';dot.style.background=c;leg.append(dot,document.createTextNode(title));legend.append(leg);
+  const card=el('article');card.className='card';card.append(el('h3',title));const val=el('div',(r.total_return>0?'+':'')+pct(r.total_return));val.className='value '+(r.total_return<0?'negative':r.total_return>0?'positive':'');card.append(val);
+  const metric=el('div');metric.className='metrics';const terms=[['Vốn cuối',fmt(r.final_equity)],['Sụt giảm tối đa',pct(r.max_drawdown)],['Lệnh thắng / đóng',r.wins+' / '+r.closed_trades],['Tỷ lệ thắng',pct(r.win_rate)],['Thanh lý',fmt(r.liquidations)],['Dừng rủi ro',({drawdown:'Giảm vốn',liquidation:'Thanh lý'})[r.halt_reason]||'—']];
+  for(const [k,v] of terms)metric.append(el('span',k),el('span',v));
+  const detail=el('details');detail.append(el('summary','Chi tiết phí, funding, vị thế'));const dm=el('div');dm.className='metrics';for(const [k,v] of [['Phí',fmt(r.fees_paid)],['Funding ròng',fmt(r.funding_net)],['Vị thế còn mở',r.open_position?'Có':'Không']])dm.append(el('span',k),el('span',v));detail.append(dm);
+card.append(metric);const note=el('p',r.sample_status==='sparse'?'Mẫu ít hơn 30 lệnh đã đóng.':'Chỉ mô tả lịch sử, chưa kiểm định độc lập.');note.className='caption';card.append(note,detail);cards.append(card);
+ }
+ $('identity').textContent='SHA-256 dữ liệu: '+report.input.dataset_sha256;
+ $('results').scrollIntoView({block:'start',behavior:'instant'});
+}
+$('form').addEventListener('input',()=>{
+ revision++;quickSummary();if(last!==null){clearResult();$('status').textContent='Cấu hình đã đổi; chạy lại để xem kết quả.';}
+});
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();for(const input of $('form').querySelectorAll('input,select')){if(!input.checkValidity()){const d=input.closest('details');if(d)d.open=true;input.reportValidity();return}}
+ const submittedRevision=revision,button=$('run');button.disabled=true;$('quickRun').disabled=true;clearResult();$('status').textContent='Đang chạy mô phỏng…';$('status').classList.remove('warn');
+ try{
+  const strategies=[...$('strategies').children].filter(b=>b.querySelector('input[type=checkbox]').checked).map(b=>({name:b.dataset.strategy,version:Number(b.dataset.version),parameters:(()=>{const p=[...$('strategyParams').children].find(x=>x.dataset.forStrategy===b.dataset.strategy);return p?nums(p):{}})()}));
+  if(!strategies.length)throw Error('Chọn ít nhất một chiến lược.');
+  const req={dataset:$('dataset').value,strategies,simulation:{...nums($('settings')),...nums($('advancedSettings'))}};if($('warmup').value)req.warmup_bars=Number($('warmup').value);
+  const res=await fetch('/lab/backtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(req)});if(!res.ok)throw Error('Không chạy được. Kiểm tra vốn, đòn bẩy, ngưỡng và số nến làm nóng.');
+  const report=await res.json();if(revision!==submittedRevision){$('status').textContent='Cấu hình đã đổi; chạy lại để xem kết quả.';return;}show(report);$('status').textContent='Hoàn thành. Đây là kết quả mô phỏng.';
+ }catch(error){$('status').textContent=error.message;$('status').classList.add('warn')}finally{button.disabled=false;$('quickRun').disabled=false}
+});
+$('preset').addEventListener('click',()=>{revision++;setup();$('status').textContent='Đã đặt lại tham số mặc định mô phỏng.'});
+$('navSetup').addEventListener('click',()=>{mobileView(false);window.scrollTo(0,0)});
+$('navResults').addEventListener('click',()=>{if(last){mobileView(true);$('results').scrollIntoView({block:'start'})}});
+mobileView(false);
+$('download').addEventListener('click',()=>{if(!last)return;const blob=new Blob([JSON.stringify(last,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='paper-strategy-lab.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+fetch('/lab/catalog').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+ catalog=data;for(const d of data.datasets){const opt=el('option',(d.signal_semantics==='futures-target'?'Futures':'Spot')+' · '+(d.source==='synthetic'?'Mẫu giả lập':d.symbol)+' · '+d.interval);opt.value=d.id;$('dataset').append(opt)}$('dataset').value='synthetic-futures';setup();$('run').disabled=false;$('quickRun').disabled=false;$('dataset').addEventListener('change',setup);
+}).catch(()=>{$('datasetInfo').textContent='Không đọc được danh sách dữ liệu.';$('run').disabled=true});
+</script>
+</body>
+</html>

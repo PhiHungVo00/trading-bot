@@ -1,0 +1,120 @@
+name: paper-apps
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','.github/workflows/paper-apps.yml']
+  push:
+    branches: [main]
+    paths: ['apps/android/**','apps/windows/**','tradebot/**','tests/test_paper_control.py','tests/browser_paper_control.py','.github/workflows/paper-apps.yml']
+permissions:
+  contents: read
+jobs:
+  web-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Pair, configure, run, pause and inspect real SQLite ledgers in Chrome
+        run: |
+          export PATH="${CHROMEWEBDRIVER:-/usr/local/bin}:$PATH"
+          chromedriver --version
+          google-chrome --version
+          python tests/browser_paper_control.py
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Build and verify native debug APK with installed Android SDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          bash apps/android/build-debug.sh "$RUNNER_TEMP/apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/apk/Paper-Lab-debug.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Paper-Lab-Android-debug
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/apk/Paper-Lab-debug.apk
+            ${{ runner.temp }}/apk/SHA256SUMS
+  android-device:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Verify the sourced APK on an Android 35 emulator
+        run: |
+          set -euo pipefail
+          # Minimal hosted images may omit QEMU's dynamically linked PulseAudio client even with -noaudio.
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y libpulse0
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
+          bash apps/android/build-debug.sh "$RUNNER_TEMP/device-apk"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/paper-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          df -h "$RUNNER_TEMP"
+          "$ANDROID_HOME/emulator/emulator" -version
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n paperlab -k "system-images;android-35;google_apis;x86_64" --force
+          printf '\ndisk.dataPartition.size=1G\nhw.lcd.width=390\nhw.lcd.height=844\nhw.lcd.density=160\n' >>"$ANDROID_AVD_HOME/paperlab.avd/config.ini"
+          "$ANDROID_HOME/emulator/emulator" -avd paperlab -no-window -noaudio -no-boot-anim -no-snapshot -gpu swiftshader -memory 2048 -cores 2 -no-metrics >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          cleanup() { kill "$emulator_pid" 2>/dev/null || true; }
+          trap cleanup EXIT
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          for _ in {1..120}; do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              tail -80 "$RUNNER_TEMP/emulator.log" >&2
+              exit 1
+            fi
+            if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') == 1 ]]; then break; fi
+            sleep 3
+          done
+          if [[ $(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') != 1 ]]; then
+            tail -80 "$RUNNER_TEMP/emulator.log" >&2
+            exit 1
+          fi
+          adb shell input keyevent 82
+          adb install "$RUNNER_TEMP/device-apk/Paper-Lab-debug.apk"
+          PYTHONPATH=. python apps/android/smoke-emulator.py "$RUNNER_TEMP/android-pairing.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Paper-Lab-Android-emulator-screen
+          path: |
+            ${{ runner.temp }}/android-pairing.png
+            ${{ runner.temp }}/android-control.png
+          retention-days: 30
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Build portable standalone distribution with verified PSF runtime
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip' -OutFile "$env:RUNNER_TEMP/runtime.zip"
+          python apps/windows/build_portable.py "$env:RUNNER_TEMP/runtime.zip" "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip"
+          $digest = (Get-FileHash -Algorithm SHA256 "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip").Hash.ToLowerInvariant()
+          "$digest  Paper-Lab-Windows-x64.zip" | Set-Content -Encoding ascii "$env:RUNNER_TEMP/SHA256SUMS"
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip" -DestinationPath "$env:RUNNER_TEMP/portable"
+      - name: Smoke from installed runtime through the real entry point
+        shell: pwsh
+        run: |
+          Set-Location "$env:RUNNER_TEMP/portable/Paper-Lab"
+          & ./runtime/python.exe -m tradebot.paper_supervisor --root "$env:RUNNER_TEMP/sample" init
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & ./runtime/python.exe "$env:GITHUB_WORKSPACE/apps/windows/smoke.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Paper-Lab-Windows-x64
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/Paper-Lab-Windows-x64.zip
+            ${{ runner.temp }}/SHA256SUMS

@@ -20,6 +20,7 @@ from .paper import _tx
 
 _MAX_FILLS = 100
 _MAX_POINTS = 800
+_PRICE_BARS = 120
 _KNOWN_STRATEGIES = {"cash", "trend", "always-long", "always-short"}
 
 
@@ -159,6 +160,24 @@ def _snapshot(state, mark, now):
     }
 
 
+def _price_curve(conn):
+    """Bounded, chronological closing mark observations; never extrapolate ticks."""
+    rows = conn.execute(
+        "SELECT stamp,mark FROM futures_bars ORDER BY stamp DESC LIMIT ?", (_PRICE_BARS,)
+    )
+    curve = []
+    for row in rows:
+        mark = json.loads(row["mark"])
+        if not isinstance(mark, list) or len(mark) != 5:
+            raise ValueError("invalid stored mark")
+        opened, high, low, close = (_number("mark OHLC", value) for value in mark[:4])
+        if not (0 < low <= min(opened, close) <= max(opened, close) <= high):
+            raise ValueError("invalid mark OHLC")
+        curve.append({"timestamp": _stamp(row["stamp"]).isoformat(), "price": close,
+                      "open": opened, "high": high, "low": low})
+    return curve[::-1]
+
+
 def read_futures_snapshot(db_path, *, now=None):
     """Read one committed SQLite snapshot, without altering or creating a ledger.
 
@@ -174,13 +193,11 @@ def read_futures_snapshot(db_path, *, now=None):
         conn.execute("PRAGMA query_only=ON")
         with _tx(conn, write=False):
             state = _status(conn)
-            last = conn.execute("SELECT stamp,mark FROM futures_bars ORDER BY stamp DESC LIMIT 1").fetchone()
-            if last is None or last["stamp"] != state["last_timestamp"]:
+            prices = _price_curve(conn)
+            if not prices or _stamp(prices[-1]["timestamp"]) != _stamp(state["last_timestamp"]):
                 raise ValueError("futures ledger has no consistent final mark")
-            mark = json.loads(last["mark"])
-            if not isinstance(mark, list) or len(mark) != 5:
-                raise ValueError("invalid stored mark")
-            return _snapshot(state, mark[3], now if now is not None else datetime.now(timezone.utc))
+            snapshot = _snapshot(state, prices[-1]["price"], now if now is not None else datetime.now(timezone.utc))
+            return {**snapshot, "price_curve": prices}
 
 
 def create_futures_server(db_path, *, host="127.0.0.1", port=0):
