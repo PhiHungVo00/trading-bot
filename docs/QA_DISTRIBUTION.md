@@ -20,8 +20,8 @@ Bản phát hành công khai chưa được tạo. Mã nguồn, bố cục UI ha
 - Khi dùng từ thiết bị khác, chỉ dùng private HTTPS/VPN do chủ máy quản lý, origin đã cấu hình/kiểm đúng. Không mở firewall công khai, không đưa mã lên URL. Quy trình cài có thể khác theo phiên bản trình duyệt; kiểm PWA manifest/khả năng cài không tự động chứng minh cài thành công trên máy thật.
 
 ### Android
-- Đây là APK debug để QA, không phải bản Play Store/production, min API 26 (Android 8+). Chỉ cài từ artifact đúng checksum. Nếu đã có bản debug ký khác, Android có thể không cho cập nhật; không tự gỡ app/xóa dữ liệu, xác nhận trước khi thay thế.
-- Trên cùng PC chạy bot, cài Android platform-tools miễn phí (từ Android SDK), bật USB debugging trên điện thoại thử, xác nhận máy PC tin cậy, nối USB, chạy `adb reverse tcp:8770 tcp:8770` rồi mở host mặc định trong app. Sau kiểm, có thể tắt USB debugging. Đây là cách kiểm phát triển, không phải giải pháp từ xa mặc định.
+- Đây là APK debug để QA, không phải bản Play Store/production, min API 26 (Android 8+). Chỉ cài từ artifact đúng checksum. Nếu mở file trực tiếp mà Android yêu cầu cho phép ứng dụng nguồn ngoài, chỉ cho phép trình mở file tin cậy đúng lúc QA rồi tắt lại; không bỏ qua cảnh báo package không khớp. Nếu đã có bản debug ký khác, Android có thể không cho cập nhật; không tự gỡ app/xóa dữ liệu, xác nhận trước khi thay thế.
+- Trên cùng PC chạy bot, cài Android platform-tools miễn phí (từ Android SDK), bật USB debugging trên điện thoại thử, xác nhận máy PC tin cậy và nối USB. Nếu chưa cài APK, chạy `adb install <file-apk-da-kiem-sha256>` (không dùng cờ xóa/ghi đè dữ liệu); sau đó chạy `adb reverse tcp:8770 tcp:8770` rồi mở host mặc định trong app. Sau kiểm, có thể tắt USB debugging. Đây là cách kiểm phát triển, không phải giải pháp từ xa mặc định.
 - Dùng không dây chỉ với VPN riêng/HTTPS origin đã tự cấu hình an toàn và chứng chỉ tin cậy; không dùng cổng HTTP công khai. **Host Windows cần đang chạy**. Không bắt buộc mua hosting, không hứa 24/7 miễn phí. Đừng đưa mật khẩu/tokens vào repo/video.
 - CI dùng Android emulator API35, không thay thế kiểm trên điện thoại vật lý, VPN cá nhân hoặc trải nghiệm pin/mạng/USB thực. iOS làm sau.
 
@@ -54,3 +54,8 @@ Nhãn phiên bản `qa-<12 ký tự commit>` là định danh kiểm thử, khô
 [Run #54 8cd9512a](https://github.com/PhiHungVo00/trading-bot/actions/runs/52281299011) 4/4 xanh: Windows portable, web installed wheel và APK giả lập đã mở đủ năm tab, tự thu News chưa cấp quyền, logout hiện form đầy đủ. Hình ảnh thuộc giao diện cũ; **không dùng mốc đó để xác nhận bản Sương Mai mới**.
 
 Bản Sương Mai: bổ sung manifest định danh và link exact run sau khi integration frozen đạt tất cả check. Không tạo một release mẫu để thay bằng chứng.
+
+## Bằng chứng Sương Mai trước khi chạy CI phân phối
+
+- [Luồng sử dụng thật trên trình duyệt ở 320/390/1280 px](qa/distribution-local/local-browser-e2e.txt), [giải mã ảnh và manifest PWA](qa/distribution-local/pwa-installability-local.json), [kiểm cấu trúc ZIP Windows trên cloud Linux](qa/distribution-local/local-package-proof.json). Đây là bằng chứng **cục bộ**, không phải là Windows đã chạy, Android vật lý, hoặc đã cài PWA vào hệ điều hành.
+- Khi commit tích hợp cuối đã lên Git, điền chính xác commit và run ID của workflow `paper-apps` vào `docs/qa-release-candidate.json` theo [mẫu chưa kích hoạt](qa-release-candidate.example.json). Workflow độc lập kiểm 4 job trên đúng commit, checksum gói ZIP/APK và cài, mở, thao tác rồi gỡ PWA trên Windows runner dùng một lần. Trigger là thay đổi cấu hình ứng viên hoặc chạy thử thủ công; không tự tạo bản Release. Nếu sai commit, thiếu cấu hình hoặc run không đạt, không công bố gói ứng viên.

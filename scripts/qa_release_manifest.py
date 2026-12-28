@@ -215,11 +215,12 @@ def build_manifest(*, repository: str, revision: str, run: dict, jobs: list[dict
     listing = [(dest, sha) for _, _, _, sha, dest, _ in records]
     listing.append(("manifest.json", digest(manifest)))
     (output / "SHA256SUMS").write_text("".join(f"{sha}  {name}\n" for name, sha in listing), encoding="ascii")
+    launcher = "Vua Cờ Bạc.cmd (Start-Paper-Lab.cmd alias)" if require_artwork else "Start-Paper-Lab.cmd"
     (output / "READ-ME.txt").write_text(
-        f"Vua Co Bac: {candidate}, paper simulation only, not a public release.\n"
+        f"Vua Cờ Bạc: {candidate}, paper simulation only, not a public release.\n"
         f"GitHub Actions source: {result['run_url']}\n"
         "Verify SHA256SUMS before extracting/installing. Windows x64: extract the ZIP, "
-        "run Start-Paper-Lab.cmd and leave the host running. Open the local browser, pair privately.\n"
+        f"run {launcher} and leave the host running. Open the local browser, pair privately.\n"
         "Android: debug APK, test only. USB adb reverse tcp:8770 tcp:8770 or your own private "
         "trusted HTTPS/VPN host; never expose the local controller to the public Internet. "
         "No real funds, no exchange keys. iOS not included.\n",

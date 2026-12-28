@@ -118,7 +118,7 @@ def test_corrupt_or_unsafe_package(tmp_path,packages):
         with pytest.raises(ValueError,match="unsafe"):m.archive_index(z)
 
 
-@pytest.mark.parametrize("failure",["news-on","missing-art","bad-icon","missing-worker","not-standalone"])
+@pytest.mark.parametrize("failure",["news-on","missing-art","bad-icon","missing-worker","not-standalone","wrong-alias","no-maskable"])
 def test_windows_package_invariants(tmp_path,failure):
     content=windows_content()
     res="Paper-Lab/app/tradebot/resources/"
@@ -128,6 +128,11 @@ def test_windows_package_invariants(tmp_path,failure):
     elif failure=="missing-worker":del content[res+"paper-worker.js"]
     elif failure=="not-standalone":
         p=json.loads(content[res+"paper.webmanifest"]);p["display"]="browser"
+        content[res+"paper.webmanifest"]=json.dumps(p)
+    elif failure=="wrong-alias":
+        content["Paper-Lab/Vua Cờ Bạc.cmd"]+=" --collect-news"
+    elif failure=="no-maskable":
+        p=json.loads(content[res+"paper.webmanifest"]);p["icons"][-1]["purpose"]="any"
         content[res+"paper.webmanifest"]=json.dumps(p)
     p=make_zip(tmp_path/"win.zip",content)
     with pytest.raises(ValueError):m.inspect_windows(p)
