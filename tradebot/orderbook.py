@@ -20,6 +20,7 @@ import time
 from urllib.parse import urlencode
 
 from .data import MarketDataError, _get_json
+from .instruments import VENUE, InstrumentError, InstrumentSnapshot
 
 _URL = "https://fapi.binance.com/fapi/v1/depth?"
 _LIMITS = (5, 10, 20, 50, 100, 500, 1000)
@@ -394,6 +395,17 @@ class BookReconciler:
 
 
 @dataclass(frozen=True, slots=True)
+class MarketRuleCheck:
+    """Inputs and admitted size for an instrument-checked paper estimate."""
+
+    instrument: InstrumentSnapshot
+    mark_price: Decimal
+    mark_observed_ms: int
+    quantity: Decimal
+    round_quantity: bool
+
+
+@dataclass(frozen=True, slots=True)
 class TakerEstimate:
     symbol: str
     update_id: int
@@ -409,19 +421,55 @@ class TakerEstimate:
     vwap: Decimal | None
     net_quote_cashflow: Decimal
     levels: Levels
+    market_check: MarketRuleCheck | None = None
 
     @property
     def complete(self):
         return self.remaining == 0
 
 
+def _check_market_estimate(quote, amount, instrument, mark_price, mark_observed_ms, *,
+                           decision_ms, max_age_ms, round_quantity):
+    if type(instrument) is not InstrumentSnapshot:
+        raise DepthError("expected an immutable instrument snapshot")
+    if not instrument.observed_at_ms <= decision_ms < instrument.delivery_date_ms:
+        raise DepthError("instrument metadata is from the future or outside its lifecycle")
+    onboard = instrument.identity.onboard_date_ms
+    if quote.transaction_ms < onboard:
+        raise DepthError("depth predates this instrument listing")
+    mark_ms = _ms(mark_observed_ms)
+    if not onboard <= mark_ms <= decision_ms or decision_ms - mark_ms > max_age_ms:
+        raise DepthError("market mark is stale, from the future, or predates listing")
+    mark = _decimal(mark_price, positive=True)
+
+    try:
+        instrument.identity.require_matches(VENUE, quote.symbol)
+        rules = instrument.rules
+        if round_quantity:
+            amount = rules.round_market_quantity_down(amount)
+        rules.check_market(amount, mark)
+        for side_levels in (quote.bids, quote.asks):
+            for price, _ in side_levels:
+                rules.check_price(price)
+    except InstrumentError as exc:
+        raise DepthError(str(exc)) from exc
+    return MarketRuleCheck(instrument, mark, mark_ms, amount, round_quantity)
+
+
 def estimate_taker_fill(quote, side, quantity, *, decision_ms, fee_bps="0",
-                        liquidity_fraction="1", max_age_ms=5000) -> TakerEstimate:
+                        liquidity_fraction="1", max_age_ms=5000,
+                        instrument: InstrumentSnapshot | None = None,
+                        mark_price: str | Decimal | None = None,
+                        mark_observed_ms: int | None = None,
+                        round_quantity: bool = False) -> TakerEstimate:
     """Single hypothetical taker sweep of one already observed immutable quote.
 
-    Quantity is a base-asset decimal, no exchange sizing or permission check.
-    Fees are quote units. Remaining quantity is never filled at invented prices.
-    Repeating the estimate does NOT consume actual liquidity or a paper ledger.
+    Supply an instrument snapshot and caller-observed mark of the same market
+    to check static market lot and minimum notional before simulating. Price
+    ticks are checked on recorded depth without shifting its prices.
+    Opt-in rounding floors in-range requests to the market lot grid and
+    leaves the discarded size in remaining. Partial executions may fall
+    below order-level minima. With no metadata, preserve the depth-only model.
     """
     if not isinstance(quote, (DepthSnapshot, DepthQuote)) or side not in ("buy", "sell"):
         raise DepthError("expected immutable depth and taker side buy/sell")
@@ -431,8 +479,20 @@ def estimate_taker_fill(quote, side, quantity, *, decision_ms, fee_bps="0",
     fraction = _decimal(liquidity_fraction)
     if rate >= 10_000 or fraction > 1:
         raise DepthError("invalid fee or visible liquidity fraction")
+    if type(round_quantity) is not bool:
+        raise DepthError("round_quantity must be boolean")
+    market_check = None
+    if instrument is not None:
+        market_check = _check_market_estimate(
+            quote, amount, instrument, mark_price, mark_observed_ms,
+            decision_ms=decision_ms, max_age_ms=max_age_ms, round_quantity=round_quantity,
+        )
+    elif mark_price is not None or mark_observed_ms is not None or round_quantity:
+        raise DepthError("market mark and rounding require instrument metadata")
+
+    size = market_check.quantity if market_check is not None else amount
     with localcontext(_CTX):
-        remaining, notional = amount, _ZERO
+        remaining, notional = size, _ZERO
         consumed = []
         levels = quote.asks if side == "buy" else quote.bids
         for price, visible in levels:
@@ -443,13 +503,14 @@ def estimate_taker_fill(quote, side, quantity, *, decision_ms, fee_bps="0",
                 consumed.append((price, quantity_at_level))
             if remaining == 0:
                 break
-        filled = amount - remaining
+        filled = size - remaining
         fee = notional * rate / 10_000
         vwap = notional / filled if filled != 0 else None
         net = (-notional if side == "buy" else notional) - fee
+        unfilled = amount - filled
     return TakerEstimate(quote.symbol, quote.update_id, quote.provenance, decision_ms,
-                         quote.received_ms, side, amount, filled, remaining, notional, fee,
-                         vwap, net, tuple(consumed))
+                         quote.received_ms, side, amount, filled, unfilled, notional, fee,
+                         vwap, net, tuple(consumed), market_check)
 
 
 def _encode(record):

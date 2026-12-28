@@ -6,7 +6,7 @@ No credentials, exchange account, private endpoint, or order submission.
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
-from decimal import Decimal, localcontext
+from decimal import Context, Decimal, localcontext
 import hashlib
 from http.client import HTTPException
 import json
@@ -26,6 +26,7 @@ _MAX_BODY = 4 * 1024 * 1024
 _SYMBOL = re.compile(r"[A-Z0-9]{1,24}USDT", re.ASCII)
 _ASSET = re.compile(r"[A-Z0-9]{1,24}", re.ASCII)
 _NUM = re.compile(r"[0-9]{1,20}(?:\.[0-9]{1,20})?", re.ASCII)
+_RULES_CONTEXT = Context(prec=96)
 
 
 class InstrumentError(MarketDataError):
@@ -137,8 +138,7 @@ class InstrumentRules:
             # increment, maximum, lot bounds or minimum notional of zero is
             # rejected rather than silently guessing unsupported semantics.
             object.__setattr__(self, field.name, _decimal(value, allow_zero=field.name == "min_price"))
-        with localcontext() as ctx:
-            ctx.prec = 96
+        with localcontext(_RULES_CONTEXT):
             if (self.min_price >= self.max_price or self.tick_size > self.max_price - self.min_price
                     or self.min_qty > self.max_qty or self.market_min_qty > self.market_max_qty):
                 raise InstrumentError("inconsistent instrument filter bounds")
@@ -146,13 +146,18 @@ class InstrumentRules:
     def to_dict(self) -> dict:
         return {f.name: _dec_text(getattr(self, f.name)) for f in fields(self)}
 
+    def check_price(self, price: str | Decimal) -> None:
+        """Check a quoted or submitted price against the reported tick grid."""
+        price = _decimal(price)
+        with localcontext(_RULES_CONTEXT):
+            if not self.min_price <= price <= self.max_price or (price - self.min_price) % self.tick_size:
+                raise InstrumentError("paper limit price is outside the reported price grid")
+
     def check_limit(self, price: str | Decimal, quantity: str | Decimal) -> None:
         """Reject a hypothetical paper LIMIT whose static price/lot rules fail."""
         price, quantity = _decimal(price), _decimal(quantity)
-        with localcontext() as ctx:
-            ctx.prec = 96
-            if not self.min_price <= price <= self.max_price or (price - self.min_price) % self.tick_size:
-                raise InstrumentError("paper limit price is outside the reported price grid")
+        self.check_price(price)
+        with localcontext(_RULES_CONTEXT):
             self._check_qty(quantity, self.min_qty, self.max_qty, self.step_size)
             if price * quantity < self.min_notional:
                 raise InstrumentError("paper limit notional is below reported minimum")
@@ -163,11 +168,18 @@ class InstrumentRules:
         A mark is not a submitted price and need not align to PRICE_FILTER.
         """
         quantity, mark_price = _decimal(quantity), _decimal(mark_price)
-        with localcontext() as ctx:
-            ctx.prec = 96
+        with localcontext(_RULES_CONTEXT):
             self._check_qty(quantity, self.market_min_qty, self.market_max_qty, self.market_step_size)
             if quantity * mark_price < self.min_notional:
                 raise InstrumentError("paper market notional is below reported minimum")
+
+    def round_market_quantity_down(self, quantity: str | Decimal) -> Decimal:
+        """Floor an in-range request to the MARKET_LOT_SIZE grid anchored at minQty."""
+        quantity = _decimal(quantity)
+        if not self.market_min_qty <= quantity <= self.market_max_qty:
+            raise InstrumentError("paper quantity is outside the reported lot bounds")
+        with localcontext(_RULES_CONTEXT):
+            return quantity - (quantity - self.market_min_qty) % self.market_step_size
 
     @staticmethod
     def _check_qty(quantity: Decimal, minimum: Decimal, maximum: Decimal, increment: Decimal) -> None:
