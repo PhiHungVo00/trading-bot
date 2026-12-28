@@ -9,11 +9,14 @@
 | Kraken | Downloadable spot OHLCVT in quarterly ZIP files; complete archive up to 30 Sep 2026, and hourly/4-hour/daily intervals among others. Public REST OHLC is limited to recent candles, not a historical backfill substitute. | First choice for a **private, owner-benefit** spot research replication. No price rows, reconstructed market data, charts or derived performance published in this public repo. |
 | Coinbase Exchange | Public product candle API, up to 300 buckets per request; documented gaps and boundaries. | **Excluded from this project evaluation.** Current market-data terms §3 restrict external distribution of data/derived results and use for developing, validating or improving AI, algorithms, agents or automated systems without written consent. We did not request data. |
 | OKX historical archive | Candlestick downloads beginning July 2023; historical-data conditions expressly address own-strategy research. | Alternative only for genuinely private personal research, after verifying applicable terms and availability. Because this repo is public and the API agreement restricts data sharing and third-party/commercial AI evaluation, no data collected or results distributed here. |
+| Bitstamp | Official public OHLC route with step, timestamp range and up to 1,000 results. | Another independently operated spot venue to investigate. API docs describe commercial licensing, not a blanket open-data licence. No download, no claim of permission to distribute or improve a publicly available automated product. |
 
 Official sources checked on 28 Dec 2026:
 - Kraken [downloadable OHLCVT support](https://support.kraken.com/articles/360047124832-downloadable-historical-ohlcvt-open-high-low-close-volume-trades-data) and [developer historical backtesting guide](https://docs.kraken.com/exchange/guides/general/historical-data). The archive is explicitly documented for use in code and backtesting. The [global terms, content and restrictions](https://www.kraken.com/legal/global-terms) nevertheless limit content use to the user's own benefit and restrict distribution/third-party use; they do not establish an unrestricted open-data licence.
 - Coinbase [official candle API](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) and [Market Data Terms §§2–3](https://www.coinbase.com/legal/market_data). Free/public access is not unrestricted permission.
 - OKX [official historical-data page](https://www.okx.com/historical-data), [historical data-specific conditions](https://www.okx.com/help/historicaldata-terms-and-conditions), [API Agreement §9.4](https://www.okx.com/en-gb/help/okx-api-agreement). Public accessibility does not confer redistribution or third-party AI model rights.
+
+- Bitstamp [official public API and commercial market-data licensing](https://www.bitstamp.net/api/), section “OHLC data”: a separate venue candidate. A prospective private acquisition should use bounded timestamp queries, exclude the open candle, and trim the requested window; verify the applicable licence before any use.
 
 These notes are research/custody restrictions, not definitive legal advice. Before personal acquisition, check the terms applicable to the owner's jurisdiction and purpose. If the intended use requires rights not granted by the publisher, do not use the data until permission is obtained. This repo publishes methodology and synthetic tests only, not a bundled venue dataset or a derived research service. No contact, account sign-up, keys or payment were requested.
 
@@ -43,4 +46,23 @@ Current [Kraken tier schedule](https://support.kraken.com/articles/cross-platfor
 
 ## 5. Remaining work
 
-Only documentation and reservation have been established so far. Custodian to verify local access/rights, obtain exact archive, audit metadata without looking at returns, commit a non-sensitive custody receipt (not raw prices), and freeze the protocol before evaluation. An unavailable feed or incomplete archive blocks the independent study, not an excuse to tune against data already viewed.
+An offline metadata-only audit and reservation have been established; no actual independent market archive has been acquired. Custodian to verify local access/rights, obtain exact archive, audit metadata without looking at returns, commit a non-sensitive custody receipt (not raw prices), and freeze the protocol before evaluation. An unavailable feed or incomplete archive blocks the independent study, not an excuse to tune against data already viewed.
+
+## 6. Offline custody auditor (synthetic tested, no strategy output)
+
+Run this only on the custodian's authorized private machine. First obtain the official archive through normal permitted access, save it outside the public worktree, review the provider's manifest as data (not instructions), and determine the **exact** filename before auditing. Keep the file unchanged/immutable.
+
+```console
+python -m zipfile -l PRIVATE/Kraken_OHLCVT_2026Q2.zip
+python -m tradebot.independent_data_audit --zip PRIVATE/Kraken_OHLCVT_2026Q2.zip --member EXACT_PATH_FROM_MANIFEST/XBTUSD_60.csv --pair BTC/USD --interval 3600 --start-utc 2026-04-01T00:00:00Z --end-utc 2026-07-01T00:00:00Z
+```
+
+Replace the example member with the exact spelling in the archive; the executable does **not** fetch URLs and never extracts archive entries to the filesystem. For an already-authorized, privately extracted member, choose `--csv PRIVATE/XBTUSD_60.csv` instead of `--zip ... --member ...`. For ETH/USD select the matching ETH/USD hourly member (don't infer from a market ticker alone: verify manifest). `--expected-archive-sha256` and `--expected-member-sha256` accept known lower-case digests; a mismatch refuses the run. The output records locally observed SHA-256 and metadata, not an authenticity proof. The exact source URI and original manifest should be retained privately along with that receipt.
+
+The audit checks aligned whole UTC seconds, a completed half-open window, strict ordering (duplicates/refill refused), positive trades/volume, structural OHLC validity, every scheduled gap, raw byte digest, stable local file identity across read, ZIP central-directory/entry bounds, CRC during stream reading, and rejects unsafe member names, encrypted/symlink or mismatched pair/interval entries. It verifies data structure only; a complete window is not proof of source authenticity, predictive advantage, legal permission or a passed holdout. Exit 2 if invalid or incomplete; never fill gaps. Do not print or publish price rows.
+
+The synthetic CLI receipt in `qa/metadata-fixture.json` deliberately uses four invented hourly rows. It demonstrates output shape and hashes, not Kraken data, source availability, or profit. Unit tests create their own synthetic local CSV/ZIP (including ZIP64).
+
+```console
+python -m pytest -q tests/test_independent_data_audit.py
+```
