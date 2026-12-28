@@ -1,0 +1,2 @@
+# Keep the packaged artifact bytes identical to their pinned source revision.
+tradebot/resources/research/* text eol=lf

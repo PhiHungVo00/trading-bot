@@ -182,3 +182,47 @@ def test_price_curve_is_bounded_and_rejects_bad_marks():
             c.execute("UPDATE futures_bars SET mark=?", (json.dumps(mark),))
             with pytest.raises(ValueError):
                 _price_curve(c)
+
+
+def test_research_catalog_http_is_readonly_and_matches_cli(tmp_path, capsys, monkeypatch):
+    from tradebot import research_catalog
+
+    db = tmp_path / "research-test.sqlite"
+    account(db, cash=True)
+    before = db.read_bytes()
+    assert cli.main(["research-catalog"]) == 0
+    expected = json.loads(capsys.readouterr().out)
+    with create_futures_server(db) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            endpoint = "/api/research"
+            status, headers, raw = request(server, path=endpoint)
+            assert status == 200 and headers["Cache-Control"] == "no-store"
+            assert json.loads(raw) == expected
+            assert request(server, method="HEAD", path=endpoint)[2] == b""
+            report_path = endpoint + "/prospective-audit"
+            status, _, raw = request(server, path=report_path)
+            assert status == 200
+            audit = json.loads(raw)["artifacts"][1]["data"]
+            assert len(audit["rows"]) == 234
+            status_column = audit["columns"].index("status")
+            assert {row[status_column] for row in audit["rows"]} == {"blocked"}
+            for path in (endpoint + "?path=report.json", endpoint + "/missing",
+                         endpoint + "/../catalog.json", report_path + "?format=csv"):
+                assert request(server, path=path)[0] == 404
+            assert request(server, method="POST", path=endpoint)[0] == 405
+            assert request(server, path=endpoint, headers={"Host": "other.test"})[0] == 403
+            assert db.read_bytes() == before
+            db.unlink()
+            assert request(server, path=endpoint)[0] == 200
+
+            resources = tmp_path / "private-catalog-location"
+            resources.mkdir()
+            (resources / "catalog.json").write_text('{"gate": {}}', encoding="utf-8")
+            monkeypatch.setattr(research_catalog, "_resources", lambda: resources)
+            status, _, raw = request(server, path=endpoint)
+            assert status == 503 and json.loads(raw) == {"error": "research archive unavailable"}
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)

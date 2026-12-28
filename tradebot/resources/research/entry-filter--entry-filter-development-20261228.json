@@ -1,0 +1,1018 @@
+{
+  "mode": "paper_entry_filter_study",
+  "money": "simulated",
+  "exchange_orders": false,
+  "execution_authorized": false,
+  "winner": null,
+  "selection_allowed": false,
+  "independent_validation": false,
+  "protocol": {
+    "version": "tradebot.entry-filter-v1",
+    "reference": "trend8-24",
+    "fast": 8,
+    "slow": 24,
+    "momentum_bars": 8,
+    "warmup_bars": 30,
+    "minimum_bars": 90,
+    "minimum_closed": 30,
+    "max_dataset_bars": 5000,
+    "base_config": {
+      "initial_cash": 10000.0,
+      "leverage": 1.0,
+      "allocation": 0.1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "maintenance_margin": 0.005,
+      "max_drawdown": 0.1
+    },
+    "cost_multipliers": [
+      1,
+      2
+    ],
+    "candidates": [
+      {
+        "identifier": "momentum-z05-cost1",
+        "z": 0.5,
+        "cost_buffer": 1
+      },
+      {
+        "identifier": "momentum-z05-cost2",
+        "z": 0.5,
+        "cost_buffer": 2
+      },
+      {
+        "identifier": "momentum-z10-cost1",
+        "z": 1.0,
+        "cost_buffer": 1
+      },
+      {
+        "identifier": "momentum-z10-cost2",
+        "z": 1.0,
+        "cost_buffer": 2
+      }
+    ],
+    "execution": "observed-lag-strict-next-open",
+    "lag_seconds": 0,
+    "terminal_settlement": true,
+    "admission": "first qualifying observation per SMA-sign epoch",
+    "bootstrap": {
+      "seed": 20261228,
+      "draws": 1000,
+      "block_closed_trades": 5,
+      "nominal_level": 0.95
+    },
+    "screen": [
+      "incumbent and candidate >=90 evaluated bars and >=30 closed trades",
+      "positive, strictly improved total return and per-close net expectancy",
+      "no larger drawdown than incumbent, no liquidation or halt",
+      "strictly improved win rate"
+    ],
+    "ranking": "minimum (return - drawdown) across all cells descending, then minimum improvement in per-close net expectancy descending, then ID",
+    "development_winner_selection": false
+  },
+  "protocol_sha256": "60507efd68990b7dba1465d8cf5fb8c64b4f3a1273fc0c8fa8896892cdee8042",
+  "studies": [
+    {
+      "mode": "paper_only",
+      "declared_venue": "binance-usdm",
+      "data_status": "user_supplied_unverified",
+      "research_role": "development_descriptive_only",
+      "symbol": "BTCUSDT",
+      "interval": "1h",
+      "dataset_sha256": "309de060cab3086c1e1bf5c430f5d4a35fdabe2e826d14414f93ef4b20d264d4",
+      "first_bar_open": "2026-09-19T07:00:00+00:00",
+      "last_bar_open": "2026-12-28T06:00:00+00:00",
+      "evaluation_first_bar_open": "2026-09-20T13:00:00+00:00",
+      "bars": 2400,
+      "funding_events_supplied": 300,
+      "cases": [
+        {
+          "candidate": "trend8-24",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10113.914961619614,
+          "total_return": 0.011391496161961445,
+          "max_drawdown": 0.04110502248409957,
+          "fees_paid": 113.48277551884054,
+          "funding_net": 1.046136511004583,
+          "funding_events_applied": 296,
+          "modeled_slippage_non_liquidation_fills": 113.48286047744303,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 115,
+          "terminal_closed": 1,
+          "closed_trades": 115,
+          "wins": 35,
+          "losses": 80,
+          "break_even": 0,
+          "win_rate": 0.30434782608695654,
+          "mean_net_pnl": 0.9905648836487276,
+          "evaluation_bars": 2370,
+          "admission": null,
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.21739130434782608,
+              0.391304347826087
+            ],
+            "nominal95_mean_net_pnl": [
+              -4.365117559589029,
+              7.698949592214881
+            ]
+          },
+          "sample_status": "descriptive_sample_only"
+        },
+        {
+          "candidate": "momentum-z05-cost1",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10178.234282633159,
+          "total_return": 0.017823428263315844,
+          "max_drawdown": 0.036595655648273405,
+          "fees_paid": 101.96376538650544,
+          "funding_net": 0.9773756449958787,
+          "funding_events_applied": 287,
+          "modeled_slippage_non_liquidation_fills": 101.96386068262713,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 103,
+          "terminal_closed": 1,
+          "closed_trades": 103,
+          "wins": 32,
+          "losses": 71,
+          "break_even": 0,
+          "win_rate": 0.3106796116504854,
+          "mean_net_pnl": 1.7304299284771887,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 71,
+            "admitted_epochs": 103
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.22330097087378642,
+              0.40800970873786385
+            ],
+            "nominal95_mean_net_pnl": [
+              -4.123492342406045,
+              9.265962497580764
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        },
+        {
+          "candidate": "momentum-z05-cost2",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10194.005150122339,
+          "total_return": 0.019400515012233832,
+          "max_drawdown": 0.035102889630968956,
+          "fees_paid": 99.06234866160722,
+          "funding_net": 1.0981195449735393,
+          "funding_events_applied": 277,
+          "modeled_slippage_non_liquidation_fills": 99.06244641955254,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 100,
+          "terminal_closed": 1,
+          "closed_trades": 100,
+          "wins": 32,
+          "losses": 68,
+          "break_even": 0,
+          "win_rate": 0.32,
+          "mean_net_pnl": 1.9400515012233712,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 157,
+            "admitted_epochs": 100
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.23,
+              0.4002499999999998
+            ],
+            "nominal95_mean_net_pnl": [
+              -3.929418895776987,
+              9.27224457699316
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        },
+        {
+          "candidate": "momentum-z10-cost1",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10235.060595599978,
+          "total_return": 0.02350605955999785,
+          "max_drawdown": 0.029161250472586563,
+          "fees_paid": 88.5011798704687,
+          "funding_net": 0.8562243422783647,
+          "funding_events_applied": 248,
+          "modeled_slippage_non_liquidation_fills": 88.5012826721672,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 89,
+          "terminal_closed": 1,
+          "closed_trades": 89,
+          "wins": 29,
+          "losses": 60,
+          "break_even": 0,
+          "win_rate": 0.3258426966292135,
+          "mean_net_pnl": 2.641130287640156,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 382,
+            "admitted_epochs": 89
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.2247191011235955,
+              0.43820224719101125
+            ],
+            "nominal95_mean_net_pnl": [
+              -3.4430643689178826,
+              9.653108206434124
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        },
+        {
+          "candidate": "momentum-z10-cost2",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10237.933071553856,
+          "total_return": 0.023793307155385524,
+          "max_drawdown": 0.028888783989652052,
+          "fees_paid": 87.5265052441737,
+          "funding_net": 0.8951119234879947,
+          "funding_events_applied": 242,
+          "modeled_slippage_non_liquidation_fills": 87.5266082669322,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 88,
+          "terminal_closed": 1,
+          "closed_trades": 88,
+          "wins": 29,
+          "losses": 59,
+          "break_even": 0,
+          "win_rate": 0.32954545454545453,
+          "mean_net_pnl": 2.703784904020948,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 431,
+            "admitted_epochs": 88
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.22727272727272727,
+              0.4431818181818182
+            ],
+            "nominal95_mean_net_pnl": [
+              -3.7136631974459786,
+              9.959665903240735
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        },
+        {
+          "candidate": "trend8-24",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9884.770788514365,
+          "total_return": -0.01152292114856357,
+          "max_drawdown": 0.057573462894051186,
+          "fees_paid": 224.29710127080017,
+          "funding_net": 1.0365652883525323,
+          "funding_events_applied": 296,
+          "modeled_slippage_non_liquidation_fills": 224.29743359954549,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 115,
+          "terminal_closed": 1,
+          "closed_trades": 115,
+          "wins": 29,
+          "losses": 86,
+          "break_even": 0,
+          "win_rate": 0.25217391304347825,
+          "mean_net_pnl": -1.0019931433534448,
+          "evaluation_bars": 2370,
+          "admission": null,
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.17391304347826086,
+              0.33065217391304325
+            ],
+            "nominal95_mean_net_pnl": [
+              -6.283989640108438,
+              5.60296581497502
+            ]
+          },
+          "sample_status": "descriptive_sample_only"
+        },
+        {
+          "candidate": "momentum-z05-cost1",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9992.88369160647,
+          "total_return": -0.0007116308393529946,
+          "max_drawdown": 0.049591565414455314,
+          "fees_paid": 196.08509855648964,
+          "funding_net": 1.0900336256827918,
+          "funding_events_applied": 277,
+          "modeled_slippage_non_liquidation_fills": 196.08548252071745,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 100,
+          "terminal_closed": 1,
+          "closed_trades": 100,
+          "wins": 28,
+          "losses": 72,
+          "break_even": 0,
+          "win_rate": 0.28,
+          "mean_net_pnl": -0.07116308393538816,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 157,
+            "admitted_epochs": 100
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.19975000000000004,
+              0.37
+            ],
+            "nominal95_mean_net_pnl": [
+              -5.846676093473056,
+              7.144442112694619
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": [
+            "net_return",
+            "net_expectancy"
+          ]
+        },
+        {
+          "candidate": "momentum-z05-cost2",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10051.676242121852,
+          "total_return": 0.005167624212185196,
+          "max_drawdown": 0.04501795956642289,
+          "fees_paid": 169.11624991971922,
+          "funding_net": 1.4184115506493167,
+          "funding_events_applied": 242,
+          "modeled_slippage_non_liquidation_fills": 169.11663841042915,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 86,
+          "terminal_closed": 1,
+          "closed_trades": 86,
+          "wins": 24,
+          "losses": 62,
+          "break_even": 0,
+          "win_rate": 0.27906976744186046,
+          "mean_net_pnl": 0.6008865363006595,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 432,
+            "admitted_epochs": 86
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.1744186046511628,
+              0.3953488372093023
+            ],
+            "nominal95_mean_net_pnl": [
+              -6.7359016739321955,
+              8.831770032353143
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        },
+        {
+          "candidate": "momentum-z10-cost1",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10059.799914218962,
+          "total_return": 0.0059799914218960915,
+          "max_drawdown": 0.04158009448372357,
+          "fees_paid": 173.45864305545103,
+          "funding_net": 0.8896404992027512,
+          "funding_events_applied": 242,
+          "modeled_slippage_non_liquidation_fills": 173.4590488834075,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 88,
+          "terminal_closed": 1,
+          "closed_trades": 88,
+          "wins": 24,
+          "losses": 64,
+          "break_even": 0,
+          "win_rate": 0.2727272727272727,
+          "mean_net_pnl": 0.6795444797609246,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 431,
+            "admitted_epochs": 88
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.17045454545454544,
+              0.38636363636363635
+            ],
+            "nominal95_mean_net_pnl": [
+              -5.659771939018314,
+              7.831681327563111
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        },
+        {
+          "candidate": "momentum-z10-cost2",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 10136.441270647822,
+          "total_return": 0.013644127064782241,
+          "max_drawdown": 0.03427829899936533,
+          "fees_paid": 156.55387723727873,
+          "funding_net": 1.362155277274614,
+          "funding_events_applied": 219,
+          "modeled_slippage_non_liquidation_fills": 156.55432542458882,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 79,
+          "terminal_closed": 1,
+          "closed_trades": 79,
+          "wins": 23,
+          "losses": 56,
+          "break_even": 0,
+          "win_rate": 0.2911392405063291,
+          "mean_net_pnl": 1.7271046917445876,
+          "evaluation_bars": 2370,
+          "admission": {
+            "observations": 2371,
+            "blocked_observations": 613,
+            "admitted_epochs": 79
+          },
+          "descriptive_bootstrap": {
+            "method": "descriptive circular moving-block percentile, not post-selection inference",
+            "nominal95_win_rate": [
+              0.17721518987341772,
+              0.4050632911392405
+            ],
+            "nominal95_mean_net_pnl": [
+              -5.1745039509325705,
+              10.318410673733464
+            ]
+          },
+          "sample_status": "descriptive_sample_only",
+          "screen_failures": []
+        }
+      ]
+    },
+    {
+      "mode": "paper_only",
+      "declared_venue": "binance-usdm",
+      "data_status": "user_supplied_unverified",
+      "research_role": "development_descriptive_only",
+      "symbol": "BTCUSDT",
+      "interval": "4h",
+      "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+      "first_bar_open": "2026-12-01T00:00:00+00:00",
+      "last_bar_open": "2026-12-26T20:00:00+00:00",
+      "evaluation_first_bar_open": "2026-12-06T00:00:00+00:00",
+      "bars": 156,
+      "funding_events_supplied": 78,
+      "cases": [
+        {
+          "candidate": "trend8-24",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9860.439743909841,
+          "total_return": -0.013956025609015876,
+          "max_drawdown": 0.022373665588306012,
+          "fees_paid": 7.9610962302513855,
+          "funding_net": -0.756922814186482,
+          "funding_events_applied": 62,
+          "modeled_slippage_non_liquidation_fills": 7.961065509958024,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 8,
+          "terminal_closed": 1,
+          "closed_trades": 8,
+          "wins": 3,
+          "losses": 5,
+          "break_even": 0,
+          "win_rate": 0.375,
+          "mean_net_pnl": -17.44503201126946,
+          "evaluation_bars": 126,
+          "admission": null,
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples"
+        },
+        {
+          "candidate": "momentum-z05-cost1",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9851.714624071099,
+          "total_return": -0.014828537592890045,
+          "max_drawdown": 0.022359610454568333,
+          "fees_paid": 6.9787989714258725,
+          "funding_net": -0.34996385620139225,
+          "funding_events_applied": 54,
+          "modeled_slippage_non_liquidation_fills": 6.9787654769634955,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 2,
+          "losses": 5,
+          "break_even": 0,
+          "win_rate": 0.2857142857142857,
+          "mean_net_pnl": -21.18362513270009,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 15,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "momentum-z05-cost2",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9851.714624071099,
+          "total_return": -0.014828537592890045,
+          "max_drawdown": 0.022359610454568333,
+          "fees_paid": 6.9787989714258725,
+          "funding_net": -0.34996385620139225,
+          "funding_events_applied": 54,
+          "modeled_slippage_non_liquidation_fills": 6.9787654769634955,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 2,
+          "losses": 5,
+          "break_even": 0,
+          "win_rate": 0.2857142857142857,
+          "mean_net_pnl": -21.18362513270009,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 15,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "momentum-z10-cost1",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9810.385246512335,
+          "total_return": -0.018961475348766577,
+          "max_drawdown": 0.02175758377472559,
+          "fees_paid": 6.9532552400116705,
+          "funding_net": -0.03778357262072354,
+          "funding_events_applied": 51,
+          "modeled_slippage_non_liquidation_fills": 6.953211322385469,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 1,
+          "losses": 6,
+          "break_even": 0,
+          "win_rate": 0.14285714285714285,
+          "mean_net_pnl": -27.087821926809056,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 22,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "momentum-z10-cost2",
+          "cost_multiplier": 1,
+          "fee_bps": 5.0,
+          "slippage_bps": 5.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9810.385246512335,
+          "total_return": -0.018961475348766577,
+          "max_drawdown": 0.02175758377472559,
+          "fees_paid": 6.9532552400116705,
+          "funding_net": -0.03778357262072354,
+          "funding_events_applied": 51,
+          "modeled_slippage_non_liquidation_fills": 6.953211322385469,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 1,
+          "losses": 6,
+          "break_even": 0,
+          "win_rate": 0.14285714285714285,
+          "mean_net_pnl": -27.087821926809056,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 22,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "trend8-24",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9844.557557698048,
+          "total_return": -0.015544244230195181,
+          "max_drawdown": 0.023544234621129916,
+          "fees_paid": 15.903241704409897,
+          "funding_net": -0.7544835995776464,
+          "funding_events_applied": 62,
+          "modeled_slippage_non_liquidation_fills": 15.90311882281045,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 8,
+          "terminal_closed": 1,
+          "closed_trades": 8,
+          "wins": 3,
+          "losses": 5,
+          "break_even": 0,
+          "win_rate": 0.375,
+          "mean_net_pnl": -19.43030528774368,
+          "evaluation_bars": 126,
+          "admission": null,
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples"
+        },
+        {
+          "candidate": "momentum-z05-cost1",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9837.828038644488,
+          "total_return": -0.01621719613555128,
+          "max_drawdown": 0.023335057689319726,
+          "fees_paid": 13.943381414009483,
+          "funding_net": -0.34838030298224404,
+          "funding_events_applied": 54,
+          "modeled_slippage_non_liquidation_fills": 13.943247477056223,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 2,
+          "losses": 5,
+          "break_even": 0,
+          "win_rate": 0.2857142857142857,
+          "mean_net_pnl": -23.167423050787665,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 15,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "momentum-z05-cost2",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9837.828038644488,
+          "total_return": -0.01621719613555128,
+          "max_drawdown": 0.023335057689319726,
+          "fees_paid": 13.943381414009483,
+          "funding_net": -0.34838030298224404,
+          "funding_events_applied": 54,
+          "modeled_slippage_non_liquidation_fills": 13.943247477056223,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 2,
+          "losses": 5,
+          "break_even": 0,
+          "win_rate": 0.2857142857142857,
+          "mean_net_pnl": -23.167423050787665,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 15,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "momentum-z10-cost1",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9796.647176443472,
+          "total_return": -0.02033528235565285,
+          "max_drawdown": 0.022733669604397416,
+          "fees_paid": 13.892421913403611,
+          "funding_net": -0.036888906956854026,
+          "funding_events_applied": 51,
+          "modeled_slippage_non_liquidation_fills": 13.892246382136232,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 1,
+          "losses": 6,
+          "break_even": 0,
+          "win_rate": 0.14285714285714285,
+          "mean_net_pnl": -29.050403365218504,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 22,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "candidate": "momentum-z10-cost2",
+          "cost_multiplier": 2,
+          "fee_bps": 10.0,
+          "slippage_bps": 10.0,
+          "initial_cash": 10000.0,
+          "final_equity": 9796.647176443472,
+          "total_return": -0.02033528235565285,
+          "max_drawdown": 0.022733669604397416,
+          "fees_paid": 13.892421913403611,
+          "funding_net": -0.036888906956854026,
+          "funding_events_applied": 51,
+          "modeled_slippage_non_liquidation_fills": 13.892246382136232,
+          "liquidations": 0,
+          "halt_reason": null,
+          "entries": 7,
+          "terminal_closed": 1,
+          "closed_trades": 7,
+          "wins": 1,
+          "losses": 6,
+          "break_even": 0,
+          "win_rate": 0.14285714285714285,
+          "mean_net_pnl": -29.050403365218504,
+          "evaluation_bars": 126,
+          "admission": {
+            "observations": 127,
+            "blocked_observations": 22,
+            "admitted_epochs": 7
+          },
+          "descriptive_bootstrap": null,
+          "sample_status": "insufficient_samples",
+          "screen_failures": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "candidate": "momentum-z05-cost1",
+      "all_development_cells_pass": false,
+      "failing_cells": [
+        {
+          "dataset_sha256": "309de060cab3086c1e1bf5c430f5d4a35fdabe2e826d14414f93ef4b20d264d4",
+          "cost_multiplier": 2,
+          "reasons": [
+            "net_return",
+            "net_expectancy"
+          ]
+        },
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 1,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 2,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        }
+      ],
+      "worst_return_minus_drawdown": -0.05030319625380831
+    },
+    {
+      "candidate": "momentum-z05-cost2",
+      "all_development_cells_pass": false,
+      "failing_cells": [
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 1,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 2,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        }
+      ],
+      "worst_return_minus_drawdown": -0.039850335354237695
+    },
+    {
+      "candidate": "momentum-z10-cost1",
+      "all_development_cells_pass": false,
+      "failing_cells": [
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 1,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 2,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        }
+      ],
+      "worst_return_minus_drawdown": -0.04306895196005027
+    },
+    {
+      "candidate": "momentum-z10-cost2",
+      "all_development_cells_pass": false,
+      "failing_cells": [
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 1,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        },
+        {
+          "dataset_sha256": "df77d5429242f5c24b4e300c5b2684b92529b34579c397d236b3dbaeb347faf6",
+          "cost_multiplier": 2,
+          "reasons": [
+            "sample_floor",
+            "net_return",
+            "net_expectancy",
+            "win_rate"
+          ]
+        }
+      ],
+      "worst_return_minus_drawdown": -0.04306895196005027
+    }
+  ],
+  "limitations": [
+    "All inputs are development/descriptive; provenance is not authenticated.",
+    "Supplied datasets may overlap; no independent holdout or combined inference.",
+    "Multiple correlated comparisons and prior inspection create selection bias.",
+    "Nominal bootstrap ranges are descriptive; block dependence assumptions unverified.",
+    "Zero closed trades has undefined win rate; sparse samples do not qualify.",
+    "Slippage is modeled and excludes unpriced liquidation events; not venue fills.",
+    "No candidate selection, promotion, real orders or guaranteed performance."
+  ]
+}
