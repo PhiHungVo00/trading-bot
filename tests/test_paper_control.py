@@ -197,6 +197,7 @@ def test_named_client_manifest_and_real_navigation(service):
         assert f'data-tab="{name}"' in html
     assert 'name="theme-color" content="#f5f7f2"' in html
     assert 'prefers-reduced-motion:no-preference' in html
+    assert 'transition:transform .14s' in html and 'transition:background-color' not in html
     assert 'Dữ liệu tổng hợp' in html and 'Synthetic' in html
     # Chart input is the authenticated local market snapshot, never fictitious points.
     assert "m.symbol)+'/result'" in html

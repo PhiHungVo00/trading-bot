@@ -137,7 +137,22 @@ def main():
                         assert js("return document.querySelector('#symbol').value==='BTCUSDT'")
                         assert js("return document.documentElement.scrollWidth<=innerWidth")
                         click('#paper-app-nav [data-app-tab="bot"]');wait(lambda:is_vis("#session"))
-                        click("#lang");click("#theme");assert js("return document.documentElement.lang==='en' && document.documentElement.classList.contains('dark')")
+                        click("#lang")
+                        # Measure the actual active nav foreground/background at
+                        # each frame through the theme switch; contrasting
+                        # endpoints alone did not catch the interpolation bug.
+                        contrast=js("""return (async()=>{
+                            const span=document.querySelector('.tab[aria-current=page] span'),btn=span.closest('.tab');
+                            const rgb=v=>v.match(/[0-9.]+/g).slice(0,3).map(Number);
+                            const lin=x=>x/255<=.04045?x/255/12.92:Math.pow((x/255+.055)/1.055,2.4);
+                            const lum=v=>rgb(v).map(lin).reduce((t,x,i)=>t+x*[.2126,.7152,.0722][i],0);
+                            const ratio=()=>{const a=lum(getComputedStyle(span).color),b=lum(getComputedStyle(btn).backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+                            const ratios=[ratio()];document.querySelector('#theme').click();
+                            for(let i=0;i<14;i++){await new Promise(requestAnimationFrame);ratios.push(ratio())}
+                            return Math.min(...ratios)
+                        })()""")
+                        assert contrast>=4.5,(width,contrast)
+                        assert js("return document.documentElement.lang==='en' && document.documentElement.classList.contains('dark')")
                         click('[data-tab="settings"]');assert js("return document.querySelector('#strategy').disabled")
                         click("#logout");wait(lambda:is_vis("#code"))
                         assert not js("return !!sessionStorage.getItem('paper-session')")
