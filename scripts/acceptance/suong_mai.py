@@ -49,14 +49,15 @@ def decoded_mascot(page):
 
 
 def safe_surface(page, secrets):
-    assert page.evaluate(
+    private_values_omitted = page.evaluate(
         """values => values.every(value => value && !document.body.innerText.includes(value)
             && !document.documentElement.outerHTML.includes(value)
             && !location.href.includes(value)
             && !document.cookie.includes(value)
             && !Object.values(localStorage).some(item => item.includes(value)))""",
         secrets,
-    ), "A private fixture value appeared in the page, URL or persistent storage"
+    )
+    assert private_values_omitted, "A private fixture value appeared in the page, URL or persistent storage"
 
 
 def focus_by_tab(page, target):
@@ -164,7 +165,8 @@ def test_suong_mai_five_tabs(size, launch, open_page, tmp_path, pytestconfig):
         in_viewport(page.locator("#code"))
         assert page.evaluate("scrollY") == 0
         assert page.evaluate("sessionStorage.getItem('paper-session')") is None
-        assert page.request.get(origin + "/api/status", headers={"Authorization": "Bearer " + token}).status == 401
+        revoked = page.request.get(origin + "/api/status", headers={"Authorization": "Bearer " + token})
+        assert revoked.status == 401
         safe_surface(page, secrets)
 
 
