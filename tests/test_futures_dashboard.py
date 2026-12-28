@@ -121,7 +121,7 @@ def test_real_http_snapshot_security_and_live_local_refresh(tmp_path):
         thread = Thread(target=server.serve_forever, daemon=True);thread.start()
         try:
             status, headers, html = request(server,path="/")
-            assert status == 200 and b"Paper Lab" in html and b"FUTURES" in html
+            assert status == 200 and "Vua Cờ Bạc" in html.decode() and b"FUTURES" in html
             assert "default-src 'none'" in headers["Content-Security-Policy"] and "'unsafe-inline'" not in headers["Content-Security-Policy"]
             assert headers["X-Frame-Options"] == "DENY"
             status, headers, raw = request(server)
@@ -164,7 +164,8 @@ def test_price_chart_shows_recorded_marks_not_trade_prices_or_equity(tmp_path):
     assert [p["price"] for p in s["price_curve"]] == [101, 101, 101, 102, 105, 99]
     assert [p["timestamp"] for p in s["price_curve"]] == [(T+i*H).isoformat() for i in range(6)]
     assert s["price_curve"][-1]["price"] == s["position"]["mark_price"]
-    assert all(set(p) == {"timestamp", "price"} for p in s["price_curve"])
+    assert [p["open"] for p in s["price_curve"]] == [101, 101, 101, 102, 105, 99]
+    assert all(set(p) == {"timestamp", "price", "open", "high", "low"} for p in s["price_curve"])
 
 
 def test_price_curve_is_bounded_and_rejects_bad_marks():
@@ -174,7 +175,7 @@ def test_price_curve_is_bounded_and_rejects_bad_marks():
         c.row_factory = sqlite3.Row
         c.execute("CREATE TABLE futures_bars(stamp TEXT, mark TEXT)")
         c.executemany("INSERT INTO futures_bars VALUES(?,?)", [
-            ((T+i*H).isoformat(), json.dumps([1,1,1,i+1,0])) for i in range(140)])
+            ((T+i*H).isoformat(), json.dumps([i+1,i+1,i+1,i+1,0])) for i in range(140)])
         rows = _price_curve(c)
         assert len(rows) == 120 and rows[0]["price"] == 21 and rows[-1]["price"] == 140
         for mark in ([], [1, 1, 1, -1, 0]):

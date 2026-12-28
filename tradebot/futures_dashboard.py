@@ -170,10 +170,11 @@ def _price_curve(conn):
         mark = json.loads(row["mark"])
         if not isinstance(mark, list) or len(mark) != 5:
             raise ValueError("invalid stored mark")
-        close = _number("closing mark price", mark[3])
-        if close <= 0:
-            raise ValueError("closing mark price must be positive")
-        curve.append({"timestamp": _stamp(row["stamp"]).isoformat(), "price": close})
+        opened, high, low, close = (_number("mark OHLC", value) for value in mark[:4])
+        if not (0 < low <= min(opened, close) <= max(opened, close) <= high):
+            raise ValueError("invalid mark OHLC")
+        curve.append({"timestamp": _stamp(row["stamp"]).isoformat(), "price": close,
+                      "open": opened, "high": high, "low": low})
     return curve[::-1]
 
 

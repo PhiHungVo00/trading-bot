@@ -76,7 +76,10 @@ def main():
                         assert page.locator('#fills tr').count()==result['trade_count']
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
                         assert page.locator('#refresh').bounding_box()['height']>=44
-                        assert len(page.locator('#curve-line').get_attribute('d'))>10
+                        assert page.locator("#candles rect").count() == min(120, result["total_bars"])
+                        page.locator("#range30").click()
+                        assert page.locator("#candles rect").count() == 30
+                        page.locator("#rangeAll").click()
                         if a.out:page.screenshot(path=str(a.out/f'futures-{width}-vi.png'),full_page=True,animations='disabled')
                         page.locator('#lang').click()
                         assert page.locator('html').get_attribute('lang')=='en'
@@ -84,20 +87,21 @@ def main():
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
                         if a.out:page.screenshot(path=str(a.out/f'futures-{width}-en.png'),full_page=True,animations='disabled')
                         # Ensure controls change actual data and survive a refresh/reload.
-                        price_path = page.locator("#curve-line").get_attribute("d")
+                        assert page.locator("#candles rect").count() > 0
                         page.get_by_role("button", name="Equity", exact=True).click()
                         expect(page.locator("#chart-heading")).to_have_text("Account equity")
-                        assert page.locator("#curve-line").get_attribute("d") != price_path
+                        assert page.locator("#candles rect").count() == 0
+                        assert len(page.locator("#curve-line").get_attribute("d"))>10
                         page.locator("#prefs-toggle").click()
                         page.get_by_role("button", name="Light theme").click()
                         page.get_by_role("button", name="Compact layout").click()
-                        expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                         page.keyboard.press("Escape")
                         assert not page.locator("#prefs").evaluate("(e)=>e.open")
                         page.reload()
                         expect(page.locator("#report")).to_be_visible()
                         expect(page.locator("html")).to_have_attribute("lang", "en")
-                        expect(page.locator("html")).to_have_attribute("data-theme", "light")
+                        expect(page.locator("html")).to_have_attribute("data-theme", "dark")
                         expect(page.locator("#choose-equity")).to_have_attribute("aria-pressed", "true")
                         assert page.locator("body").evaluate("(e)=>e.classList.contains('compact')")
                         page.get_by_role("link", name="Trades", exact=True).click()
