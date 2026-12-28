@@ -29,6 +29,16 @@ def chrome_path(value: Path | None) -> Path:
     raise ValueError("full Chrome executable not found")
 
 
+def inspect_page(session, expression: str):
+    """Read a known browser state; no page eval(), CSP bypass or app changes."""
+    reply=session.send("Runtime.evaluate",{
+        "expression":expression, "returnByValue":True, "awaitPromise":True,
+        "allowUnsafeEvalBlockedByCSP":False,
+    })
+    assert "exceptionDetails" not in reply,"browser could not read the requested QA state"
+    return reply["result"].get("value")
+
+
 def run(portable: Path, chrome: Path, out: Path, *, revision: str,
         run_id: int, headless: bool=False) -> dict:
     if not re.fullmatch(r"[a-f0-9]{40}",revision) or run_id<1:
@@ -71,8 +81,15 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                 installed=False
                 try:
                     page.goto(url)
-                    page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null")
                     cdp=context.new_cdp_session(page)
+                    # Do not use wait_for_function: its injected JS eval can
+                    # be rejected by the product's restrictive script-src.
+                    for _ in range(100):
+                        if inspect_page(cdp,"!!navigator.serviceWorker?.controller"):
+                            break
+                        page.wait_for_timeout(100)
+                    else:
+                        raise AssertionError("service worker did not control the page")
                     manifest=cdp.send("Page.getAppManifest")
                     assert not manifest["errors"],"browser manifest parse errors"
                     parsed=manifest["manifest"]
@@ -81,13 +98,13 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                     assert parsed["name"]=="Vua Cờ Bạc" and parsed["scope"]==url
                     assert not cdp.send("Page.getInstallabilityErrors")["installabilityErrors"]
                     # Full browser image decode, not just file extension/header.
-                    assets=page.evaluate("""async () => {
+                    assets=inspect_page(cdp,"""(async () => {
                        const paths=['/icon192.png','/icon512.png','/art/suong-mai-hero.webp','/art/suong-mai-avatar.webp'];
                        return await Promise.all(paths.map(async path => {
                          const img=new Image();img.src=path;await img.decode();
                          return {path,width:img.naturalWidth,height:img.naturalHeight};
                        }));
-                    }""")
+                    })()""")
                     assert all(a["width"]>0 and a["height"]>0 for a in assets)
                     assert [(a["width"],a["height"]) for a in assets[:2]]==[(192,192),(512,512)]
                     # This is a real Chrome OS integration command. No fallback
@@ -109,16 +126,14 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                             probe=context.new_cdp_session(candidate)
                             try:
                                 cid=probe.send("Target.getTargetInfo")["targetInfo"]["targetId"]
+                                if cid!=target:
+                                    continue
+                                mode=inspect_page(probe,"""['standalone','browser','minimal-ui','fullscreen','window-controls-overlay']
+                                      .find(m=>matchMedia('(display-mode: '+m+')').matches)||'unknown'""")
                             finally:
                                 probe.detach()
-                            if cid!=target:
-                                continue
-                            mode=candidate.evaluate("""() => ({
-                                mode:['standalone','browser','minimal-ui','fullscreen','window-controls-overlay']
-                                  .find(m=>matchMedia('(display-mode: '+m+')').matches)||'unknown'
-                            })""")
-                            seen.add(mode["mode"])
-                            if candidate.url.startswith(url) and mode["mode"]=="standalone":
+                            seen.add(mode)
+                            if candidate.url.startswith(url) and mode=="standalone":
                                 app=candidate
                                 break
                         if app:
@@ -145,8 +160,9 @@ def run(portable: Path, chrome: Path, out: Path, *, revision: str,
                     app.screenshot(path=str(out/"installed-pwa-settings.png"))
                     app.locator("#logout").click()
                     expect(app.locator("#code")).to_be_visible()
-                    assert app.evaluate("scrollY<=1 && document.querySelector('#login h1').getBoundingClientRect().top>=0")
-                    assert not app.evaluate("!!sessionStorage.getItem('paper-session')")
+                    app_cdp=context.new_cdp_session(app)
+                    assert inspect_page(app_cdp,"scrollY<=1 && document.querySelector('#login h1').getBoundingClientRect().top>=0")
+                    assert not inspect_page(app_cdp,"!!sessionStorage.getItem('paper-session')")
                     app.screenshot(path=str(out/"installed-pwa-logout.png"))
                     assert not (root/"practice"/"news"/"headlines.sqlite").exists()
                     result={"revision":revision,"paper_apps_run_id":run_id,"os_install":True,
