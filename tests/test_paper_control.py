@@ -461,3 +461,50 @@ def test_host_remains_available_when_packaged_art_missing(tmp_path):
                 r.read();conn.close()
             finally:
                 server.shutdown();t.join(4)
+
+
+def test_paired_research_catalog_authenticated_readonly_and_exact_routes(service):
+    from tradebot import research_catalog
+    call,codes,fake,root=service
+    ledger=root/"unrelated.sqlite"
+    with sqlite3.connect(ledger) as db:
+        db.execute("CREATE TABLE example(value TEXT)")
+        db.execute("INSERT INTO example VALUES ('local fixture')")
+    before=ledger.read_bytes()
+    endpoint="/api/research"
+    assert call(endpoint)[0]==401
+    assert call(endpoint+"/prospective-audit")[0]==401
+    token=json.loads(call("/api/pair",method="POST",body={"code":codes[-1]})[1])["session"]
+    h={"Authorization":"Bearer "+token}
+    # Research must use the pinned package archive, never read the paired ledger.
+    with mock.patch.object(fake,"status",side_effect=AssertionError("unexpected ledger access")):
+        status,raw,headers=call(endpoint,headers=h)
+        assert status==200 and headers["Cache-Control"]=="no-store"
+        assert token.encode() not in raw and str(ledger).encode() not in raw
+        catalog=json.loads(raw)
+        assert catalog==research_catalog.read_research_catalog()
+        assert catalog["gate"]["win_rate_target"]==.9
+        assert catalog["gate"]["historical_audit"]=={"passed":0,"blocked":234}
+        assert {r["id"] for r in catalog["reports"]}==set(m.RESEARCH_REPORT_IDS)
+        head=call(endpoint,method="HEAD",headers=h)
+        assert head[0]==200 and head[1]==b"" and int(head[2]["Content-Length"])==len(raw)
+        for report_id in m.RESEARCH_REPORT_IDS:
+            status,raw,_=call(f"{endpoint}/{report_id}",headers=h)
+            assert status==200
+            assert json.loads(raw)==research_catalog.read_research_catalog(report_id)
+        for invalid in (endpoint+"?path=private",endpoint+"/not-known",endpoint+"/../catalog.json",
+                        endpoint+"/prospective-audit?format=csv",endpoint+"evil"):
+            assert call(invalid,headers=h)[0]==404
+        assert call(endpoint,headers={**h,"Origin":"https://unknown.invalid"})[0]==403
+        assert call(endpoint,headers={**h,"Host":"unknown.invalid"})[0]==403
+        assert call(endpoint,method="POST",body={},headers=h)[0]==405
+        with mock.patch.object(m,"research_payload",side_effect=research_catalog.ResearchArchiveError(
+                "private local path must not leak")):
+            status,raw,_=call(endpoint,headers=h)
+            assert status==503 and json.loads(raw)=={"error":"research archive unavailable"}
+        html=call("/lab/")[1]
+        for logical,target in m.RESEARCH_MOUNT_ROUTES.items():
+            assert json.dumps(logical).encode() in html and json.dumps(target).encode() in html
+        assert ledger.read_bytes()==before
+        assert call("/api/logout",method="POST",body={},headers=h)[0]==200
+        assert call(endpoint,headers=h)[0]==401

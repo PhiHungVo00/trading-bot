@@ -23,9 +23,16 @@ from .paired_app import mount_doc, news_settings, normalize, root_nav
 from .strategy_lab import MAX_BODY as LAB_MAX_BODY, build_catalog, catalog_payload, run_lab
 from .market_news_ui import read_news
 from .news_polling import NewsPolling, unprovisioned_status
+from .research_catalog import CATALOG_PATH, ResearchArchiveError, research_payload
 
 SAFE_MARKET = re.compile(r"[A-Z0-9]{1,24}USDT")
 FORM = {"markets", "strategy", "interval", "initial_cash", "allocation", "max_drawdown", "leverage"}
+# Static route map only: the browser cannot request an arbitrary upstream URL
+# or choose a packaged/local path. These are the catalog's eight public IDs.
+RESEARCH_REPORT_IDS = ("stability", "holdout-2026", "exit-policy", "entry-filter",
+                       "winrate-validation", "selective-confidence", "regime-ensemble", "prospective-audit")
+RESEARCH_MOUNT_ROUTES = {"/lab/research": CATALOG_PATH, **{
+    f"/lab/research/{name}": f"{CATALOG_PATH}/{name}" for name in RESEARCH_REPORT_IDS}}
 ASSETS = {"/": ("control.html", "text/html; charset=utf-8"),
           "/manifest.webmanifest": ("paper.webmanifest", "application/manifest+json"),
           "/sw.js": ("paper-worker.js", "application/javascript"),
@@ -124,7 +131,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
     assets.update(load_brand_art())
     market_html = market_doc()
     lab = mount_doc(files("tradebot").joinpath("resources", "strategy_lab.html").read_text(encoding="utf-8"),
-                    "lab", {"/lab/catalog": "/api/lab/catalog", "/lab/backtest": "/api/lab/backtest"})
+                    "lab", {"/lab/catalog": "/api/lab/catalog", "/lab/backtest": "/api/lab/backtest",
+                            **RESEARCH_MOUNT_ROUTES})
     news = mount_doc(files("tradebot").joinpath("resources", "market_news.html").read_text(encoding="utf-8"),
                      "news", {"/news/feed": "/api/news"})
     for route, html in (("/lab/", lab), ("/lab", lab), ("/news/", news), ("/news", news)):
@@ -210,6 +218,18 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
             try:
                 if self.path == "/api/lab/catalog":
                     return self.write(200, catalog_payload(lab_catalog))
+                if self.path.startswith(CATALOG_PATH):
+                    # Same paired auth/Origin guard as all private data.
+                    # Do not consult the user ledger or resolve request paths.
+                    try:
+                        research = research_payload(self.path)
+                        if research is None:
+                            return self.write(404)
+                        raw = json.dumps(research, ensure_ascii=False, allow_nan=False,
+                                         separators=(",", ":")).encode()
+                    except (ResearchArchiveError, ValueError, TypeError, RecursionError):
+                        return self.write(503, {"error": "research archive unavailable"})
+                    return self.write(200, raw)
                 if self.path == "/api/news/status":
                     return self.write(200, news_poller.status() if news_poller is not None else unprovisioned_status())
                 if self.path == "/api/news":
@@ -251,6 +271,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
                     return self.write(*pairing.pair(body["code"]))
                 if not self.authorized():
                     return self.write(401)
+                if self.path.startswith(CATALOG_PATH):
+                    return self.write(405)
                 if self.path == "/api/news/poll" and set(body) == {"enabled"} and type(body["enabled"]) is bool:
                     if news_poller is None:
                         return self.write(409, {"error":"news-polling-not-provisioned"})
