@@ -71,3 +71,37 @@ local 7f7a054 tree; wheel SHA-256
   using corrected harness. The published candidate must still include the
   corrected harness and rerun full hosted and final exact-tree E2E; no claim
   of hosted green yet. No native Android conclusion.
+
+## Theme contrast defect and repaired exact artifact
+
+- A later full independent 41/41 pass on published #45
+  `8cef89956dfb8d65f399cdd70de5ffbe482a2aec`
+  (tree `e17314325d8db5a6fa4bd6baee49cbc3f29908f4`, wheel SHA-256
+  `67602b0d319f9c6e187967fbb3a6114eb8603a17300a14f1e738a23bfaabfdcb`)
+  did **not** prove the theme transition was accessible. Hosted run
+  [52272713234](https://github.com/PhiHungVo00/trading-bot/actions/runs/52272713234)
+  failed the immediate WCAG axe contrast check at every width (38/41).
+  Computed foreground and background of the active Bot tab interpolate
+  through approximately 1.5:1 for a few frames before settling at 6.875:1,
+  even though the dark class and storage update immediately. This was a
+  genuine transient product defect, not an axe false positive.
+- Product fix disables color/background interpolation on the theme-sensitive
+  controls, keeping transform feedback. Exact published #45 head
+  `1989972caecb6726e2d9d4a7b70819f7f379d02e`,
+  tree `1ca0c55f769c73c32fc94ecdf6b6dcc9fdbc6fed`,
+  installed wheel SHA-256
+  `f15d52bb381077ddbe571e824cac06f09bf8a95c009bdb25558ed4261a1b4d0b`:
+  independent full 41/41 green (8, 9, 15, 9 across four disjoint shards);
+  hosted browser E2E
+  [52273691324](https://github.com/PhiHungVo00/trading-bot/actions/runs/52273691324)
+  green, security and paper-trading CI green. Native artifact gate and UI
+  approval are separate.
+- This harness now also samples 16 actual browser frames through each user
+  theme switch in both directions, requiring at least 4.5:1 contrast at
+  every sample with opaque computed RGB, checks the persisted storage value
+  and reload state, and retains immediate WCAG axe checks. The targeted
+  regression independently rejected the old wheel **3/3** widths
+  (observed min 1.515:1), then passed **3/3** on the fixed exact product
+  wheel. These 3-case runs use the amended harness; the full 41-case figure
+  above is the previously frozen harness on the same fixed product tree.
+  Neither claim combines test results from different product artifacts.
