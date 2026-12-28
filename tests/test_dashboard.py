@@ -121,6 +121,19 @@ class TestDashboard(unittest.TestCase):
             self.assertEqual(status, 503)
             self.assertNotIn(b"IndexError", raw)
 
+    def test_fixed_brand_art_routes(self):
+        from tradebot.brand_art import load_brand_art
+        with running(sample()) as port:
+            for path, (expected, mime) in load_brand_art().items():
+                status, headers, body = request(port, path)
+                self.assertEqual(status, 200)
+                self.assertEqual(headers["Content-Type"], mime)
+                self.assertEqual(body, expected)
+                self.assertEqual(request(port, path, "HEAD")[2], b"")
+                self.assertEqual(request(port, path+"?path=secret")[0], 404)
+                self.assertEqual(request(port, path, "POST")[0], 405)
+            self.assertEqual(request(port, "/art/../config")[0], 404)
+
     def test_read_only_and_no_arbitrary_paths(self):
         with running(sample()) as port:
             for path in ("/../config", "/other", "/api/result?path=/etc/passwd", "//other"):

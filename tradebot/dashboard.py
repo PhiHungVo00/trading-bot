@@ -9,6 +9,8 @@ import socket
 from collections.abc import Callable, Mapping
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
+
+from .brand_art import load_brand_art
 from typing import Any
 
 
@@ -73,6 +75,7 @@ def create_server(result: Any | Callable[[], Any] = None, host: str = "127.0.0.1
     # HTML parsing normalizes CRLF/CR before evaluating inline CSP hashes.
     document = document.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     policy = _policy(document)
+    art = load_brand_art()
     if result is None:
         result = _demo_result()
     static = None if callable(result) else _snapshot(result)
@@ -109,6 +112,9 @@ def create_server(result: Any | Callable[[], Any] = None, host: str = "127.0.0.1
                 return self._write(403, "text/plain; charset=utf-8", b"Local access only.")
             if self.path == "/":
                 return self._write(200, "text/html; charset=utf-8", document)
+            if self.path in art:
+                data, mime = art[self.path]
+                return self._write(200, mime, data)
             if self.path != "/api/result":
                 return self._write(404, "text/plain; charset=utf-8", b"Not found.")
             try:
