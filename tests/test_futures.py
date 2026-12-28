@@ -159,3 +159,102 @@ class FuturesTests(unittest.TestCase):
                 replace(f,**kw)
         r=run_futures(c, lambda h:1,BASE,funding=[replace(f,timestamp=T+H*1.9)])
         self.assertAlmostEqual(r.final_equity,999)
+
+    def test_funding_reference_is_an_additional_liquidation_mark_on_receipt(self):
+        # The settlement mark and published bar can differ: a favorable credit
+        # must not rescue a position already below maintenance at its reference.
+        bars = [bar(i) for i in range(4)]
+        for side, adverse in ((1,49),(-1,151)):
+            for offset in (timedelta(0),timedelta(seconds=1)):
+                with self.subTest(side=side,offset=offset):
+                    event = FundingEvent(T+2*H+offset, -.05*side, adverse)
+                    out = run_futures(bars, lambda _:side, BASE, marks=bars, funding=[event])
+                    self.assertEqual((out.liquidations,out.halt_reason,out.open_direction),
+                                     (1,"liquidation",0))
+                    self.assertEqual(out.funding_net,0)
+                    self.assertEqual(out.final_equity,500)
+                    self.assertEqual(out.trades[-1].price,adverse)
+
+    def test_funding_debit_at_independent_reference_can_breach_maintenance(self):
+        bars = [bar(i) for i in range(4)]
+        # Before payment, isolated equity 10 exceeds maintenance; after
+        # the debit it falls below it. Mark bars alone do not see this.
+        for side, adverse in ((1,51),(-1,149)):
+            for offset in (timedelta(0),timedelta(seconds=1)):
+                with self.subTest(side=side,offset=offset):
+                    event = FundingEvent(T+2*H+offset,.02*side,adverse)
+                    out = run_futures(bars, lambda _:side, BASE, marks=bars, funding=[event])
+                    self.assertEqual(out.liquidations,1)
+                    self.assertAlmostEqual(out.funding_net,-10*.02*adverse)
+                    self.assertEqual(out.final_equity,500)
+                    self.assertEqual(out.trades[-1].price,adverse)
+
+    def test_normal_distinct_settlement_reference_is_not_rejected(self):
+        bars = [bar(i) for i in range(4)]
+        for side in (-1,1):
+            for rate in (-.001,.001):
+                for offset in (timedelta(0),timedelta(seconds=1)):
+                    with self.subTest(side=side,rate=rate,offset=offset):
+                        event = FundingEvent(T+2*H+offset,rate,101)
+                        out = run_futures(bars,lambda _:side,BASE,marks=bars,funding=[event])
+                        self.assertEqual(out.liquidations,0)
+                        self.assertAlmostEqual(out.funding_net,-side*rate*1010)
+                        self.assertAlmostEqual(out.final_equity,1000-side*rate*1010)
+
+    def test_funding_reference_liquidation_beats_exact_open_reversal(self):
+        bars = [bar(i) for i in range(4)]
+        event = FundingEvent(T+2*H,-.05,49)
+        result = run_futures(bars,schedule(1,-1,0,0),BASE,marks=bars,funding=[event])
+        self.assertEqual([f.action for f in result.trades],["open","close"])
+        self.assertEqual(result.trades[-1].reason,"liquidation")
+        self.assertEqual(result.funding_net,0)
+
+    def test_check_all_intrabar_credit_reference_marks_before_any_credit(self):
+        bars = [bar(i) for i in range(4)]
+        events=[FundingEvent(T+2*H+timedelta(seconds=1),-.1,100),
+                FundingEvent(T+2*H+timedelta(seconds=2),-.01,49)]
+        result=run_futures(bars,lambda _:1,BASE,marks=bars,funding=events)
+        self.assertEqual(result.liquidations,1)
+        self.assertEqual(result.funding_net,0)
+
+    def test_observed_mode_never_uses_coincident_open_and_labels_output(self):
+        candles = [bar(i,p) for i,p in enumerate([100,100,100,110,110,110])]
+        cfg = replace(BASE,leverage=1)
+        ideal = run_futures(candles,lambda _:1,cfg,trade_start=T+2*H)
+        for lag in (timedelta(0),timedelta(seconds=5)):
+            with self.subTest(lag=lag):
+                observed = run_futures(candles,lambda _:1,cfg,
+                                       observation_lag=lag,
+                                       observation_start=T+2*H+lag)
+                self.assertEqual(ideal.trades[0].timestamp,T+2*H)
+                self.assertEqual(observed.trades[0].timestamp,T+3*H)
+                self.assertEqual(ideal.final_equity,1050)
+                self.assertEqual(observed.final_equity,1000)
+                self.assertEqual(observed.to_dict()["execution_policy"],"observed-lag-strict-next-open")
+                self.assertEqual(observed.to_dict()["observation_lag_seconds"],lag.total_seconds())
+                self.assertNotIn("execution_policy",ideal.to_dict())
+                json.dumps(observed.to_dict(),allow_nan=False)
+
+    def test_observed_mode_warmup_gate_and_prefix_do_not_see_future(self):
+        calls=[]
+        def strategy(h):
+            calls.append(tuple(h))
+            return 1 if len(h)%2 else -1
+        bars=[bar(i,100+i) for i in range(8)]
+        start=T+4*H+timedelta(seconds=5)
+        opts=dict(observation_lag=timedelta(seconds=5),observation_start=start)
+        long=run_futures(bars,strategy,BASE,**opts)
+        self.assertEqual([len(h) for h in calls],list(range(4,9)))
+        self.assertEqual(long.trades[0].timestamp,T+5*H)
+        short=run_futures(bars[:6],lambda h:1 if len(h)%2 else -1,BASE,**opts)
+        self.assertEqual(long.equity_curve[:6],short.equity_curve)
+        self.assertEqual(tuple(f for f in long.trades if f.timestamp<bars[6].timestamp),short.trades)
+
+    def test_reject_bad_observed_mode_arguments(self):
+        for lag in (True,5,timedelta(microseconds=-1),H,H*2):
+            with self.subTest(lag=lag),self.assertRaises(ValueError):
+                run_futures([bar(0),bar(1)],lambda _:1,observation_lag=lag)
+        with self.assertRaises(ValueError):
+            run_futures([bar(0)],lambda _:1,observation_lag=timedelta(0))
+        with self.assertRaises(ValueError):
+            run_futures([bar(0),bar(1)],lambda _:1,observation_start=T)
