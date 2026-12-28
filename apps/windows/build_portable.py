@@ -36,7 +36,7 @@ def build(source, output):
                     data = b"python314.zip\r\n.\r\n../app\r\n"
                 out.writestr("Paper-Lab/runtime/" + f, data)
         for src in sorted((ROOT / "tradebot").rglob("*")):
-            if src.is_file() and "__pycache__" not in src.parts and src.suffix in {".py",".csv",".png",".js",".webmanifest",".html"}:
+            if src.is_file() and "__pycache__" not in src.parts and src.suffix in {".py",".csv",".png",".js",".webmanifest",".html",".svg",".webp"}:
                 out.write(src, "Paper-Lab/app/" + src.relative_to(ROOT).as_posix())
         out.writestr("Paper-Lab/Start-Paper-Lab.cmd", LAUNCH.replace("\n","\r\n"))
         news_launch = LAUNCH.replace("--worker --open", "--worker --open --collect-news")

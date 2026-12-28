@@ -17,9 +17,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if os.environ.get("PAPER_QA_INSTALLED") != "1":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tradebot import paper_control, paper_supervisor
 from browser_futures_dashboard import seed
+
+if os.environ.get("PAPER_QA_INSTALLED") == "1":
+    assert Path(__file__).resolve().parents[1] not in Path(paper_control.__file__).resolve().parents
 
 ELEM = "element-6066-11e4-a52e-4f735466cecf"
 
@@ -91,6 +97,8 @@ def main():
                         do("POST","/element/"+code+"/value",{"text":codes[0]})
                         click("#pairForm button");wait(lambda:is_vis("#session"))
                         click('[data-tab="settings"]');wait(lambda:is_vis("#configForm"))
+                        wait(lambda:js("return document.querySelector('#newsPollStatus')?.textContent.includes('Chủ máy chưa bật')"))
+                        assert not is_vis("#newsPollToggle")
                         js("const e=document.querySelector('#strategy'); e.value='trend';e.dispatchEvent(new Event('change',{bubbles:true}))")
                         click("#configForm button");wait(lambda:paper_supervisor.status(root)["config"]["strategy"]=="trend")
                         click('[data-tab="bot"]');click("#start");wait(lambda:paper_supervisor.status(root)["enabled"])
@@ -155,6 +163,10 @@ def main():
                         assert js("return document.documentElement.lang==='en' && document.documentElement.classList.contains('dark')")
                         click('[data-tab="settings"]');assert js("return document.querySelector('#strategy').disabled")
                         click("#logout");wait(lambda:is_vis("#code"))
+                        # Authentication changes the whole page height. In
+                        # Android #48 Settings can scroll well below the top
+                        # of the shorter pair form; the heading was clipped.
+                        assert js("return scrollY<=1 && document.querySelector('#login h1').getBoundingClientRect().top>=0"), "Pair form did not return to top after logout"
                         assert not js("return !!sessionStorage.getItem('paper-session')")
                         # Enter a private page without a bearer; it must fail closed.
                         do("POST","/url",{"url":f"http://127.0.0.1:{server.server_port}/lab/"})

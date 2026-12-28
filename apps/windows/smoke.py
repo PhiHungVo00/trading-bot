@@ -1,5 +1,7 @@
 """Exercise actual packaged server and worker on loopback; cash strategy, no network polls."""
 import json
+from importlib.resources import files
+from urllib.error import HTTPError
 from pathlib import Path
 import subprocess
 import sys
@@ -41,8 +43,33 @@ def smoke():
                     time.sleep(0.2)
                     state = json.loads(call("api/status", token=token))
                 assert state["worker"] == "idle", "controller opened but worker failed to start"
+                # Windows package contains every embedded view, not dead links.
+                for route in ("lab/", "news/", "market/BTCUSDT/"):
+                    page=call(route)
+                    assert b'id="paper-app-nav"' in page and b"paper-session" in page
+                def unauthorized(path):
+                    try:
+                        call(path)
+                    except HTTPError as err:
+                        assert err.code==401
+                    else:
+                        raise AssertionError("Expected paired API to reject unauthenticated request")
+                unauthorized("api/lab/catalog")
+                unauthorized("api/news")
+                catalog=json.loads(call("api/lab/catalog",token=token))
+                assert {row["id"] for row in catalog["datasets"]}=={"synthetic-spot","synthetic-futures"}
+                lab=json.loads(call("api/lab/backtest",{"dataset":"synthetic-futures",
+                    "strategies":[{"name":"trend","version":1},{"name":"cash","version":1}]},token))
+                assert lab["exchange_orders"] is False and lab["selection_allowed"] is False
+                assert lab["results"][0]["closed_trades"]>0 and lab["results"][1]["final_equity"]==10000
+                assert json.loads(call("api/news",token=token))["state"]=="offline"
+                news=json.loads(call("api/news/status",token=token))
+                assert news["provisioned"] is False and news["enabled"] is False
+                assert not (Path(tmp)/"practice"/"news"/"headlines.sqlite").exists()
+                assert files("tradebot").joinpath("resources","strategy_lab.html").is_file()
                 assert json.loads(call("api/logout", {}, token)) == {}
-                print("Packaged offline Windows smoke: paired, read supervisor, verified paused, revoked session.")
+                unauthorized("api/news")
+                print("Packaged offline Windows smoke: paired, read supervisor, verified paused, compared synthetic Lab, checked offline News and revoked session.")
             finally:
                 timer.cancel()
                 p.terminate()
