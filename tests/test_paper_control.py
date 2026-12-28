@@ -171,3 +171,17 @@ def test_short_registered_market_does_not_lose_its_chart(service):
     with mock.patch.object(m,"read_futures_snapshot",return_value={"money":"simulated"}):
         for symbol in fake.config["markets"]:
             assert call(f"/market/{symbol}/result",headers={"Authorization":"Bearer "+token})[0]==200
+
+def test_named_client_manifest_and_real_navigation(service):
+    call,_,_,_=service
+    manifest=json.loads(call("/manifest.webmanifest")[1])
+    assert manifest["short_name"]=="Vua Cờ Bạc"
+    assert manifest["display"]=="standalone" and manifest["start_url"]=="/"
+    html=call("/")[1].decode("utf-8")
+    for name in ("bot","watch","settings"):
+        assert f'data-tab="{name}"' in html
+    assert 'name="theme-color" content="#f5f7f2"' in html
+    assert 'prefers-reduced-motion:no-preference' in html
+    assert 'Dữ liệu tổng hợp' in html and 'Synthetic' in html
+    # Chart input is the authenticated local market snapshot, never fictitious points.
+    assert "m.symbol)+'/result'" in html

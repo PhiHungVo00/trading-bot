@@ -39,7 +39,9 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);vi=Locale.getDefault().getLanguage().equals("vi");
-        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(16,27,37));
+        root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(245,247,242));
+        getWindow().setStatusBarColor(Color.rgb(245,247,242));getWindow().setNavigationBarColor(Color.rgb(245,247,242));
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         root.setOnApplyWindowInsetsListener((v,i)->{if(android.os.Build.VERSION.SDK_INT>=30){
             android.graphics.Insets d=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());root.setPadding(d.left,d.top,d.right,d.bottom);}return i;});
         setContentView(root);connect();
@@ -48,22 +50,26 @@ public final class MainActivity extends Activity {
         if(page!=null){root.removeView(page);page.destroy();page=null;}
         int pad=(int)(16*getResources().getDisplayMetrics().density);
         root.removeAllViews();
-        TextView h=new TextView(this);h.setPadding(pad,pad,pad,pad);h.setText("Paper Lab");h.setTextSize(32);h.setTextColor(Color.WHITE);root.addView(h);
-        TextView p=new TextView(this);p.setPadding(pad,0,pad,pad);p.setText(t("Chỉ điều khiển tiền mô phỏng. Chọn máy chạy bot; không nhập khóa sàn.","Paper only. Connect to the host running the bot. Never enter exchange keys."));p.setTextSize(18);root.addView(p);
+        ScrollView scroll=new ScrollView(this);root.addView(scroll);LinearLayout box=new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);box.setPadding(pad,pad,pad,pad);scroll.addView(box);
+        ImageView emblem=new ImageView(this);emblem.setImageResource(getApplicationInfo().icon);emblem.setContentDescription(null);
+        box.addView(emblem,new LinearLayout.LayoutParams(pad*5,pad*5));
+        TextView h=new TextView(this);h.setText("Vua Cờ Bạc");h.setTextSize(30);h.setTextColor(Color.rgb(24,50,44));h.setTypeface(null,android.graphics.Typeface.BOLD);box.addView(h);
+        TextView p=new TextView(this);p.setPadding(0,pad/2,0,pad);p.setText(t("Giao dịch mô phỏng. Ghép với máy đang chạy bot để xem sổ và điều khiển. Không nhập khóa sàn.","Paper trading. Pair the host that runs the bot to view ledgers and manage your session. No exchange keys."));p.setTextColor(Color.rgb(82,102,94));p.setTextSize(16);box.addView(p);
         EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        e.setHint(t("Địa chỉ máy chủ","Host address"));e.setText(getPreferences(MODE_PRIVATE).getString("host",LOCAL));root.addView(e);
-        Button open=new Button(this);open.setText(t("Mở trạm điều khiển","Open control center"));root.addView(open);open.setOnClickListener(v->{
+        e.setHint(t("Địa chỉ máy chủ","Host address"));e.setText(getPreferences(MODE_PRIVATE).getString("host",LOCAL));box.addView(e);
+        Button open=new Button(this);open.setText(t("Mở trạm điều khiển","Open control center"));open.setAllCaps(false);open.setTextColor(Color.WHITE);open.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(23,107,83)));box.addView(open);open.setOnClickListener(v->{
             String url=endpoint(e.getText().toString());if(url==null){e.setError(t("Dùng HTTPS riêng hoặc đúng địa chỉ USB mặc định.","Use a private HTTPS origin or the default USB endpoint."));return;}
             if(!url.equals(LOCAL))new AlertDialog.Builder(this).setMessage(t("Chỉ ghép nối máy chủ riêng bạn tin cậy: ","Only pair with a private host you trust: ")+url)
                 .setPositiveButton(t("Kết nối","Connect"),(dialog,n)->open(url)).setNegativeButton(android.R.string.cancel,null).show();else open(url);
         });
-        TextView tip=new TextView(this);tip.setPadding(pad,pad,pad,pad);tip.setText(t("USB: nối điện thoại với máy chạy bot, cho phép gỡ lỗi USB và chạy adb reverse tcp:8770 tcp:8770 trên máy. Không dây: dùng HTTPS trong VPN riêng do bạn cấu hình. Máy chạy bot phải luôn bật.","USB: connect to the bot host, allow USB debugging, then run adb reverse tcp:8770 tcp:8770 on that host. Wireless: use HTTPS on your own private VPN. The host must stay on."));root.addView(tip);
+        TextView tip=new TextView(this);tip.setPadding(pad,pad,pad,pad);tip.setText(t("USB: nối điện thoại với máy chạy bot, cho phép gỡ lỗi USB và chạy adb reverse tcp:8770 tcp:8770 trên máy. Không dây: dùng HTTPS trong VPN riêng do bạn cấu hình. Máy chạy bot phải luôn bật.","USB: connect to the bot host, allow USB debugging, then run adb reverse tcp:8770 tcp:8770 on that host. Wireless: use HTTPS on your own private VPN. The host must stay on."));tip.setTextColor(Color.rgb(82,102,94));box.addView(tip);
     }
     private void open(String selected){
         origin=selected;getPreferences(MODE_PRIVATE).edit().putString("host",selected).apply();
         root.removeAllViews();LinearLayout bar=new LinearLayout(this);root.addView(bar);
         Button back=new Button(this);back.setText(t("Máy chủ","Host"));Button refresh=new Button(this);refresh.setText(t("Tải lại","Reload"));
-        bar.addView(back);bar.addView(refresh);back.setOnClickListener(v->connect());refresh.setOnClickListener(v->page.reload());
+        back.setAllCaps(false);refresh.setAllCaps(false);bar.setPadding(4,2,4,2);bar.addView(back);bar.addView(refresh);back.setOnClickListener(v->connect());refresh.setOnClickListener(v->page.reload());
         page=new WebView(this);root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
         WebSettings s=page.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setJavaScriptCanOpenWindowsAutomatically(false);

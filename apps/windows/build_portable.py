@@ -15,7 +15,7 @@ DIGEST = "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964"
 URL = "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip"
 LAUNCH = """@echo off
 setlocal
-title Paper Lab - paper simulation only
+title Vua Co Bac - paper simulation only
 cd /d "%~dp0"
 "runtime\\python.exe" -m tradebot.paper_control --worker --open
 if errorlevel 1 pause

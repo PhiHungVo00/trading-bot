@@ -30,7 +30,7 @@ def smoke():
                     req = Request(url+path, headers=headers, data=None if data is None else json.dumps(data).encode())
                     with urlopen(req, timeout=5) as r:
                         return r.read()
-                assert b"Paper Lab" in call("")
+                assert "Vua Cờ Bạc".encode() in call("")
                 token = json.loads(call("api/pair", {"code":code}))["session"]
                 state = json.loads(call("api/status", token=token))
                 assert state["money"] == "simulated" and state["exchange_orders"] is False
