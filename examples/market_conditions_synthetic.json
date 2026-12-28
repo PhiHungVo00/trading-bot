@@ -1,0 +1,36 @@
+{
+  "schema": "tradebot.market-conditions.v1",
+  "data_source": "synthetic",
+  "symbol": "BTCUSDT",
+  "decision_ms": 1704067201000,
+  "max_age_ms": 5000,
+  "quantity_base": "0.03",
+  "fee_bps": "5",
+  "liquidity_fraction": "0.5",
+  "book": {
+    "update_id": 42,
+    "transaction_ms": 1704067200000,
+    "event_ms": 1704067200010,
+    "received_ms": 1704067200100,
+    "bids": [["9995","0.04"],["9990","0.05"]],
+    "asks": [["10005","0.04"],["10010","0.05"]]
+  },
+  "observations": {
+    "last": {"value":"10005", "observed_ms":1704067200000, "received_ms":1704067200100},
+    "mark": {"value":"10000", "observed_ms":1704067200000, "received_ms":1704067200100},
+    "index": {"value":"9990", "observed_ms":1704067200000, "received_ms":1704067200100},
+    "funding": {"value":"0.0001", "observed_ms":1704067200000, "received_ms":1704067200100},
+    "open_interest": {"value":"1000", "observed_ms":1704067200000, "received_ms":1704067200100},
+    "previous_open_interest": {"value":"980", "observed_ms":1704067140000, "received_ms":1704067140100},
+    "usdt_usd": {"value":"0.998", "observed_ms":1704067200000, "received_ms":1704067200100}
+  },
+  "amm_v2_scenario": {
+    "observed_ms":1704067200000,
+    "received_ms":1704067200100,
+    "reserve_in":"100000",
+    "reserve_out":"100",
+    "amount_in":"1000",
+    "fee_bps":"30",
+    "gas_in":"2"
+  }
+}
