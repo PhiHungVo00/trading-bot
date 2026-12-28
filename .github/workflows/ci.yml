@@ -1,0 +1,43 @@
+name: paper-trading-ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install package and test tools
+        run: python -m pip install '.[dev]'
+      - name: Run unit and integration tests
+        run: python -m pytest -q
+      - name: Build distribution
+        run: python -m build
+      - name: Check installed wheel from outside the checkout
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          ./smoke/bin/tradebot demo --json > demo-report.json
+          ./smoke/bin/tradebot paper --db ledger.sqlite --json > paper-report.json
+          ./smoke/bin/tradebot status --db ledger.sqlite --json
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the paper-only container
+        run: docker build -t paper-spot-tradebot:ci .
+      - name: Verify an offline, read-only run and a persistent paper ledger
+        run: |
+          docker run --rm --network none --read-only paper-spot-tradebot:ci demo --json > /dev/null
+          docker volume create paper-ci
+          docker run --rm --network none --read-only -v paper-ci:/state paper-spot-tradebot:ci paper --db /state/test.sqlite --json > /dev/null
+          docker run --rm --network none --read-only -v paper-ci:/state paper-spot-tradebot:ci status --db /state/test.sqlite --json

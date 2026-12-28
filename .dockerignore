@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!.dockerignore
+!README.md
+!pyproject.toml
+!tradebot/*.py
+!tradebot/resources/demo.csv
+!tradebot/resources/dashboard.html
