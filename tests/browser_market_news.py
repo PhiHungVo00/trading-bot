@@ -14,6 +14,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser",required=True)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--axe",type=Path,help="optional local axe.min.js for accessibility checks")
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
     now=datetime.now(timezone.utc)
@@ -38,13 +39,25 @@ def main():
         url=f"http://127.0.0.1:{server.server_address[1]}/news/"
         try:
             for width in (320,390,1280):
-                page=browser.new_page(viewport={"width":width,"height":850})
+                page=browser.new_page(viewport={"width":width,"height":850},bypass_csp=bool(args.axe))
                 errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
                 page.goto(url);page.locator("#items article").first.wait_for()
                 assert page.locator("#items article").count()==2
                 assert page.locator("#state").inner_text()=="MẪU KIỂM THỬ · KHÔNG TIN THẬT"
                 assert page.locator("#items img").count()==0
                 assert page.locator("#items a").count()==0
+                page.locator("#lang").click()
+                assert page.locator("h1").inner_text()=="Market pulse"
+                assert page.locator("#state").inner_text()=="TEST FIXTURE · NOT REAL NEWS"
+                assert "Published:" in page.locator("#items").inner_text()
+                assert rows[0]["title"] in page.locator("#items").inner_text()
+                if args.axe:
+                    page.add_script_tag(path=str(args.axe))
+                    assert not page.evaluate("async()=> (await axe.run()).violations")
+                page.locator("#lang").click()
+                assert page.locator("h1").inner_text()=="Nhịp thị trường"
+                if args.axe:
+                    assert not page.evaluate("async()=> (await axe.run()).violations")
                 assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
                 page.screenshot(path=str(args.out/f"news-fixture-{width}.png"),full_page=True)
                 page.select_option("#symbol","BTCUSDT")
@@ -69,6 +82,11 @@ def main():
                 page.locator("#refresh").click()
                 page.get_by_text("Không đọc được nguồn",exact=True).wait_for()
                 assert page.locator("#items article").count()==0
+                page.locator("#lang").click()
+                assert page.locator("#state").inner_text()=="Source unavailable"
+                if args.axe:
+                    assert not page.evaluate("async()=> (await axe.run()).violations")
+                page.locator("#lang").click()
                 page.screenshot(path=str(args.out/f"news-error-{width}.png"),full_page=True)
                 write("stale")
                 page.locator("#refresh").click();page.locator("#items article").first.wait_for()

@@ -56,16 +56,16 @@ hoặc lợi nhuận thực tế.
 
 ## Dependency
 
-- #33 `cd79cefea18d340304bc88ca151ce4276748378f`
+- #33 `d7159ed37d248e598eb76bd83ec1a4b7dfa32ef5`
 - #40 `5d9442fcd23bb755bf82d0b2a983c4c1bb70f582` (thay #24)
-- #37 `4b6c3ba8f4118d5362f051582cae2d710cb303d3`
-- #41 `4717bfb750bcb62f0eecd9261fe8d5c7e87cac5b`
+- #37 `c5ae21f36df90ca268efb2ff43d3aca5a8047c8e`
+- #41 `481baa70a282fe297d1b986a1e1210a34cc1f4b7`
+- #42 `960a45f7e0d995706bc0f7287f26f0fceadf8200` (independent acceptance harness/workflow)
 
 Mã ghép chính: `tradebot/paired_app.py`, `tradebot/paper_control.py`.
 Tiến hành kiểm HTTP thực và E2E Chrome trong `tests/browser_paper_control.py`.
-Chưa coi UI là hoàn tất: người dùng chưa duyệt thiết kế hình; nội dung Lab và
-News hiện tiếng Việt, chưa có bản dịch giao diện đầy đủ EN. Chưa xác nhận các
+Chưa coi UI là hoàn tất: người dùng chưa duyệt thiết kế hình. Bản Lab/News VI/EN đã đồng bộ; Chrome xác nhận đổi ngôn ngữ trong bản tích hợp, cần chạy lại toàn bộ audit độc lập trên đúng tree mới. Chưa xác nhận các
 gói Android/Windows vật lý sau khi ghép. Phải giữ PR nháp đến khi hoàn tất QA
 và có duyệt UI; không gộp dựa vào E2E cục bộ riêng lẻ.
 
-Mốc kiểm cục bộ 28/12: 621 test + 441 subtest; coverage 92,01%, nhánh 87,59%, đoạn thay đổi 96,06% statement / 90,83% branch. Chrome 320/390/1280 đạt flow 5 tab, cả checkout và wheel chạy ngoài repo. Independent axe báo thiếu EN đầy đủ tại Lab/News; bổ sung role region cho #sources rồi cần chạy lại audit. Giữ PR nháp.
+Mốc kiểm cục bộ 28/12: 621 test + 441 subtest; coverage 92,01%, nhánh 87,59%, đoạn thay đổi 96,06% statement / 90,83% branch. Chrome 320/390/1280 đạt flow 5 tab, cả checkout và wheel chạy ngoài repo. Independent axe ở bản trước báo thiếu EN và role region tại #sources. Đã đồng bộ các nhánh UI giải quyết cả hai. Chrome W3C trên bản đồng bộ VI/EN chạy 320/390/1280 qua cả 5 tab, đổi ngôn ngữ Lab/News, lọc tin và giữ bộ lọc lúc đổi ngôn ngữ, logout và kiểm chặn truy cập. Independent/hosted audit của #42 cần chạy trên head mới. Giữ PR nháp.

@@ -115,6 +115,11 @@ def main():
                         assert js("return document.querySelectorAll('#cards article').length") == 2
                         assert js("return document.querySelector('#runInfo').textContent.includes('DỮ LIỆU GIẢ')")
                         assert js("return document.documentElement.scrollWidth<=innerWidth")
+                        click("#lang");wait(lambda:js("return document.documentElement.lang==='en'"))
+                        assert js("return document.querySelector('main h1').textContent.includes('Compare strategies')")
+                        assert js("return document.querySelector('#paper-app-nav [data-app-tab=lab] .paper-en').checkVisibility()")
+                        click("#lang");wait(lambda:js("return document.documentElement.lang==='vi'"))
+                        assert js("return document.querySelector('#paper-app-nav [data-app-tab=lab] .paper-vi').checkVisibility()")
                         if width<=680:
                             # Local setup/results and global tabs must remain separately reachable.
                             assert js("return document.querySelector('#localNav').getBoundingClientRect().bottom <= document.querySelector('#paper-app-nav').getBoundingClientRect().top + 1")
@@ -126,6 +131,10 @@ def main():
                         assert js("return document.querySelector('#state').textContent.includes('MẪU') && document.querySelector('#statusNote').textContent.includes('Nguồn cũ')")
                         click('#symbol option[value="BTCUSDT"]')
                         wait(lambda:js("return document.querySelector('#visibleCount').textContent.includes('1 / 2')"))
+                        click("#lang");wait(lambda:js("return document.documentElement.lang==='en'"))
+                        assert js("return document.querySelector('main h1').textContent.includes('Market pulse')")
+                        click("#lang");wait(lambda:js("return document.documentElement.lang==='vi'"))
+                        assert js("return document.querySelector('#symbol').value==='BTCUSDT'")
                         assert js("return document.documentElement.scrollWidth<=innerWidth")
                         click('#paper-app-nav [data-app-tab="bot"]');wait(lambda:is_vis("#session"))
                         click("#lang");click("#theme");assert js("return document.documentElement.lang==='en' && document.documentElement.classList.contains('dark')")
