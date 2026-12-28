@@ -43,10 +43,12 @@ def windows_content():
     resources = p+"app/tradebot/resources/"
     manifest = {"name":"Vua Cờ Bạc","short_name":"Vua Cờ Bạc","display":"standalone",
                 "start_url":"/","scope":"/",
-                "icons":[{"src":f"/icon{x}.png","sizes":f"{x}x{x}"} for x in (192,512)]}
+                "icons":[{"src":f"/icon{x}.png","sizes":f"{x}x{x}","purpose":"any maskable" if x==512 else "any"} for x in (192,512)]}
     return {
         p+"Start-Paper-Lab.cmd": "python -m tradebot.paper_control --worker --open",
         p+"Start-Paper-Lab-with-News.cmd": "python -m tradebot.paper_control --worker --open --collect-news",
+        p+"Vua Cờ Bạc.cmd": "python -m tradebot.paper_control --worker --open",
+        p+"Vua Cờ Bạc - Tin tức.cmd": "python -m tradebot.paper_control --worker --open --collect-news",
         p+"runtime/python.exe": b"MZ-fixture",
         p+"app/tradebot/paper_control.py": b"",
         p+"app/tradebot/paper_supervisor.py": b"",

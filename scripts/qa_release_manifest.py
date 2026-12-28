@@ -7,7 +7,6 @@ Windows + Android build artifacts. A candidate archive is copied byte-for-byte.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -17,7 +16,6 @@ import stat
 import struct
 import zipfile
 
-SHA = re.compile(r"[a-f0-9]{64}")
 COMMIT = re.compile(r"[a-f0-9]{40}")
 REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
@@ -126,6 +124,11 @@ def inspect_windows(path: Path, *, require_artwork: bool = True) -> dict:
         opt = read("Start-Paper-Lab-with-News.cmd").decode("utf-8-sig")
         if "--worker --open --collect-news" not in opt:
             raise ValueError("opt-in news launcher is missing the explicit host flag")
+        if require_artwork:
+            if read("Vua Cờ Bạc.cmd").decode("utf-8-sig") != default:
+                raise ValueError("branded and compatibility default launchers differ")
+            if read("Vua Cờ Bạc - Tin tức.cmd").decode("utf-8-sig") != opt:
+                raise ValueError("branded and compatibility opt-in launchers differ")
         if not read("runtime/python.exe").startswith(b"MZ"):
             raise ValueError("missing native embedded Windows interpreter")
         for expected in ("app/tradebot/paper_control.py", "app/tradebot/paper_supervisor.py",
@@ -142,6 +145,8 @@ def inspect_windows(path: Path, *, require_artwork: bool = True) -> dict:
             row = icons.get(f"/icon{size}.png", {})
             if row.get("sizes") != f"{size}x{size}" or png_size(read(resources + f"paper{size}.png")) != (size, size):
                 raise ValueError("manifest icon geometry or packaged resource mismatch")
+            if require_artwork and size == 512 and "maskable" not in row.get("purpose","").split():
+                raise ValueError("Sương Mai PWA maskable icon missing")
         artwork = {}
         if require_artwork:
             for name in ("suong-mai-hero.webp", "suong-mai-avatar.webp"):
@@ -233,8 +238,8 @@ def main(argv=None):
     p.add_argument("--out", type=Path, required=True, help="new candidate folder, must not exist")
     p.add_argument("--baseline-no-artwork", action="store_true", help="verify older QA baseline only, never label as Sương Mai")
     a = p.parse_args(argv)
-    run = json.loads(a.run.read_text(encoding="utf-8"))
-    jobs = json.loads(a.jobs.read_text(encoding="utf-8"))
+    run = json.loads(a.run.read_text(encoding="utf-8-sig"))
+    jobs = json.loads(a.jobs.read_text(encoding="utf-8-sig"))
     result = build_manifest(repository=a.repository, revision=a.revision, run=run, jobs=jobs["jobs"],
                             windows_dir=a.windows_dir, android_dir=a.android_dir, output=a.out,
                             require_artwork=not a.baseline_no_artwork)

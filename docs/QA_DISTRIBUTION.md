@@ -10,9 +10,9 @@ Bản phát hành công khai chưa được tạo. Mã nguồn, bố cục UI ha
 3. Khi chủ dự án duyệt xuất bản, có thể đưa **đúng byte đã kiểm** kèm manifest và SHA256SUMS vào một **GitHub Release nháp**; chỉ công khai khi được duyệt. Public Release assets thuận tiện hơn Actions vì không cần đăng nhập để tải. Không dùng tag stable hoặc tuyên bố bản phát hành khi chưa có xác nhận.
 
 ### Windows x64
-- Giải nén toàn bộ ZIP Windows bên trong, mở `Start-Paper-Lab.cmd`. Có runtime Python nhúng x64, không cần mua server, cài Python hay chạy quyền quản trị. Dữ liệu phiên nằm dưới `.paper-lab/practice` trong thư mục người dùng; không xóa/ghi đè phiên có sổ cũ.
+- Giải nén toàn bộ ZIP Windows bên trong, mở `Vua Cờ Bạc.cmd` (tên tương thích: `Start-Paper-Lab.cmd`). Có runtime Python nhúng x64, không cần mua server, cài Python hay chạy quyền quản trị. Dữ liệu phiên nằm dưới `.paper-lab/practice` trong thư mục người dùng; không xóa/ghi đè phiên có sổ cũ.
 - Giữ cửa sổ chạy máy chủ; trình duyệt mở `http://127.0.0.1:8770/`. Mã ghép nối chỉ dùng một lần, không gửi cho người khác. Vào Bot, Cài đặt trước lần bắt đầu, Thị trường/Lab/Tin tức để xem mô phỏng. Dừng/đóng ứng dụng Android không tự đóng host Windows.
-- Chỉ dùng launcher **Start-Paper-Lab-with-News.cmd** nếu anh chủ động muốn đọc RSS công khai. Mặc định launcher thường không kích hoạt tự thu tin. Nguồn có thể lỗi hoặc cũ; không dùng tin làm tín hiệu tự động đặt lệnh. Không đưa host ra Internet công khai.
+- Chỉ dùng launcher **Vua Cờ Bạc - Tin tức.cmd** (tên tương thích `Start-Paper-Lab-with-News.cmd`) nếu anh chủ động muốn đọc RSS công khai. Mặc định launcher thường không kích hoạt tự thu tin. Nguồn có thể lỗi hoặc cũ; không dùng tin làm tín hiệu tự động đặt lệnh. Không đưa host ra Internet công khai.
 - Bản Windows là portable x64, không phải MSI/WinUI/native desktop độc lập. Windows ARM/macOS chưa có gói riêng.
 
 ### Web hoặc desktop PWA
@@ -40,7 +40,7 @@ python scripts/qa_release_manifest.py \
   --out release-candidate
 ```
 
-Nhãn phiên bản `qa-<12 ký tự commit>` là định danh kiểm thử, không tự tạo tag Git. Manifest JSON ghi SHA, kích thước, URL run, platform, filename gốc và filename QA; file đổi tên phải giữ đúng bytes SHA. SHA256SUMS đi kèm để kiểm bản đã tải. Công cụ kiểm đóng gói/manifest/icon geometry bằng chuẩn thư viện; **decode thật Sương Mai, cài PWA và chạy APK phải kiểm thêm**. Không coi một file có đuôi APK/ZIP hoặc signature PNG/WebP là bằng chứng chạy thực. `--baseline-no-artwork` chỉ để kiểm gói QA cũ, không dùng tuyên bố Sương Mai.
+Nhãn phiên bản `qa-<12 ký tự commit>` là định danh kiểm thử, không tự tạo tag Git. Manifest JSON ghi SHA, kích thước, URL run, platform, filename gốc và filename QA; file đổi tên phải giữ đúng bytes SHA. SHA256SUMS đi kèm để kiểm bản đã tải. Công cụ kiểm đóng gói/manifest/icon geometry và maskable bằng chuẩn thư viện; **decode thật Sương Mai, cài PWA và chạy APK phải kiểm thêm**. Không coi một file có đuôi APK/ZIP hoặc signature PNG/WebP là bằng chứng chạy thực. `--baseline-no-artwork` chỉ để kiểm gói QA cũ, không dùng tuyên bố Sương Mai.
 
 - [ ] Freeze commit integration, đúng mẫu UI đã duyệt.
 - [ ] CI paper-apps đủ 4/4, core và independent product browser xanh đúng commit.
