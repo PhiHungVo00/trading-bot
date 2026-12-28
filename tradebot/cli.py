@@ -74,9 +74,8 @@ def parser():
         q = cmd.add_parser(name, help=desc)
         _db_arg(q)
         _json_arg(q)
-    from .research_catalog import report_ids
     q = cmd.add_parser("research-catalog", help="read archived paper research or the prospective gate")
-    q.add_argument("--report", choices=report_ids(), help="show all archived data for a report")
+    q.add_argument("--report", metavar="ID", help="show all archived data for a catalog report ID")
     from .experiment_runner import register as register_experiment
     register_experiment(cmd)
     from .futures_cli import register

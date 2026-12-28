@@ -46,7 +46,9 @@ do not accept a path, URL, dataset, or ledger selector. A research request
 reads the packaged archive independently of the open paper ledger. Future
 controllers can mount the same exact GET and HEAD targets using
 `tradebot.research_catalog.research_payload(path)`; unrecognized targets
-return `None`. Use the controller's existing loopback and response checks.
+return `None`. Unavailable or invalid packaged resources raise
+`ResearchArchiveError`. Use the controller's existing loopback and response
+checks.
 
 ## Provenance and updates
 

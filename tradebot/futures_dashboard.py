@@ -234,7 +234,7 @@ def create_futures_server(db_path, *, host="127.0.0.1", port=0):
                     if research is not None:
                         payload = json.dumps(research, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
                         return self._write(200, "application/json; charset=utf-8", payload)
-                except (OSError, ValueError):
+                except ValueError:
                     return self._write(503, "application/json", b'{"error":"research archive unavailable"}')
             if self.path != "/api/result":
                 return self._write(404, "text/plain; charset=utf-8", b"Not found.")

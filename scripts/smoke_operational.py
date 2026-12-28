@@ -150,6 +150,16 @@ def smoke(wheel, root, env):
 
     dashboard_smoke(python, root, env)
 
+    research = json.loads(run([cli, "research-catalog"], root, env))
+    check(research["schema"] == "tradebot.research-catalog.v1"
+          and research["gate"]["status"] == "no_approved_candidate",
+          "installed catalog did not report the packaged gate status")
+    audit = json.loads(run([cli, "research-catalog", "--report", "prospective-audit"], root, env))
+    audit_rows = next(artifact["data"]["rows"] for artifact in audit["artifacts"]
+                      if artifact["id"] == "historical-audit")
+    check(len(audit_rows) == research["gate"]["historical_audit"]["blocked"],
+          "installed catalog lost historical audit rows")
+
     def watch(start, end, as_of):
         return json.loads(run(
             [python, "-I", "-c", WATCH_FIXTURE, str(start), str(end), as_of, str(root / "watch.sqlite")],
@@ -198,7 +208,7 @@ def main():
     env["PIP_CONFIG_FILE"] = os.devnull
     with tempfile.TemporaryDirectory(prefix="tradebot-smoke-") as tmp:
         smoke(wheel, Path(tmp), env)
-    print("PASS: installed-wheel demo, paper restart, loopback dashboard, and synthetic watch restart.")
+    print("PASS: installed-wheel demo, paper restart, loopback dashboard, research catalog, and synthetic watch restart.")
 
 
 if __name__ == "__main__":
