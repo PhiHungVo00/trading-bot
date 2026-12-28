@@ -84,3 +84,12 @@ Thử thật ngày 28/12/2026: snapshot lúc 09:38:06 UTC từ bộ thu báo l�
 ba nguồn và không có mục hợp lệ. Màn đọc đúng trạng thái lỗi và 0 mục,
 không tự lấy tin thay thế hoặc tự tạo tin. Cần kết nối Internet hợp lệ
 để bộ thu có tin mới; không coi phép thử này là thu thập tin thành công.
+
+Màn hỗ trợ nút VI/EN và lựa chọn chung `paperlab.ui.language`. Nhãn
+trạng thái, bộ lọc, thời điểm, điều hướng, chú thích rủi ro và thông báo
+lỗi đều đổi ngôn ngữ. Tiêu đề do publisher cung cấp giữ nguyên chữ,
+không tự dịch hoặc tóm tắt làm thay đổi nội dung tin. Khắc phục
+`aria-prohibited-attr` của danh sách publisher bằng vùng ngữ nghĩa.
+Đã kiểm Chromium + axe-core 320/390/1280 với EN fixture, EN nguồn lỗi
+thực tế và VI nguồn lỗi thực tế; không còn vi phạm axe ở các trạng thái
+đó. Script browser hỗ trợ `--axe <axe.min.js>` tự kiểm lại.
