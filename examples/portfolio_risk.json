@@ -1,0 +1,12 @@
+{
+  "schema": "tradebot.paper-portfolio.v1",
+  "initial_cash": "10000",
+  "interval_ms": 60000,
+  "limits": {"gross_cap": "0.80", "symbol_cap": "0.50", "cash_reserve": "0.25", "stress_budget": "0.06", "max_drawdown": "0.10", "fee_bps": "5", "slippage_bps": "5"},
+  "markets": {"BTCUSDT": {"lot_step": "0.001", "stress_move": "0.10"}, "ETHUSDT": {"lot_step": "0.01", "stress_move": "0.15"}},
+  "frames": [
+    {"time_ms": 60000, "marks": {"BTCUSDT":"50000", "ETHUSDT":"2000"}, "funding": {"BTCUSDT":"0", "ETHUSDT":"0"}, "targets": {"BTCUSDT":"0.50", "ETHUSDT":"-0.50"}},
+    {"time_ms":120000, "marks": {"BTCUSDT":"50000", "ETHUSDT":"2000"}, "funding": {"BTCUSDT":"0", "ETHUSDT":"0"}, "targets": {"BTCUSDT":"0", "ETHUSDT":"0"}},
+    {"time_ms":180000, "marks": {"BTCUSDT":"48000", "ETHUSDT":"2100"}, "funding": {"BTCUSDT":"0.0001", "ETHUSDT":"-0.0002"}, "targets": {"BTCUSDT":"0", "ETHUSDT":"0"}}
+  ]
+}

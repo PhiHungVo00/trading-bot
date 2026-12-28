@@ -74,6 +74,8 @@ def parser():
         q = cmd.add_parser(name, help=desc)
         _db_arg(q)
         _json_arg(q)
+    from .experiment_runner import register as register_experiment
+    register_experiment(cmd)
     from .futures_cli import register
     register(cmd)
     return p
@@ -96,6 +98,9 @@ def _report(result, emit_json):
 
 
 def _execute(a):
+    if a.cmd == "experiment":
+        from .experiment_runner import execute
+        return execute(a, _report)
     if a.cmd == "dashboard" and a.futures_db is not None:
         from .futures_dashboard import serve_futures_dashboard
         if a.csv is not None:

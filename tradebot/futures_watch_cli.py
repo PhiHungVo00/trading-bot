@@ -44,7 +44,7 @@ def _emit(emit, payload, machine):
     sys.stdout.flush()
 
 
-def _watch(a, emit):
+def _watch(a, emit, *, configured_model=None):
     from .futures_cli import model
     from .futures_feed import ClosedBarFeed
     from .futures_paper import LedgerInputError, run_futures_paper
@@ -54,7 +54,7 @@ def _watch(a, emit):
         raise ValueError("--every must be finite and >= 5 seconds; --cycles must be >= 0")
     if not 2 <= a.limit <= 5000:
         raise ValueError("--limit must be 2–5000 closed bars")
-    target, config, strategy_id = model(a)
+    target, config, strategy_id = model(a) if configured_model is None else configured_model
     feed = ClosedBarFeed(a.symbol, a.interval, lookback=a.limit)
     attempts = 0
     last_status = None
