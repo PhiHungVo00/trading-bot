@@ -20,7 +20,7 @@ def _link(tab, current=None, *, root=False):
     key, href, vi, en, icon = tab
     cls = "tab paper-external" if root else "paper-app-link"
     active = ' aria-current="page"' if key == current else ""
-    return (f'<a class="{cls}" data-app-tab="{key}" href="{href}"{active}>'
+    return (f'<a class="{cls}" data-app-tab="{key}" data-paper-vi="{vi}" data-paper-en="{en}" href="{href}"{active}>'
             f'<svg class="paper-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
             f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{icon}"/></svg>'
             f'{_label(vi,en)}</a>')
@@ -28,8 +28,8 @@ def _link(tab, current=None, *, root=False):
 
 _COMMON_STYLE = """
 .paper-en{display:none!important}
-html[lang=en] .paper-en,.paper-nav-en .paper-en{display:inline!important}
-html[lang=en] .paper-vi,.paper-nav-en .paper-vi{display:none!important}
+html[lang=en] .paper-en{display:inline!important}
+html[lang=en] .paper-vi{display:none!important}
 .paper-nav-icon{width:20px;height:20px;flex:none}
 .paper-external{text-decoration:none}
 @media(max-width:680px){
@@ -47,7 +47,9 @@ padding:9px 10px;border-radius:10px;text-decoration:none;color:#4b665c;font:650 
 #paper-app-nav a:focus-visible{outline:3px solid #24765d;outline-offset:2px}
 body.paper-app-mounted>header{height:64px;position:sticky;top:0;z-index:7;
 color:#18322c;background:#fffefa;border-bottom:1px solid #d6e3dc;padding:7px 24px;gap:8px;flex-wrap:nowrap}
-body.paper-app-mounted>header .brand{font-size:19px;letter-spacing:-.025em}
+body.paper-app-mounted>header .brand{font-size:19px;letter-spacing:-.025em;min-width:0}
+body.paper-app-mounted>header .headerActions{flex-wrap:nowrap;flex:none}
+body.paper-app-mounted>header .langBtn{color:#176b53;background:#f5f7f2;border-color:#b8d9c3;min-width:44px;min-height:44px}
 body.paper-app-mounted>header .brand small{color:#52665e;font-size:12px}
 body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{color:#176b53;background:#e0f0e5;border-color:#b8d9c3}
 .paper-mount-logo{height:36px;width:36px;object-fit:contain;display:inline-block;vertical-align:middle;margin-right:8px}
@@ -67,7 +69,7 @@ body.paper-market-mounted main #nav a{min-width:44px;min-height:44px;padding:4px
  body.paper-app-mounted>header{height:58px;padding:6px 12px}
  body.paper-app-mounted>header .brand{font-size:16px}
  body.paper-app-mounted>header .brand small{font-size:10px}
- body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{font-size:9px;padding:5px 6px;max-width:120px;text-align:center;line-height:1.15}
+ body.paper-app-mounted>header .badge,body.paper-app-mounted>header .pill{font-size:9px;padding:5px 6px;max-width:90px;text-align:center;line-height:1.15}
  body.paper-market-mounted main #nav a{flex:1;justify-content:center;min-width:0;font-size:12px;padding:6px 1px}
  body.paper-app-mounted #localNav{left:0;bottom:calc(74px + env(safe-area-inset-bottom));padding:4px 8px}
  body.paper-app-mounted:has(#localNav)>main{padding-bottom:calc(142px + env(safe-area-inset-bottom))}
@@ -113,10 +115,16 @@ function pairedCheck(){
  return true;
 }
 function pairedLanguage(){
- document.documentElement.classList.toggle('paper-nav-en',
- (localStorage.getItem('paperlab.ui.language')||localStorage.getItem('paper-locale'))==='en');
+ // Viewers have their own complete translator; preserve nav-specific bilingual
+ // spans after that translator traverses the mounted document.
+ document.querySelectorAll('#paper-app-nav [data-app-tab]').forEach(link=>{
+ link.querySelector('.paper-vi').textContent=link.dataset.paperVi;
+ link.querySelector('.paper-en').textContent=link.dataset.paperEn;
+ });
 }
 pairedLanguage();
+new MutationObserver(pairedLanguage).observe(document.documentElement,
+ {attributes:true,attributeFilter:['lang']});
 window.addEventListener('pageshow',e=>{
  if(!pairedCheck())return;
  if(e.persisted)pairedOriginalFetch('/api/status',{cache:'no-store',credentials:'omit',

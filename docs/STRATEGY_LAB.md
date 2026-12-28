@@ -102,3 +102,11 @@ Kết quả mở thành màn riêng trên mobile: đường vốn trước, các
 rõ ràng, chi tiết chi phí dồn trong mục mở rộng. Thanh dưới **Thiết lập /
 Kết quả** là điều hướng nội bộ của Lab, không giả làm lối sang controller
 khi chưa ghép đôi. Không mất giá trị đã chọn khi quay lại Thiết lập.
+
+Màn hỗ trợ VI/EN bằng nút ngôn ngữ đầu trang; thay đổi ngôn ngữ giữ nguyên
+dữ liệu, checkbox, tham số, vốn, phí và kết quả vừa chạy. Dùng khóa lựa
+chọn chung `paperlab.ui.language`. Nhãn, điều hướng, trạng thái dữ liệu,
+trợ năng, kết quả và giải thích chiều rủi ro đều đổi ngôn ngữ; đơn vị và
+schema JSON không đổi. Kiểm Chromium 320/390/1280 với axe-core cục bộ:
+0 vi phạm trong các màn setup và kết quả đã chạy. Kiểm cụ thể bằng
+`tests/browser_strategy_lab.py --browser <chromium> --axe <axe.min.js> --out <qa-dir>`.

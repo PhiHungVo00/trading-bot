@@ -46,14 +46,19 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: {persist-credentials: false}
-      - name: Verify the sourced APK on an Android 35 emulator
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: Paper-Lab-Android-debug
+          path: ${{ runner.temp }}/device-apk
+      - name: Verify the exact uploaded APK on an Android 35 emulator
         run: |
           set -euo pipefail
           # Minimal hosted images may omit QEMU's dynamically linked PulseAudio client even with -noaudio.
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y libpulse0
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64" >/dev/null
-          bash apps/android/build-debug.sh "$RUNNER_TEMP/device-apk"
+          (cd "$RUNNER_TEMP/device-apk" && sha256sum --check SHA256SUMS)
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$RUNNER_TEMP/device-apk/Paper-Lab-debug.apk"
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/paper-avds"
           mkdir -p "$ANDROID_AVD_HOME"
@@ -88,6 +93,7 @@ jobs:
           path: |
             ${{ runner.temp }}/android-pairing.png
             ${{ runner.temp }}/android-control.png
+            ${{ runner.temp }}/android-control-after-pair.mp4
           retention-days: 30
   windows:
     runs-on: windows-2025

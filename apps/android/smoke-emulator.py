@@ -60,13 +60,32 @@ def run():
                 tap(node(r".*",klass="android.widget.EditText"))
                 adb("input","text",code)
                 adb("input","keyevent","66")
-                tap(node(r"start observing|bắt đầu quan sát"))
+                start=node(r"start observing|bắt đầu quan sát")
+                # Start only AFTER the password field and one-use code have disappeared.
+                # Failure to record must never mask failures in the actual UI/SQLite checks.
+                remote_clip="/sdcard/vcb-control-after-pair.mp4"
+                recorder=subprocess.Popen(["adb","shell","screenrecord","--size","384x832","--bit-rate","2000000",
+                                           "--time-limit","25",remote_clip],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                time.sleep(2)
+                tap(start)
                 stop=node(r"^\s*(pause|tạm dừng)\s*$",klass="android.widget.Button")
                 assert status(Path(d))["enabled"] is True
+                time.sleep(2)
                 tap(stop)
                 node(r"start observing|bắt đầu quan sát")
                 assert status(Path(d))["enabled"] is False
+                time.sleep(2)
                 shot(target.with_name("android-control.png"))
+                if recorder.poll() is None:
+                    subprocess.run(["adb","shell","pkill","-INT","-x","screenrecord"],capture_output=True,check=False)
+                try:
+                    recorder.wait(timeout=28)
+                    subprocess.run(["adb","pull",remote_clip,str(target.with_name("android-control-after-pair.mp4"))],
+                                   check=True,capture_output=True,timeout=10)
+                except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
+                    print("Optional device video not available; functional gate and screenshots are independent.")
+                    recorder.terminate()
+
                 print("Installed APK: native launch, USB-forwarded WebView, one-use pairing, real SQLite start/pause. No exchange orders or market network.")
             finally:
                 p.terminate()
