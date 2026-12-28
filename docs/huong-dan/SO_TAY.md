@@ -4,9 +4,9 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.8 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 1.8.1 · 28/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
-Tên dự án trên GitHub vẫn là trading-bot. Giao diện minh hoạ mang tên Paper Lab là bản chạy trước đợt đổi nhận diện, không phải thiết kế cuối đã được duyệt.
+Đi thẳng tới mục 42 nếu bạn muốn làm thử đủ năm tab theo video Sương Mai có lời dẫn tiếng Việt. Các ảnh Paper Lab ở phần trước ghi lại phiên bản cũ. Bản thân tên giao diện hoặc hình nhân vật không chứng minh đã có bản phát hành.
 
 Lần đầu dùng, hãy chạy ví dụ không cần mạng, mở bảng tổng quan rồi xem một lần khớp lệnh. Bạn không cần nạp tiền hay cung cấp khóa API. Khi đã hiểu cách đọc số liệu, mới chuyển sang dữ liệu thị trường công khai.
 
@@ -182,7 +182,7 @@ Bản nguồn có CLI Python và web ở loopback của máy chạy bot. Web đ�
 
 1.7 / 28.12.2026. Chọn Sương Mai; gate Android tăng cường; nghiên cứu 90% đợt 2.
 
-1.8 / 28.12.2026. Sương Mai thực tế, catalog nghiên cứu và cổng phân phối tích hợp.
+1.8–1.8.1 / 28.12.2026. Bổ sung thao tác 5 tab, danh mục nghiên cứu, bằng chứng khắc phục trên màn 320 px và bảng kiểm bản cài.
 
 Đọc tiếp: [An toàn và vận hành](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/SECURITY.md); [Kiểm tra ngoại tuyến và CI](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/QUALITY.md)
 
@@ -291,43 +291,40 @@ Trong tùy chỉnh, chọn giao diện sáng hoặc tối, bố cục gọn và 
 
 Đọc tiếp: [Theo dõi PR #24](https://github.com/PhiHungVo00/trading-bot/pull/24)
 
-## Cài Paper Lab và ghép nối thiết bị
+## Cài và ghép nối Sương Mai
 
-Hai gói V3 xây dựng riêng cho Windows x64 và Android debug. Các job app và CI/security đạt trên runner; giả lập Android API 35 đã cài APK, mở WebView, ghép mã, chạm Bắt đầu/Tạm dừng và đối chiếu SQLite. APK tải được đúng SHA/chữ ký của bản đã kiểm; chưa thử điện thoại vật lý/VPN; V3 chưa phải giao diện cuối đã duyệt. Các gói vẫn mang tên Paper Lab trong tên file.
+Đây là bản thử của PR #67 (78078c17), không phải bản phát hành. Không cần mua server, nhập khóa sàn hay nạp tiền. Hai gói còn mang tên kỹ thuật Paper Lab. GitHub có thể yêu cầu đăng nhập để tải artifact.
 
-### Windows x64: ứng dụng, web hoặc PWA
+Đọc tiếp: [Tải Windows x64](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821/artifacts/18064326181)
 
-Trong mục Actions của dự án, chọn workflow paper-apps và đúng lần chạy xanh, tải artifact Paper-Lab-Windows-x64, giải nén hết gói, rồi chạy Start-Paper-Lab.cmd. Nếu đã có bản phát hành kèm gói và SHA-256, ưu tiên lấy gói và mã kiểm từ cùng bản. Không cần Python riêng cho bản portable. Không dùng artifact lạ hoặc tắt bảo vệ máy để mở.
+Đọc tiếp: [Tải Android debug](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821/artifacts/18065025480)
 
-Giữ cửa sổ đang mở. Vào http://127.0.0.1:8770 và nhập mã ghép nối một lần hiện trên cửa sổ Windows. Nếu cài dạng PWA trên Edge hay Chrome, cùng trạm điều khiển sẽ mở riêng như một ứng dụng. Không gửi mã hoặc khóa qua chat.
+### 1. Kiểm tệp trước khi cài
 
-### Android 8+ kiểm thử qua USB, không công khai cổng
-
-Tải APK debug từ cùng run, kiểm SHA-256 trước khi cài trên thiết bị thử của bạn. Không phải ứng dụng phát hành trên Google Play. Mở bot trên Windows; dùng Android SDK Platform Tools, bật USB debugging, nối cáp và chỉ chấp nhận đúng máy tính của mình. Gõ ở máy Windows:
+Giải nén ZIP ngoài của từng artifact. So SHA-256 của tệp ZIP Windows hoặc APK bên trong với tệp SHA256SUMS đi kèm; không so mã của ZIP ngoài với mã của tệp con. Nếu khác thì dừng.
 
 ```console
+Get-FileHash -Algorithm SHA256 .\Paper-Lab-Windows-x64.zip
+```
+
+### 2. Windows x64 hoặc web
+
+Giải nén tiếp ZIP Windows. Chạy Vua Cờ Bạc.cmd (tên tương thích: Start-Paper-Lab.cmd); không cần cài Python. Giữ cửa sổ đó mở. Truy cập http://127.0.0.1:8770/, nhập mã một lần do máy vừa cấp. Chỉ chạy Vua Cờ Bạc - Tin tức.cmd nếu muốn bật nguồn RSS.
+
+Muốn mở như ứng dụng, dùng mục cài ứng dụng trong Chrome/Edge khi trình duyệt hỗ trợ. Ứng dụng web vẫn cần máy chủ đang chạy. Không đưa cổng ra Internet và không chia sẻ mã ghép nối.
+
+### 3. Android 8+ qua USB
+
+Trên điện thoại thử tin cậy, bật USB debugging và nối với PC đang chạy bot. Dùng Android SDK Platform-Tools; thay ten.apk bằng APK đã đối chiếu. Không ghi đè/gỡ ứng dụng đã cài để vượt cảnh báo chữ ký.
+
+```console
+adb install ten.apk
 adb reverse tcp:8770 tcp:8770
 ```
 
-Mở app trên Android → Mở trạm điều khiển → nhập mã mới đang hiện trên Windows. Đóng app chỉ đóng màn hình, không tắt bot. Sau khi dùng xong, xóa cầu nối bên dưới và tắt USB debugging nếu không cần.
+Mở app, chọn máy chủ mặc định, ghép bằng mã riêng. Đây là APK debug, không phải bản Play Store. Sau khi thử, có thể tắt USB debugging. Chưa kiểm trên máy Android vật lý của bạn.
 
-```console
-adb reverse --remove tcp:8770
-```
-
-Bản điện thoại và web xem/điều khiển phiên chạy trên PC, không tự duy trì một bot hoạt động 24/7 khi Windows tắt. Không mở port router hay dùng HTTP LAN để cấp quyền điều khiển. Cách dùng mạng riêng HTTPS đã có nêu trong tài liệu nền tảng.
-
-Đọc tiếp: [Ưu tiên lấy gói và trạng thái từ cùng workflow](https://github.com/PhiHungVo00/trading-bot/actions/workflows/paper-apps.yml)
-
-Đọc tiếp: [Chi tiết Windows, Android, web và kết nối](https://github.com/PhiHungVo00/trading-bot/blob/dd663ecf9c334e0950795c74d48bcd96c0f72c16/docs/PAPER_LAB_APPS.md)
-
-Đọc tiếp: [Gói Windows V3 thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18038583075)
-
-Đọc tiếp: [APK Android V3 thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18037769379)
-
-Đọc tiếp: [4/4 job và E2E Android đúng APK tải được](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264)
-
-Đọc tiếp: [Video E2E Android giả lập có thuyết minh](https://github.com/PhiHungVo00/trading-bot/pull/47)
+Đọc tiếp: [Kết quả và phạm vi kiểm của chính lượt build này](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821)
 
 ## Trạm điều khiển: Bot, Thị trường, Cài đặt
 
@@ -657,13 +654,13 @@ Cảnh báo sự kiện và điều kiện thị trường chỉ là bộ lọc 
 
 ## Một trạm duy nhất: phiên ghép nối và năm tab
 
-PR #45 tích hợp nháp; chưa được duyệt nhận diện. Head 1989972c đã qua E2E trình duyệt độc lập 41/41, CI và security GitHub. Workflow app của #45 còn đỏ ở native; gate thiết bị riêng #50 đã sửa và qua trên commit riêng, không dùng thay kết quả #45.
+Mốc lịch sử: các thông tin dưới đây mô tả PR #45. Kết quả mới của bản tích hợp Sương Mai nằm ở mục 40, các gói tải dùng ở mục 12.
 
 ### Năm điểm đến trong cùng phiên
 
 Bot: bật hoặc tạm dừng quan sát và xem trạng thái worker. Thị trường: các sổ đã mô phỏng. Chiến lược: chạy so sánh trên dữ liệu đã có, không áp dụng quy tắc vào bot đang chạy. Tin tức: đọc snapshot cục bộ, hiện lỗi hoặc offline nếu chưa được cập nhật. Cài đặt: điều chỉnh phiên trước lần bắt đầu.
 
-Nhánh đang dùng một origin cùng phiên ghép nối, giữ trạng thái quyền và kiểm logout. Không công khai token, không đưa địa chỉ websocket hay đường truyền tùy ý vào trình duyệt. E2E trình duyệt 320/390/1280 px đã chạy; kiểm từ chối xác thực, Origin/JSON và báo cáo. Chưa có chứng cứ chạy Windows/Android trên chính phiên bản tích hợp.
+Nhánh đang dùng một origin cùng phiên ghép nối, giữ trạng thái quyền và kiểm logout. Không công khai token, không đưa địa chỉ websocket hay đường truyền tùy ý vào trình duyệt. E2E trình duyệt 320/390/1280 px đã chạy; kiểm từ chối xác thực, Origin/JSON và báo cáo. Ở mốc #45 chưa có bằng chứng Windows/Android trên cùng bản mã.
 
 Đã đồng bộ VI/EN Lab và News, kiểm 320/390/1280 px. Ca lỗi trước là body GET/HEAD không hợp lệ, locator tên VI bị bỏ sót và màu trung gian thiếu tương phản khi đổi theme. Đã sửa đúng nguyên nhân, giữ assertions; hosted E2E đúng head 1989972c xanh. Kiểm kỹ thuật không thay cho phê duyệt thiết kế. Khi có bản package khác, kiểm lại Windows/Android trên cùng SHA; không chuyển mô phỏng thành giao dịch thật.
 
@@ -854,9 +851,9 @@ Ví dụ 90/100 vẫn có thể âm; Wilson một phía chỉ khoảng 83,96%, c
 
 Đọc tiếp: [Video 72,2 giây, stdout thực của ba nghiên cứu](https://github.com/PhiHungVo00/trading-bot/pull/63)
 
-## Sương Mai thay đổi mặt nhìn của trạm
+## Màn ghép nối Sương Mai
 
-Bản xem trước #70 dùng đúng raster A Sương Mai đã chọn, chuyển thành WebP tĩnh, hero 98 KB và avatar 23 KB. Giữ UI chỉ tiền mô phỏng, API và hành vi cũ; nếu artwork hỏng hoặc thiếu, chức năng vẫn hoạt động. Bản này là bước riêng trước tích hợp #67.
+Ảnh dưới ghi lại giao diện ghép nối trên máy chạy thử. Người dùng nhìn thấy nhãn mô phỏng và có thể đổi ngôn ngữ hoặc giao diện sáng/tối trước khi nhập mã. Không chụp hoặc chia sẻ mã ghép nối. Khi ảnh nhân vật tải lỗi, cơ chế ghép nối vẫn phải dùng được.
 
 *Ảnh thật trước/sau trên Chromium 390 px, đúng #70 ed60fbac. Mã ghép nối rỗng, giá và đường vốn bên dưới là dữ liệu tổng hợp. Không phải ảnh phát hành Android, không lợi nhuận thật. (ảnh trong bản PDF/Word).*
 
@@ -888,70 +885,79 @@ PR #65 exact e83cc72a: 578 +441, CI/security xanh, 16 artifact khớp blob. #66 
 
 ## Bản tích hợp 5 tab và các điều kiện nghiệm thu
 
-Kiểm cục bộ trên tree đóng băng d1240cbe, commit 94a874e: độc lập 56/56 qua trên wheel SHA-256 a74e70d7… (41 ca gốc, 12 Sương Mai, 3 catalog). Chromium 320/390/1280, theme switch WCAG, artwork/fallback, session, tải catalog chỉ đọc. Đây là mốc local, chưa phải kết quả hosted hoặc package cuối.
+Lần kiểm cục bộ dùng bản 2c9db355 (tree 5381b103) sau khi sửa hai lỗi: thanh đầu tràn ngang khi máy dùng phông chữ rộng và kịch bản kiểm bản cũ gọi nhầm lệnh chỉ có ở bản mới. 739 kiểm thử cùng 441 ca con đạt; tỷ lệ bao phủ 92,13%. Đây là chất lượng phần mềm, không phải tỷ lệ thắng.
 
-| Cổng | Trạng thái tại mốc checkpoint |
+| Hạng mục | Kết quả và phạm vi |
 |---|---|
-| Browser local trên tree mới | 56/56 xanh trên wheel sạch, fixture synthetic. Cần hosted rerun đúng head. |
-| GitHub #67 c518010f | Core/security xanh; browser và paper-apps đỏ; 320px bị overflow trong môi trường font host. Không bỏ kiểm. |
-| Windows / Android / PWA | #68 có gate QA riêng; #71 validator gói đang chuẩn bị, không dùng thay exact #67. |
-| Chủ dự án / thị trường | A Sương Mai đã chọn, UI tích hợp chưa duyệt. Không có tiền thật, tin/giá realtime, điện thoại vật lý hoặc VPN được xác minh. |
+| E2E độc lập | 56/56 trên cùng wheel: 41 ca chức năng/giao diện, 12 ca nhận diện và 3 ca bổ sung cho quyền truy cập và báo cáo. |
+| Độ rộng và tương thích | 3/3 ở 320, 390 và 1280 px; ép DejaVu Sans ở 320 px. So sánh với main cũ bằng script đúng phiên bản: 1/1. |
+| CI của PR #67 | Bản 78078c17 đạt cả 4 workflow: kiểm lõi, bảo mật, trình duyệt và paper-apps. Trình duyệt CI có 53 ca và 1 ca đối chiếu main. Kết quả này thay mốc đỏ c518010f, không phải bản phát hành. |
+| Windows, Android, PWA | paper-apps đạt 4/4: web, Windows x64, build Android và cài APK trên giả lập Android 35. Lượt kiểm riêng #71 đối chiếu byte ZIP/APK đạt, nhưng bước kiểm cài/khởi chạy PWA trên Windows chưa đạt. Chưa kiểm Android vật lý. |
+| Dữ liệu và tiền thật | Chỉ kiểm mô phỏng. Chưa có ứng viên đạt mục tiêu thắng 90%; chưa xác minh dữ liệu tin/giá trực tiếp hoặc thiết bị vật lý. |
 
-Không gộp hoặc phát hành. Tiếp tục sửa overflow, kiểm lại toàn bộ browser, CI/security, Windows nhúng và đúng APK trên giả lập; giữ kết quả cũ làm đường kiểm lỗi. Gói từ #54 không chứng minh phiên bản Sương Mai.
+Ảnh, video và kiểm thử trình duyệt không tự chứng minh đã cài đúng APK. Khi đối chiếu bản tải xuống, dùng mã phiên bản, checksum của artifact và kết quả cài đúng tệp trên cùng bản mã.
 
-Đọc tiếp: [GitHub #67 đang tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/67)
+Đọc tiếp: [Trạng thái bản tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/67)
 
-Đọc tiếp: [Cổng nghiệm thu độc lập](https://github.com/PhiHungVo00/trading-bot/pull/64)
+Đọc tiếp: [Đối chiếu 16 tệp của tám báo cáo](https://github.com/PhiHungVo00/trading-bot/blob/7264023fb3f7c7baf89209726eeca0bae7b5fb90/docs/qa/SUONG_MAI_LAB_NEWS_REVIEW.md)
 
-Đọc tiếp: [Browser checkpoint đỏ (c518010f)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606757)
-
-Đọc tiếp: [Paper-apps checkpoint đỏ (c518010f)](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606819)
-
-Đọc tiếp: [Validator checksum, gói thử nghiệm #71](https://github.com/PhiHungVo00/trading-bot/pull/71)
+Đọc tiếp: [Kiểm tra đóng gói và giới hạn](https://github.com/PhiHungVo00/trading-bot/pull/71)
 
 ## Lab và News trên bản ghép checkpoint
 
-Hai tab thực đã render trên Chromium 390 px của GitHub #67 c518010f. Bản ghép gốc đang chờ sửa lỗi ở 320 px và chạy gate cuối; không hiểu ảnh tương đối đẹp là toàn bộ đã đạt.
+Ảnh dưới chụp hai tab của checkpoint c518010f. Ở bản này CI chưa đạt trên màn 320 px; hãy đọc phần kiểm thử ở mục 40 và ví dụ khắc phục ở mục 42, thay vì suy từ hai ảnh chụp đẹp rằng mọi nền tảng đều đã qua.
 
 *Ảnh chụp thật từ artifact browser c518010f, ghép nguyên hai khung 390 px. Lab dùng mẫu tổng hợp; News chưa có snapshot/offline 0 mục; không tin thật mới, không lệnh sàn. (ảnh trong bản PDF/Word).*
 
 Đọc tiếp: [Artifact QA của checkpoint có cả kết quả chưa đạt](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606757/artifacts/18047114606)
 
+## Thử năm tab theo video
+
+Video dài 1 phút 35 giây quay trình duyệt ở 390 và 1280 px. Để đối chiếu, chọn dữ liệu DEMOUSDT tổng hợp. Video không ghi mã ghép nối và không kết nối tài khoản sàn.
+
+| Mốc | Thao tác nên thử | Kết quả cần thấy |
+|---|---|---|
+| 0:00 | Đối chiếu ảnh trước/sau rồi mở Sương Mai. | Nhãn mô phỏng vẫn luôn hiện. |
+| 0:12 | Ghép nối; chọn cấu hình, bắt đầu và tạm dừng. | Nhãn trạng thái đổi theo thao tác. |
+| 0:24 | Mở sổ và đối chiếu nến, đường vốn, lịch sử. | Giá mẫu đi kèm nhãn tổng hợp, không phải giá hiện hành. |
+| 0:40 | Thử chiến lược giữ tiền mặt. | Không có lệnh đóng: tỷ lệ thắng hiển thị “—”. |
+| 0:52 | Mở Nghiên cứu 90%; chọn một báo cáo. | Thấy rõ chưa có ứng viên đạt chuẩn. |
+| 1:05 | Bật nguồn tin mẫu rồi làm nguồn mất kết nối. | Dữ liệu cũ vẫn có cảnh báo; không có tin mới bịa ra. |
+| 1:20 | Tạm dừng nguồn tin; đổi ngôn ngữ và giao diện, đăng xuất. | Các lựa chọn có hiệu lực; phiên ghép nối bị thu hồi. |
+
+Đọc tiếp: [Xem video thao tác và nghe thuyết minh](https://github.com/PhiHungVo00/trading-bot/blob/cec949712cda104c619e1e4c29d549e5b4523be1/docs/qa/suong-mai-integrated-video/Suong-Mai-tich-hop-5-tab.mp4)
+
+### Trên điện thoại rộng 320 px
+
+*Cùng một thanh đầu, dùng phông DejaVu Sans: trước sửa ở trái, sau sửa ở phải. Nhãn rút gọn, trình đọc màn hình vẫn đọc đầy đủ; hai nút giữ vùng chạm 44 × 44 px. (ảnh trong bản PDF/Word).*
+
+Đọc tiếp: [Ảnh toàn màn trước/sau và thông tin kiểm tra](https://github.com/PhiHungVo00/trading-bot/blob/e341d4dc35ff24ba35b89d00ed6054277d6b6cb6/docs/qa/suong-mai-dashboard-control/fallback-font-320-before-after.webp)
+
 ## Bản bàn giao để người khác tiếp tục không trùng việc
 
-Bảng PR, mốc CI, file ảnh/video, gói tải thử và vấn đề còn mở được giữ cạnh sổ tay. Các gói #33 đã dùng trên emulator để kiểm chức năng, chưa có bản phát hành cửa hàng, chưa thử điện thoại vật lý hoặc VPN.
+Bản tích hợp 78078c17 đã qua CI trên GitHub; có gói Windows x64 và APK kiểm thử chạy trên giả lập Android 35. Kiểm PWA độc lập là bước khác với web: hiện chưa xác nhận cài PWA thành công trên Windows. Chưa phát hành, chưa kiểm thiết bị vật lý và không bật giao dịch thật.
 
-A Sương Mai đã chọn; #70 preview thật, #67 checkpoint còn đỏ browser/app. Local tree 94a874e kiểm 56/56, chưa xác minh exact hosted cuối. Catalog #65/#66 chỉ đọc, #62 không ứng viên 90%. Giữ nháp, không phát hành, không tiền thật.
+### Bạn có thể làm ngay
 
-### Ưu tiên bàn giao
+Tải đúng gói ở mục 12; thử ghép nối, đổi cấu hình, chạy và tạm dừng với tiền mô phỏng. Video ở mục 42 minh họa năm tab. Thử riêng trên thiết bị của bạn và ghi lại phiên bản, màn hình, bước tái hiện khi có lỗi.
 
-1. Duyệt nhận diện và kiểm bố cục thật trên Windows/web/Android; iOS để sau.
+### Những gì còn mở
 
-2. Chạy E2E/CI trên đúng tree hợp nhất, lưu bằng chứng package và kết quả thật.
+Sương Mai là phương án nhân vật đã chọn, không phải xác nhận mọi màn hình. Thiết bị Android vật lý, VPN cá nhân, triển khai công khai, giao dịch thật và iOS chưa được xác nhận. Nếu nguồn tin thật không truy cập được, giữ cảnh báo và thời điểm cập nhật cuối, không thay bằng tin giả.
 
-3. Test nguồn tin từ môi trường được phép; báo lỗi thay cho tin giả.
+Bộ nghiên cứu chưa đưa ra chiến lược đạt 90% ngoài mẫu. Không sử dụng kết quả kiểm phần mềm, dữ liệu tổng hợp hoặc tỷ lệ trên số ít lệnh để suy thành lợi nhuận.
 
-4. Cập nhật Word/PDF/Markdown theo SHA mới và ghi rõ phần chưa kiểm.
+### Bằng chứng cho người tiếp nhận
 
-Đọc tiếp: [Nhật ký bàn giao và từng PR](https://github.com/PhiHungVo00/trading-bot/blob/dots/product-manual-vi/docs/huong-dan/BAN_GIAO.md)
+Đọc tiếp: [Trạng thái PR tích hợp](https://github.com/PhiHungVo00/trading-bot/pull/67)
 
-Đọc tiếp: [Video Android giả lập](https://github.com/PhiHungVo00/trading-bot/pull/47)
+Đọc tiếp: [Windows và APK của đúng phiên bản](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821)
 
-Đọc tiếp: [Bộ kiểm độc lập](https://github.com/PhiHungVo00/trading-bot/pull/42)
+Đọc tiếp: [Kiểm cài ứng dụng web trên Windows](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328916271)
 
-Đọc tiếp: [4/4 gate native của năm tab #50](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811)
+Đọc tiếp: [Đối chiếu các báo cáo ngoài mẫu](https://github.com/PhiHungVo00/trading-bot/blob/7264023fb3f7c7baf89209726eeca0bae7b5fb90/docs/qa/SUONG_MAI_LAB_NEWS_REVIEW.md)
 
-Đọc tiếp: [Gói Windows tích hợp thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18040572678)
+Đọc tiếp: [Video 5 tab Sương Mai](https://github.com/PhiHungVo00/trading-bot/blob/cec949712cda104c619e1e4c29d549e5b4523be1/docs/qa/suong-mai-integrated-video/Suong-Mai-tich-hop-5-tab.mp4)
 
-Đọc tiếp: [APK tích hợp thử nghiệm](https://github.com/PhiHungVo00/trading-bot/actions/runs/52274314811/artifacts/18041971276)
-
-Đọc tiếp: [Video Android chạy đủ năm tab](https://github.com/PhiHungVo00/trading-bot/pull/52)
-
-Đọc tiếp: [Rà độc lập security/reliability](https://github.com/PhiHungVo00/trading-bot/pull/51)
-
-Đọc tiếp: [Video năm tab và tùy chọn News #48](https://github.com/PhiHungVo00/trading-bot/pull/53)
-
-Đọc tiếp: [Video kiểm định 90% đợt 2](https://github.com/PhiHungVo00/trading-bot/pull/63)
-
-Đọc tiếp: [Đầu tích hợp và bằng chứng mới nhất](https://github.com/PhiHungVo00/trading-bot/pull/67)
+Đọc tiếp: [Bàn giao mã nguồn, tài liệu và phần chưa kiểm](https://github.com/PhiHungVo00/trading-bot/pull/26)
 

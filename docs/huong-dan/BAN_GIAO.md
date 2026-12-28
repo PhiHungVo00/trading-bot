@@ -1,15 +1,32 @@
-# Vua Cờ Bạc — bàn giao dự án ngày 28/12/2026
+# Bàn giao Vua Cờ Bạc
 
-**Mốc kiểm:** 19:24, 28/12/2026 ICT (checkpoint). **Nhánh gốc:** [main](https://github.com/PhiHungVo00/trading-bot/tree/a9c6cf63e72df6ef74e437a287b467f876c72ad5). Các đầu việc đã bàn giao tại mốc này có nhánh/PR phía dưới; không xem công việc chưa có bằng chứng là xong. Không tính giao diện chưa duyệt, bản build nháp hoặc ảnh minh họa là đã phát hành.
+**Bản tài liệu 1.8.1, 28/12/2026.** Bản tích hợp 78078c17 đã qua CI trên GitHub; có gói Windows x64 và APK kiểm thử chạy trên giả lập Android 35. Kiểm PWA độc lập là bước khác với web: hiện chưa xác nhận cài PWA thành công trên Windows. Chưa phát hành, chưa kiểm thiết bị vật lý và không bật giao dịch thật.
 
-## 1. Có thể chạy và nghiên cứu bằng mã nguồn hiện tại
+
+
+- [Video thao tác đủ năm tab, 94,6 giây](https://github.com/PhiHungVo00/trading-bot/blob/cec949712cda104c619e1e4c29d549e5b4523be1/docs/qa/suong-mai-integrated-video/Suong-Mai-tich-hop-5-tab.mp4): ghép nối, bot và sổ, Lab, tám báo cáo, lỗi nguồn tin và thu hồi phiên. Đây là quay thử trình duyệt; không có giao dịch thật.
+- [Ảnh 320 px trước/sau](https://github.com/PhiHungVo00/trading-bot/blob/e341d4dc35ff24ba35b89d00ed6054277d6b6cb6/docs/qa/suong-mai-dashboard-control/fallback-font-320-before-after.webp) ghi lại lỗi tràn và cách rút gọn nhãn mà không thu nhỏ nút. **Bản cục bộ 2c9db355**: 739 kiểm thử + 441 ca con; độc lập 56/56, ba độ rộng 3/3, so sánh main cũ 1/1. [QA dữ liệu nghiên cứu](https://github.com/PhiHungVo00/trading-bot/blob/7264023fb3f7c7baf89209726eeca0bae7b5fb90/docs/qa/SUONG_MAI_LAB_NEWS_REVIEW.md) đối chiếu 16 tệp nguồn của 8 báo cáo.
+- **CI tích hợp:** Bản 78078c17 đạt cả 4 workflow: kiểm lõi, bảo mật, trình duyệt và paper-apps. Trình duyệt CI có 53 ca và 1 ca đối chiếu main. Kết quả này thay mốc đỏ c518010f, không phải bản phát hành.
+- **Bản cài:** paper-apps đạt 4/4: web, Windows x64, build Android và cài APK trên giả lập Android 35. Lượt kiểm riêng #71 đối chiếu byte ZIP/APK đạt, nhưng bước kiểm cài/khởi chạy PWA trên Windows chưa đạt. Chưa kiểm Android vật lý. [Bằng chứng phân phối](https://github.com/PhiHungVo00/trading-bot/tree/760e5f622248e28588cbdd645bfcf2940af80f97/docs/qa/distribution-local). Bản cài/CI của #54 có giao diện cũ, không đại diện cho bản này.
+- **Nghiên cứu:** 234/234 trường hợp bị chặn theo chuẩn thử tiến tới; không có ứng viên đạt 90%. Phiên tiền mặt không phát sinh giao dịch thì win rate là “—”, không phải 100%. Chưa có giao dịch thật hoặc chứng nhận máy vật lý.
+
+
+- **Biên bản CI đúng bản:** [lõi](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677792) · [bảo mật](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677760) · [trình duyệt](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677559) · [kiểm độc lập PWA](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328916271).
+
+- **Tải bản kiểm thử của PR #67 (78078c17):** [Windows x64](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821/artifacts/18064326181) · [Android debug](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821/artifacts/18065025480) · [workflow xây dựng gói, checksum trong artifact](https://github.com/PhiHungVo00/trading-bot/actions/runs/52328677821). Hướng dẫn ở mục 12.
+
+
+## Bản ghi trước mốc này (19:24 ICT, chỉ để đối chiếu)
+
+
+### 1. Có thể chạy và nghiên cứu bằng mã nguồn hiện tại
 
 - Python 3.11+; terminal đứng tại repo. [Sổ tay Word](So-tay-Trading-Bot.docx) · [PDF](So-tay-Trading-Bot.pdf) · [Đọc trên GitHub](SO_TAY.md).
 - `python -m tradebot demo`: mô phỏng spot ngoại tuyến. `python -m tradebot futures demo`: mô phỏng futures ngoại tuyến. Tạo ví dụ bằng `python -m tradebot.guided_sample --out run/guided-sample` (đường dẫn thư mục mới). [#27 hướng dẫn và proof](https://github.com/PhiHungVo00/trading-bot/pull/27).
 - Mô phỏng cục bộ dùng tiền ảo; không có bot gửi lệnh thật, không nạp/rút. Probe Binance Demo chỉ đọc [#9](https://github.com/PhiHungVo00/trading-bot/pull/9), kiểm vòng đời Demo riêng [#11](https://github.com/PhiHungVo00/trading-bot/pull/11) đã kiểm offline, chưa xác minh tài khoản Demo riêng và không có lệnh nào được trợ lý gửi. Không tự kích hoạt.
 - Vốn chung, sổ riêng nhiều thị trường và bộ quy tắc kiểm định nằm ở main, không đồng nhất với màn điều khiển hợp nhất chưa phát hành. Tệp mẫu có giá dựng sẵn; không coi đó là khả năng sinh lời.
 
-## 2. Những gì đã gộp
+### 2. Những gì đã gộp
 
 | PR | Tính năng đã vào main |
 |---|---|
@@ -21,7 +38,7 @@
 
 Nghiên cứu lõi #43 đã gộp sau **558 test + 441 subtest** và E2E sáu phần. Thử nhạy đòn bẩy 180 ca BTCUSDT đã lưu cả khoản lỗ và thanh lý; không có 100% thắng hoặc bằng chứng x10.000 vốn. Gate chọn chiến lược chỉ ghi đề xuất sau dữ liệu đủ điều kiện, không tự đổi bot.
 
-## 3. Những việc đang mở và đường tiếp tục
+## 3. Lịch sử các nhánh đến checkpoint 19:24 ICT
 
 | PR | Mốc / việc còn lại |
 |---|---|
@@ -66,7 +83,7 @@ Nghiên cứu lõi #43 đã gộp sau **558 test + 441 subtest** và E2E sáu ph
 
 Các PR cập nhật phụ thuộc tự động không liên quan mục tiêu giao diện/kiểm định (#4–#7); không tự gộp khi chưa qua kiểm riêng. PR cũ #24 đã được #40 thay hướng giao diện, #46 là concept SVG bị từ chối, không làm lại các thay đổi trùng trên nhánh mới. Nhận diện Vua Cờ Bạc: chủ dự án đã **chọn A Sương Mai** lúc 18:44, hình raster nguyên bản nền trong suốt [master PNG đúng commit](https://github.com/PhiHungVo00/trading-bot/blob/b1edb02dff2400932d87df78e9b678aa00e2fd5e/docs/qa/vcb-anime-art-direction/suong-mai-master.png) ở #49, không phải xác nhận toàn bộ app. Đã có preview #70 ảnh trước/sau và clip thao tác thật, #66 Lab/News có panel catalog. Chỉ dùng kết quả #67 đúng commit nghiệm thu tích hợp; chưa duyệt/phát hành sản phẩm. Giữ ảnh V3 làm hồ sơ; không đưa SVG #46 bị từ chối vào bản cuối.
 
-## 4. Gói Windows/Android đã có bằng chứng
+### 4. Gói Windows/Android đã có bằng chứng
 
 - PR #33 head d7159ed3: [run 4/4 xanh](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264). [ZIP portable Windows x64](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18038583075), [APK Android 8+ debug](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18037769379), [bằng chứng máy giả lập](https://github.com/PhiHungVo00/trading-bot/actions/runs/52268836264/artifacts/18038362814). GitHub có thể yêu cầu đăng nhập; thời hạn artifact theo workflow. Đây là **V3 đã kiểm chức năng, không phải giao diện cuối được duyệt**.
 - Máy Android **giả lập API 35** kiểm đúng APK tải về (SHA/chữ ký), thật sự cài app, mở WebView, ghép cặp, chạm Bắt đầu/Tạm dừng và đọc trạng thái SQLite. [Video có lời tiếng Việt #47](https://github.com/PhiHungVo00/trading-bot/pull/47). Chưa kiểm điện thoại vật lý, VPN riêng hoặc bản ký phát hành. Android dùng host Windows; không có hosting 24/7, không có iOS bản này.
@@ -77,31 +94,31 @@ Các PR cập nhật phụ thuộc tự động không liên quan mục tiêu gi
 
 - Native #67 đúng tổ hợp chưa đạt. #68 riêng đã có APK/Windows QA và PWA manifest; #71 kiểm checksum và điều kiện gói, không phát hành Release. Không dùng gói #54 hoặc #68 thay xác nhận #67.
 
-## 5. Tình trạng nguồn tin và điều kiện tự cập nhật
+### 5. Tình trạng nguồn tin và điều kiện tự cập nhật
 
 - [Collector #44](https://github.com/PhiHungVo00/trading-bot/pull/44): Bộ thu #44 hardening head 6ce8274 kiểm 75 ca riêng, 633 test +441 subtest trên main kết hợp; hosted CI và security xanh. Chặn NAT64/IPv6 special và deadline child 12s. Không có lần đọc nguồn chính thức thành công từ cloud. E2E HTTP localhost → parser → SQLite → JSON. Chặn NAT64/IPv6 reserved và private/mapped, deadline child process 12s bao gồm DNS/TLS/headers/body; test không truy cập nguồn ngoài. [Snapshot cloud thật](https://github.com/PhiHungVo00/trading-bot/blob/dbd598fb764c4c64ae54bd91cbc86e54cbbb316f/docs/qa/official-news/cloud-error-20261228.json) lúc 09:38 UTC **3/3 nguồn lỗi và 0 headline**. [Fixture synthetic](https://github.com/PhiHungVo00/trading-bot/blob/dbd598fb764c4c64ae54bd91cbc86e54cbbb316f/docs/qa/official-news/fixture-result.json) không phải tin thật.
 - [#48](https://github.com/PhiHungVo00/trading-bot/pull/48): chỉ bật tự cập nhật khi chủ host provision, chu kỳ tối thiểu 300 giây, tạm dừng/tiếp tục không bỏ cooldown, không dùng hai host mỗi root và không mở URL tùy ý. Lượt lỗi/crash giữ dấu chưa hoàn tất để tin cũ không bị trình bày là mới; đã có trên 38744d4, local và hosted browser/unit xanh; job native Android gốc đỏ, gate sửa harness #54 phụ thuộc đã xanh. Cả hai vẫn nháp/không gộp. Kết quả thực tế nguồn ngoài bị lỗi phải giữ nguyên, không tạo tin giả hay lách hạn chế. Không có cam kết tin trực tiếp. [Video QA exact #48, năm tab và luồng tin](https://github.com/PhiHungVo00/trading-bot/pull/53); chỉ kết quả fixture/mô phỏng, không release.
 - [Rà soát độc lập bảo mật/độ tin cậy #51](https://github.com/PhiHungVo00/trading-bot/pull/51) ghi cả vấn đề từng phát hiện và giới hạn xác nhận. Bộ đánh giá sự kiện không suy ra loại sự kiện, hướng giao dịch hoặc thời điểm từ headline. Báo cáo phải đủ nguồn, phạm vi, mốc thời gian; thiếu thì từ chối đánh giá. Mọi thứ chưa tự đặt lệnh.
 
-## 6. Kết quả nghiên cứu win rate và chuẩn bị dữ liệu độc lập
+### 6. Kết quả nghiên cứu win rate và chuẩn bị dữ liệu độc lập
 
 - [#55 Exit](https://github.com/PhiHungVo00/trading-bot/pull/55), 16 ca đã khóa protocol trước chạy. 100d/1h 115 lần đóng mỗi ca: SMA8/24 30,43% thắng +1,139% ròng; ATR target gần 41,74% nhưng −2,091%, profit factor 0,620, DD 2,993%; balanced 40%/−2,611%; trailing 37,39%/−0,788%. Chi phí gấp đôi tất cả 8/8 ca trên hai tập âm.
 - [#56 Entry](https://github.com/PhiHungVo00/trading-bot/pull/56), 20 ca: hourly z1/cost2 29/88=32,95%, +2,38% DD2,89%; stress 23/79=29,11%, +1,36%; Dec4h 1/7, −1,90%. Các ứng viên đều trượt cổng đã khóa.
 - [#58 Chẩn đoán](https://github.com/PhiHungVo00/trading-bot/pull/58), 198 dòng; SMA8/24 1h payoff trung bình +27,78/−10,73 USDT ảo và kỳ vọng +0,99, khi stress −1,00; 4h reversal 14/25=56% vẫn −1,749%; 45/45 stress 1h âm; 90/90 ca 4h âm, 18 thanh lý. Cả 90 screen chi phí bị chặn. Không chọn winner; không có holdout mới, các mẫu BTC đã biết.
 - [#57 Nguồn độc lập](https://github.com/PhiHungVo00/trading-bot/pull/57): Kraken BTC/USD và ETH/USD spot hourly Q2/2026 (2.184 giờ mỗi cặp) khác sàn nhưng trùng lịch nghiên cứu trước; không chứng minh futures. Một HEAD archive Q2 timeout 8,002s, không byte/actual SHA/gap/results, không thử lại hay đường vòng. Q1/2027 2.160 giờ/cặp là đề xuất holdout còn tương lai. Đã chạy CLI cài wheel sạch: 4 bucket synthetic đầy đủ exit0, kéo thành 5 bucket thiếu exit2; chỉ xuất metadata. Chỉ giữ protocol và metadata tổng hợp công khai; kiểm quyền theo nguồn, giữ archive riêng, đóng băng roster/cost/warmup trước khi người giữ dữ liệu chạy một lần; không chia sẻ giá/derived results từ nguồn hạn chế. Coinbase bị loại do điều khoản AI/thuật toán. Không có dữ liệu độc lập mới để đánh giá win rate. Mốc chấp nhận 90% thắng của chủ dự án chưa đạt; nghiên cứu tiếp theo còn phải đạt ≥100 lần đóng trên holdout chưa xem, ròng dương khi stress chi phí và không thanh lý. Đây không phải cam kết. [Hướng dẫn và nguồn chính thức](https://github.com/PhiHungVo00/trading-bot/blob/dots/independent-market-data/docs/research/independent/README.md).
 
-### Kiểm định nghiêm mục tiêu 90% (đợt 2; chưa đạt)
+#### Kiểm định nghiêm mục tiêu 90% (đợt 2; chưa đạt)
 
 - [#60](https://github.com/PhiHungVo00/trading-bot/pull/60): lọc theo độ tin cậy, bin Beta(1,1), train/cal/test theo trình tự, ngưỡng và hỗ trợ cố định. Cả bốn ứng viên từ chối toàn bộ; 0 vị thế đóng không phải 100% thắng. Max calibration bin 37,5% ở 1h; 4h thiếu mẫu.
 - [#61](https://github.com/PhiHungVo00/trading-bot/pull/61): 20 ca regime/ensemble không ca nào qua. Full gate thiếu depth/liquidity nên đứng ngoài; giá-only hypothetical không tín hiệu đủ chứng cứ. 1/1 thắng ở 4h là một vị thế, Wilson lower 26,99%, coverage 1,19%; không đạt.
 - [#62](https://github.com/PhiHungVo00/trading-bot/pull/62): 234/234 audit cũ bị chặn, 232 dưới 90%, 189 dưới100 đóng; hai dòng apparent100 là cùng 1/1 LONG-only ở hai phí. Cổng đăng ký trước một quy tắc, thời đoạn tương lai ≥30 ngày, nguồn/hashes/engine, one-use, không chồng lấn. Min100 nonterminal cho cả cơ sở và stress2x, ≥90% thắng (hòa tính mẫu số), net/EV dương, Wilson one-sided tham chiếu ≥85%, block5/10 p05 thắng≥80% và EV>0, DD≤10%, leverage1x, allocation≤10%, proxy gross-mark/equity≤20%, exposure coverage≥10%, 0 liquidations/halts. Không martingale hoặc bỏ lệnh lỗ. Qua kỹ thuật vẫn cần custodian độc lập xác nhận nguồn/unseen, không tự kích hoạt. Không có dữ liệu prospective thực đủ điều kiện. #65 catalog chỉ đọc đã có 8 báo cáo/16 artifact pin SHA; #66 nối Lab, giữ nguyên kết quả không đạt, không tự bật.
 - [Video 72,2 giây #63](https://github.com/PhiHungVo00/trading-bot/pull/63) và các báo cáo trên lưu đầy đủ kết quả thất bại; không gọi đó là bằng chứng 90% tương lai.
 
-## 7. Kiểm giao diện tích hợp Sương Mai
+### 7. Kiểm giao diện tích hợp Sương Mai
 
 - [#70 preview](https://github.com/PhiHungVo00/trading-bot/pull/70) dùng artwork A thật, ảnh 320/390/1280 và clip 30,5s. [#66](https://github.com/PhiHungVo00/trading-bot/pull/66) có Lab/News và Nghiên cứu 90%, #65 catalog 8 báo cáo/16 artifact. Browser 390/1280 checkpoint có ảnh thật; 320 hosted overflow đang sửa. [Artifact c518010f](https://github.com/PhiHungVo00/trading-bot/actions/runs/52292606757/artifacts/18047114606). Local tree d1240cbe 56/56 exact wheel a74e70d7, chưa có hosted final. Không coi giao diện được duyệt hoặc sản phẩm đã release.
 
-## 8. Điều kiện gộp/chuyển giao tiếp
+### 8. Điều kiện gộp/chuyển giao tiếp
 
 1. Duyệt chính giao diện tích hợp A Sương Mai (không phải concept SVG cũ), rà bố cục mobile/desktop, VI/EN, điều hướng và 44px. 
 2. Giữ từng đầu việc trên PR đang có. Đồng bộ từ main bằng merge, giữ đủ thay đổi, không force-push. Sau khi tạo integration tree, ghi SHA và chạy lại **E2E chính xác** trên cùng tree, không chỉ lấy test xanh của từng nhánh. 
