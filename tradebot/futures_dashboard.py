@@ -17,6 +17,7 @@ from .futures_data import _symbol
 from .futures_paper import _status
 from .models import finite_number
 from .paper import _tx
+from .research_catalog import CATALOG_PATH, research_payload
 
 _MAX_FILLS = 100
 _MAX_POINTS = 800
@@ -227,6 +228,14 @@ def create_futures_server(db_path, *, host="127.0.0.1", port=0):
                 return self._write(403, "text/plain; charset=utf-8", b"Local access only.")
             if self.path == "/":
                 return self._write(200, "text/html; charset=utf-8", document)
+            if self.path == CATALOG_PATH or self.path.startswith(CATALOG_PATH + "/"):
+                try:
+                    research = research_payload(self.path)
+                    if research is not None:
+                        payload = json.dumps(research, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+                        return self._write(200, "application/json; charset=utf-8", payload)
+                except (OSError, ValueError):
+                    return self._write(503, "application/json", b'{"error":"research archive unavailable"}')
             if self.path != "/api/result":
                 return self._write(404, "text/plain; charset=utf-8", b"Not found.")
             try:

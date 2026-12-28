@@ -74,6 +74,9 @@ def parser():
         q = cmd.add_parser(name, help=desc)
         _db_arg(q)
         _json_arg(q)
+    from .research_catalog import report_ids
+    q = cmd.add_parser("research-catalog", help="read archived paper research or the prospective gate")
+    q.add_argument("--report", choices=report_ids(), help="show all archived data for a report")
     from .experiment_runner import register as register_experiment
     register_experiment(cmd)
     from .futures_cli import register
@@ -98,6 +101,9 @@ def _report(result, emit_json):
 
 
 def _execute(a):
+    if a.cmd == "research-catalog":
+        from .research_catalog import read_research_catalog
+        return _report(read_research_catalog(a.report), True)
     if a.cmd == "experiment":
         from .experiment_runner import execute
         return execute(a, _report)
