@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-01-15T14:00:00Z",
+  "source_status": "ok",
+  "items": [
+    {
+      "id": "mock-fed",
+      "published_at": "2026-01-15T13:50:00Z",
+      "observed_at": "2026-01-15T13:58:00Z",
+      "title": "Synthetic fixture: mock-fed",
+      "source": "www.federalreserve.gov",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "category": "macro",
+      "is_synthetic": true,
+      "scope": "broad_market",
+      "symbols": [],
+      "event_type": "rate_decision",
+      "event_at": "2026-01-15T14:20:00Z",
+      "expires_at": "2026-01-15T15:00:00Z"
+    },
+    {
+      "id": "mock-exchange",
+      "published_at": "2026-01-15T13:50:00Z",
+      "observed_at": "2026-01-15T13:58:00Z",
+      "title": "Synthetic fixture: mock-exchange",
+      "source": "status.coinbase.com",
+      "url": "https://status.coinbase.com/",
+      "category": "exchange",
+      "is_synthetic": true,
+      "scope": "broad_market",
+      "symbols": [],
+      "event_type": "exchange_outage",
+      "event_at": "2026-01-15T13:50:00Z",
+      "expires_at": "2026-01-15T15:00:00Z",
+      "venue": "coinbase"
+    },
+    {
+      "id": "mock-sec",
+      "published_at": "2026-01-15T13:50:00Z",
+      "observed_at": "2026-01-15T13:58:00Z",
+      "title": "Synthetic fixture: mock-sec",
+      "source": "www.sec.gov",
+      "url": "https://www.sec.gov/newsroom/speeches-statements/gensler-statement-spot-bitcoin-011023",
+      "category": "regulation",
+      "is_synthetic": true,
+      "scope": "symbols",
+      "symbols": [
+        "BTCUSDT"
+      ],
+      "event_type": "market_structure_decision",
+      "event_at": "2026-01-15T13:50:00Z",
+      "expires_at": "2026-01-15T15:00:00Z"
+    },
+    {
+      "id": "mock-upgrade",
+      "published_at": "2026-01-15T13:50:00Z",
+      "observed_at": "2026-01-15T13:58:00Z",
+      "title": "Synthetic fixture: mock-upgrade",
+      "source": "blog.ethereum.org",
+      "url": "https://blog.ethereum.org/2025/04/23/pectra-mainnet",
+      "category": "protocol",
+      "is_synthetic": true,
+      "scope": "symbols",
+      "symbols": [
+        "ETHUSDT"
+      ],
+      "event_type": "protocol_upgrade",
+      "event_at": "2026-01-15T14:10:00Z",
+      "expires_at": "2026-01-15T15:00:00Z"
+    },
+    {
+      "id": "mock-security",
+      "published_at": "2026-01-15T13:50:00Z",
+      "observed_at": "2026-01-15T13:58:00Z",
+      "title": "Synthetic fixture: mock-security",
+      "source": "blog.ethereum.org",
+      "url": "https://blog.ethereum.org/",
+      "category": "security",
+      "is_synthetic": true,
+      "scope": "symbols",
+      "symbols": [
+        "ETHUSDT"
+      ],
+      "event_type": "confirmed_security_incident",
+      "event_at": "2026-01-15T13:50:00Z",
+      "expires_at": "2026-01-15T15:00:00Z"
+    }
+  ]
+}
