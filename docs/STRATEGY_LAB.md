@@ -89,3 +89,16 @@ có endpoint đặt lệnh. `build_catalog`, `catalog_payload`, `run_lab` là
 hàm thuần theo input cục bộ để controller **đã xác thực** dùng trong tương
 lai; không mở raw loopback endpoint ra mạng. UI này dùng registry đã có
 trên main; không quảng cáo các PR nghiên cứu chưa gộp là tùy chọn có sẵn.
+
+### Giao diện gọn trên điện thoại
+
+Mặc định futures 1x, vốn 10.000, phân bổ 10%, dừng quan sát theo drawdown
+10%; mẫu mặc định chỉ để học dùng phần mềm. Bấm **Chạy thử ngay** để dùng
+thiết lập đang hiển thị (tóm tắt vốn, đòn bẩy, phân bổ, drawdown).
+Tham số riêng từng chiến lược / làm nóng và phí / ký quỹ nằm trong nhóm
+có thể mở, tất cả vẫn sửa được. Phân bổ, ký quỹ duy trì và ngưỡng giảm vốn
+nhập dạng phần trăm; UI đổi về phân số khi gửi cùng schema API (10% = 0,1).
+Kết quả mở thành màn riêng trên mobile: đường vốn trước, các chỉ số chính
+rõ ràng, chi tiết chi phí dồn trong mục mở rộng. Thanh dưới **Thiết lập /
+Kết quả** là điều hướng nội bộ của Lab, không giả làm lối sang controller
+khi chưa ghép đôi. Không mất giá trị đã chọn khi quay lại Thiết lập.
