@@ -54,12 +54,21 @@ Chỉ chuyển tiếp tiêu đề giới hạn 400 ký tự, tên nguồn và li
 chuyển bài toàn văn, HTML, hướng dẫn lẫn trong nội dung hay khóa riêng.
 Không cho nhập path/URL từ trang trình duyệt.
 
-Tệp evaluator theo `tradebot.event_risk` phiên bản 1: `paper_only:true`,
+Tệp evaluator phải qua adapter `tradebot.news_context` (schema phiên bản 1): `paper_only:true`,
 `is_synthetic`, `as_of`, `source_status`, `symbol`, `venue`, `events`
 với `item_id`, `status`, `risk_level`. Mức `unknown|low|moderate|high|critical`;
-trạng thái active/scheduled/excluded/refused. Lọc theo item ID và thị trường
-được evaluator đánh giá; cảnh báo cũ hoặc không đầy đủ không biến thành
-tín hiệu. Không diễn giải khuyến nghị trong file.
+trạng thái active/scheduled/excluded/refused. Ngoài ra bắt buộc
+`snapshot_generated_at` khớp chính xác mốc UTC và `input_sha256` khớp
+SHA-256 **cùng bytes** của file đang đọc, `execution_authorized:false`.
+Hash được tính trên bytes đã nạp trong một lần đọc, không đọc lại file
+để tránh ghép sai phiên bản khi collector thay thế file nguyên tử.
+Nguồn hiện tại phải còn mới và effective ok (kể cả trạng thái từng
+publisher hợp lệ); stale/error/partial/offline, report cũ, mismatch
+hoặc report evaluator cũ không có binding không gắn nhãn risk.
+Hash chỉ xác nhận hai file có quan hệ, không chứng thực publisher hoặc
+chống sửa file nếu tác nhân đã có quyền ghi máy chủ. Phải dùng adapter
+cục bộ đáng tin. Lọc theo item ID và thị trường được evaluator đánh giá;
+không diễn giải khuyến nghị trong file.
 
 ## Kiểm thử
 
@@ -93,3 +102,11 @@ không tự dịch hoặc tóm tắt làm thay đổi nội dung tin. Khắc ph�
 Đã kiểm Chromium + axe-core 320/390/1280 với EN fixture, EN nguồn lỗi
 thực tế và VI nguồn lỗi thực tế; không còn vi phạm axe ở các trạng thái
 đó. Script browser hỗ trợ `--axe <axe.min.js>` tự kiểm lại.
+
+Nếu bộ thu tự động thất bại trước khi ghi snapshot mới, controller trả
+trạng thái stale/error và `last_poll_failed_at`; UI giữ rõ mốc ảnh chụp
+cũ và giờ lần thu thất bại, không để badge mẫu che mất trạng thái lỗi.
+Hồi quy HTTP kiểm digest sai/mốc thời gian sai, report từ ảnh chụp cũ,
+source degraded và ký tự surrogate độc hại: không gắn risk nhầm hoặc
+làm hỏng phản hồi UTF-8. Báo cáo trực tiếp từ evaluator cũ có thể vẫn
+xem riêng bằng CLI, nhưng không được coi là bối cảnh đã xác minh.
