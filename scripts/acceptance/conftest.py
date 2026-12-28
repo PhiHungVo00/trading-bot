@@ -99,6 +99,8 @@ else:
 
 def pytest_addoption(parser):
     parser.addoption("--wheel", type=Path, required=True)
+    parser.addoption("--smoke-script", type=Path, default=REPO / "scripts/smoke_operational.py",
+                     help="Use the installed wheel revision’s own operational smoke for baseline compatibility")
     parser.addoption("--chromium", type=Path)
     parser.addoption("--axe", type=Path)
 

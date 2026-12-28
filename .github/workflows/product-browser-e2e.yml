@@ -120,7 +120,8 @@ jobs:
           fi
           base_status=0
           python -m pytest -q scripts/acceptance/acceptance.py::test_installed_wheel_and_persistent_paper \
-            --wheel "${baseline[0]}" --junitxml "$RUNNER_TEMP/e2e-evidence/baseline.xml" || base_status=$?
+            --wheel "${baseline[0]}" --smoke-script ../baseline/scripts/smoke_operational.py \
+            --junitxml "$RUNNER_TEMP/e2e-evidence/baseline.xml" || base_status=$?
           product_status=0
           export SUONG_MAI_EVIDENCE="$RUNNER_TEMP/e2e-evidence"
           python -m pytest -q scripts/acceptance/acceptance.py scripts/acceptance/suong_mai.py \

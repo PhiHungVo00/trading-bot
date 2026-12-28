@@ -43,12 +43,15 @@ A reported rate from a small sample can fail the prospective gate.
 Unknown paths and query strings return 404. A missing, corrupt or unreadable
 archive yields a generic 503 on the affected research request. These endpoints
 do not accept a path, URL, dataset, or ledger selector. A research request
-reads the packaged archive independently of the open paper ledger. Future
-controllers can mount the same exact GET and HEAD targets using
-`tradebot.research_catalog.research_payload(path)`; unrecognized targets
-return `None`. Unavailable or invalid packaged resources raise
-`ResearchArchiveError`. Use the controller's existing loopback and response
-checks.
+reads the packaged archive independently of the open paper ledger. The paired Sương Mai controller mounts the same exact GET and HEAD targets
+using `tradebot.research_catalog.research_payload(path)` **after** the existing
+Origin and Bearer authorization checks. Strategy Lab's bilingual research
+panel uses `/lab/research` and the eight fixed `/lab/research/<report-id>`
+logical targets, remapped only by the paired same-origin fetch shim. Unknown
+targets return 404, write requests are refused and invalid packaged resources
+raise `ResearchArchiveError` and return a generic 503; no local path or
+session is exposed. The research archive is never selected by a caller-
+supplied path and the paired ledger is not read for catalog requests.
 
 ## Provenance and updates
 

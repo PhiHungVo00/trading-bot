@@ -1,8 +1,8 @@
 # Sương Mai — integrated product acceptance checkpoint
 
-**DRAFT — design direction A selected, implementation and actual UI approval
-still pending.** This branch coordinates the real five-tab paper app; no
-new UI is claimed at this checkpoint. No exchange orders, API keys, funded
+**DRAFT — design direction A selected, implementation integrated; actual
+UI approval and exact final gates still pending.** This branch coordinates
+the real five-tab paper app, not a release. No exchange orders, API keys, funded
 account, automatic trading, or publication to app stores.
 
 ## Frozen starting point
@@ -66,5 +66,39 @@ account, automatic trading, or publication to app stores.
    design direction A. No merge or release before approval and all latest
    exact-head gates pass.
 
-Checkpoint only: controller/dashboard visual, Lab/News, and native branding
-feature heads are not yet stacked. Existing base UI remains rejected.
+## Stacked functional candidate
+
+| Dependency | Exact reviewed feature head in ancestry |
+|---|---|
+| Controller/dashboard artwork #70 | `0bf80c67bc740c2450c0d8d0c4668fbe3add0e55` (missing/corrupt artwork, shared dark theme keys, synchronous ledger hash navigation) |
+| Lab/News/catalog #66 | `13903523864f811d329bf846ac9e5f6ffa4808fd` (keyboard focus, publisher details, bilingual research panel and inline eligibility evidence) |
+| Native branding | `2af62fbd81365f93a7821c76553d9d7f9d49d9cb` (Android host palette plus PWA/Windows/Android icons) |
+| Research API #65 | `e83cc72aa09117de645588743ab546d85b49876a` (eight pinned integrity-checked reports) |
+| Sương Mai acceptance | `ae2aa43075443db5606072dcc1e324478905b7fc` (installed wheel five-tab, theme/locale/keyboard/art fault, absent bundled resource startup) |
+
+The #70 [interim preview video](https://github.com/PhiHungVo00/trading-bot/blob/ed60fbacc1f177081274d6f4a3aa24ac8fdc3626/docs/qa/suong-mai-dashboard-control/Suong-Mai-xem-truoc.mp4)
+is a separate visual evidence commit, not the final composed product record.
+The selected asset has fixed same-origin resource routes and a visible
+wordmark fallback if mascot art is absent or corrupt. Mounted shell uses
+the agreed palette and the same mascot route, without weakening CSP or
+auth. The Lab research panel now calls exact logical `/lab/research` and
+eight fixed report ID targets through the paired fetch shim. Authenticated
+`/api/research` GET/HEAD returns the pinned catalog, fixed detail routes
+return actual report data, unknown paths return 404, mutation is refused,
+and an invalid archive returns generic 503 without a filesystem path.
+The user's ledger is not consulted by research reads. Existing News
+source-error/opt-in/one-per-root cooldown safeguards stay intact.
+
+Merge resolutions retain **both** native/Web/PWA and nested research
+package-data globs, all original dashboard/mark-price and new research
+tests, and both fixed public artwork and loopback standalone research
+routes. No feature or test was removed.
+
+### Interim verified evidence (not final gate)
+The provisional composition `e30e8bbfbb317dd33c94e1b4158c8cf46fa9d02f` tree
+`72be2c04299416c22ae1e081fa0b8858adc9f282` passed 73 focused tests + 8 subtests
+and 12 installed-wheel Sương Mai acceptance cases, all three dimensions.
+That wheel preceded the last Dashboard navigation, Lab bilingual eligibility
+and native Android host palette changes. All final checks must run again
+on this exact new tree; recording of the actual final product and owner
+approval are still outstanding.

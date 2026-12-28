@@ -12,11 +12,15 @@ import time
 from playwright.sync_api import expect
 import pytest
 
-from conftest import REPO, SIZES
+from conftest import SIZES
 
 
 def test_installed_wheel_and_persistent_paper(pytestconfig):
-    subprocess.run([sys.executable, str(REPO / "scripts/smoke_operational.py"),
+    # Baseline capabilities must be checked by its own revision’s smoke; the
+    # candidate defaults to the current (and potentially extended) smoke.
+    smoke = pytestconfig.getoption("--smoke-script").resolve(strict=True)
+    assert smoke.is_file(), "Operational smoke must be a regular file"
+    subprocess.run([sys.executable, str(smoke),
                     pytestconfig.getoption("--wheel").resolve()], check=True, timeout=120)
 
 
