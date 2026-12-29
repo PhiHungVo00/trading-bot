@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import time
+from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
 from urllib.error import HTTPError
@@ -13,7 +14,7 @@ from urllib.request import Request, urlopen
 
 
 def smoke():
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(prefix="paper support ") as tmp:
         cmd = [sys.executable, "-m", "tradebot.paper_control", "--root", str(Path(tmp)/"practice"), "--worker", "--port", "0"]
         with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as p:
             timer = threading.Timer(30, p.kill)
@@ -44,6 +45,27 @@ def smoke():
                     assert payload[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
                     width, height = struct.unpack(">II", payload[16:24])
                     assert icon["sizes"] == f"{width}x{height}"
+                if sys.platform == "win32" and Path(sys.executable).parent.name == "runtime":
+                    launcher = Path(sys.executable).parent.parent / "Paper-Lab-Diagnostics.cmd"
+                    assert launcher.is_file()
+                    paper_port = int(url.split(":")[-1].strip("/"))
+                    arguments = subprocess.list2cmdline([
+                        str(launcher), "--root", str(Path(tmp) / "practice"),
+                        "--port", str(paper_port), "--json",
+                    ])
+                    diagnostic = subprocess.run(
+                        f'cmd.exe /d /s /c "{arguments}"',
+                        cwd=tmp, capture_output=True, text=True, check=True, timeout=12,
+                    )
+                    assert not diagnostic.stderr
+                    assert tmp not in diagnostic.stdout and code not in diagnostic.stdout
+                    report = json.loads(diagnostic.stdout)
+                    assert report["loopback_port"] == paper_port
+                    assert report["installation"] == "Windows portable"
+                    assert report["package_version"] == version("paper-spot-tradebot") != "unknown"
+                    assert report["local_service"] == "listening (Paper Lab assets verified)"
+                    assert report["control_sqlite"] == "ok"
+                    assert report["external_network"] == "unknown (unchecked)"
                 token = json.loads(call("api/pair", {"code":code}))["session"]
                 state = json.loads(call("api/status", token=token))
                 assert state["money"] == "simulated" and state["exchange_orders"] is False

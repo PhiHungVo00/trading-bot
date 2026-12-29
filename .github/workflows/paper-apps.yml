@@ -130,11 +130,11 @@ jobs:
           python apps/windows/build_portable.py "$env:RUNNER_TEMP/runtime.zip" "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip"
           $digest = (Get-FileHash -Algorithm SHA256 "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip").Hash.ToLowerInvariant()
           "$digest  Paper-Lab-Windows-x64.zip" | Set-Content -Encoding ascii "$env:RUNNER_TEMP/SHA256SUMS"
-          Expand-Archive -LiteralPath "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip" -DestinationPath "$env:RUNNER_TEMP/portable"
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP/Paper-Lab-Windows-x64.zip" -DestinationPath "$env:RUNNER_TEMP/portable test"
       - name: Smoke from installed runtime through the real entry point
         shell: pwsh
         run: |
-          Set-Location "$env:RUNNER_TEMP/portable/Paper-Lab"
+          Set-Location "$env:RUNNER_TEMP/portable test/Paper-Lab"
           & ./runtime/python.exe -m tradebot.paper_supervisor --root "$env:RUNNER_TEMP/sample" init
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & ./runtime/python.exe "$env:GITHUB_WORKSPACE/apps/windows/smoke.py"

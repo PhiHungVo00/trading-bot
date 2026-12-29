@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 from pathlib import Path
+import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,12 +22,24 @@ cd /d "%~dp0"
 if errorlevel 1 pause
 """
 
+DIAGNOSTICS = """@echo off
+setlocal
+"%~dp0runtime\\python.exe" -m tradebot.diagnostics %*
+set "diagnostics_exit=%errorlevel%"
+if "%~1"=="" pause
+exit /b %diagnostics_exit%
+"""
+
 
 def build(source, output):
     if hashlib.sha256(source.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("PSF runtime hash mismatch; refusing to package")
     if not (ROOT / "tradebot/paper_supervisor.py").is_file():
         raise ValueError("full Paper Lab source requires the paper supervisor")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    name, version = project["name"], project["version"]
+    metadata = f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n\n"
+    dist_info = f"{name.replace('-', '_')}-{version}.dist-info"
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(source) as runtime, zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as out:
         for f in runtime.namelist():
@@ -38,11 +51,13 @@ def build(source, output):
         for src in sorted((ROOT / "tradebot").rglob("*")):
             if src.is_file() and "__pycache__" not in src.parts and src.suffix in {".py",".csv",".png",".js",".webmanifest",".html",".svg",".webp"}:
                 out.write(src, "Paper-Lab/app/" + src.relative_to(ROOT).as_posix())
+        out.writestr(f"Paper-Lab/app/{dist_info}/METADATA", metadata)
         news_launch = LAUNCH.replace("--worker --open", "--worker --open --collect-news")
         for filename, command in (
             ("Vua Cờ Bạc.cmd", LAUNCH),
             ("Vua Cờ Bạc - Tin tức.cmd", news_launch),
             ("Start-Paper-Lab.cmd", LAUNCH),
+            ("Paper-Lab-Diagnostics.cmd", DIAGNOSTICS),
             ("Start-Paper-Lab-with-News.cmd", news_launch),
         ):
             out.writestr("Paper-Lab/" + filename, command.replace("\n", "\r\n"))

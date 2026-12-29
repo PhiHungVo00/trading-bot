@@ -34,6 +34,14 @@ Trạm điều khiển tự khởi tạo **phiên tạm dừng** nếu thư mụ
 - Bản đầu tập trung Windows x64, Android và web; **chưa có iOS, bản macOS hoặc Windows ARM riêng**.
 - [Hướng dẫn chính thức: Android WebView với ADB reverse](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server) · [Cài PWA trên Edge](https://learn.microsoft.com/en-us/microsoft-edge/progressive-web-apps/ux).
 
+## Chẩn đoán trên máy chạy Vua Cờ Bạc
+
+- **Windows portable:** giải nén toàn bộ gói, rồi mở **Paper-Lab-Diagnostics.cmd**. Trong Command Prompt, dùng `Paper-Lab-Diagnostics.cmd --json` để nhận kết quả dạng JSON.
+- **Python đã cài gói:** chạy `tradebot doctor`. Nếu lệnh chưa có trong PATH, dùng `python -m tradebot.diagnostics` trong môi trường Python đã cài gói. Thêm `--json` nếu cần gửi kết quả.
+- Nếu máy chủ dùng tùy chọn riêng, truyền cùng `--root`, `--port`, `--news-file` và `--news-stale-after` vào lệnh chẩn đoán. Ví dụ `tradebot doctor --root "./paper-data" --port 8770`.
+
+Kết quả chỉ gồm phiên bản, trạng thái cổng nội bộ, kiểm tra nhanh tệp điều khiển SQLite, tệp PWA và trạng thái bản tin đã lưu. SQLite báo rõ khi tệp chưa có, bị khóa, hỏng hoặc dùng WAL. Nếu báo `locked`, đợi hoạt động hiện tại kết thúc rồi chạy lại. Nếu báo `corrupt`, giữ tệp hiện có để đối chiếu với bản sao lưu. Kết quả có thể chia sẻ dưới dạng văn bản mà không kèm mã ghép nối, đường dẫn cá nhân, dữ liệu sổ hoặc tiêu đề tin. Lệnh không tải dữ liệu lên hoặc kiểm tra Internet. Kiểm tra mục **Cài đặt ứng dụng** trong Edge/Chrome để xác nhận trình duyệt của bạn hỗ trợ cài PWA.
+
 ## Kiểm chứng gói
 
 APK dùng SDK 35, JDK và các công cụ chính thức của Android; không thư viện native ngoài. `ANDROID_HOME=... bash apps/android/build-debug.sh` tạo APK và SHA-256, kiểm chữ ký với apksigner. Windows x64 đóng gói [CPython 3.14.11 bản nhúng chính thức](https://www.python.org/downloads/release/python-31411/) (giữ nguyên LICENSE), kiểm SHA-256 trước khi thêm mã dự án. Workflow chạy trên Windows thật để kiểm server di động, ghép nối, đọc trạng thái và ngắt phiên; lập trình viên có thể chạy `python apps/windows/smoke.py` từ môi trường đã cài gói. CI không thay thế việc kiểm USB, VPN hay trải nghiệm cảm ứng trên điện thoại thật.

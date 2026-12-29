@@ -64,7 +64,8 @@ def loopback_service(port, assets):
         try:
             connection.connect()
         except OSError as exc:
-            return "not listening" if exc.errno == errno.ECONNREFUSED else "unknown"
+            refused = (errno.ECONNREFUSED, getattr(errno, "WSAECONNREFUSED", errno.ECONNREFUSED))
+            return "not listening" if exc.errno in refused else "unknown"
         if not assets:
             return "listening (Paper Lab unverified)"
         try:
@@ -93,6 +94,7 @@ def sqlite_integrity(path):
         with closing(sqlite3.connect(path.absolute().as_uri() + "?mode=ro", uri=True, timeout=0.25)) as db:
             db.execute("PRAGMA query_only=ON")
             db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA temp_store=MEMORY")
             deadline = time.monotonic() + 2
             db.set_progress_handler(lambda: time.monotonic() > deadline, 1000)
             result = db.execute("PRAGMA quick_check(1)").fetchone()
@@ -174,7 +176,10 @@ def main(argv=None, *, prog="python -m tradebot.diagnostics"):
         parser.error("option out of range")
     try:
         root = default_root() if args.root is None else args.root
-        portable = Path(sys.executable).parent.name == "runtime" and sys.platform == "win32"
+        selected_paths = (root,) if args.news_file is None else (root, args.news_file)
+        if any(path.anchor.startswith("\\\\") for path in selected_paths):
+            parser.error("Windows network paths are unsupported")
+        portable = sys.platform == "win32" and Path(sys.executable).parent.name == "runtime"
         data = report(root, args.port, args.news_file, args.news_stale_after, portable)
     except (OSError, RuntimeError, ValueError):
         print("Diagnostics unavailable. Check that you selected a readable local directory.", file=sys.stderr)
