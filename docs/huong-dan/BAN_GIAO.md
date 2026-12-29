@@ -1,5 +1,11 @@
 # Bàn giao Vua Cờ Bạc
 
+## Bổ sung phép thử ngày 29/12 (bản 2.1 đang biên tập)
+
+- [#88](https://github.com/PhiHungVo00/trading-bot/pull/88): lần kiểm Windows sau chỉ có hai GET được cho phép. REST time HTTP 200, RTT 373 ms, chênh lệch server so với máy trong khoảng +348 đến +712 ms; không chứng minh đồng hồ matching engine. Depth HTTP 200, RTT 133 ms, 5 mức mỗi bên, tuổi −132 ms: bị loại. Chưa rõ đơn vị khối lượng; không sửa đồng hồ, không tính khớp lệnh từ dữ liệu này.
+- [#97](https://github.com/PhiHungVo00/trading-bot/pull/97): Binance Spot hết thời gian chờ ngay lần đầu, 0 mẫu. [#98](https://github.com/PhiHungVo00/trading-bot/pull/98): Kraken XBT/USD Spot nhận đúng một nến làm nóng, lần tiếp theo timeout; 0 giao dịch, tỷ lệ thắng và lợi nhuận đầu tư chưa đo; vốn giữ nguyên. Không phải futures.
+- [#99](https://github.com/PhiHungVo00/trading-bot/pull/99), [#100](https://github.com/PhiHungVo00/trading-bot/pull/100): nghiên cứu đòn bẩy và kiểm kế toán hợp đồng bằng dữ liệu tổng hợp, không phải tín hiệu thị trường hay cam kết lợi nhuận. Mục tiêu 10 triệu thành 100 tỷ là gấp 10.000 lần: tăng trưởng kép mỗi ngày xấp xỉ 35,9% trong 30 ngày hoặc 10,8% trong 90 ngày, giả định toán học, không phải dự báo.
+
 ## Hướng dẫn 2.0: dữ liệu công khai và giao dịch ảo (29/12/2026)
 
 [Word](So-tay-Trading-Bot.docx) · [PDF](So-tay-Trading-Bot.pdf) · [Đọc trên GitHub](SO_TAY.md)
