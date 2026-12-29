@@ -156,6 +156,31 @@ class ForwardTests(unittest.TestCase):
                          book(1,8,9,venue='toobit',market='linear-perpetual',
                               symbol='BTC-SWAP-USDT',provenance='toobit-public-rest',size_unit='native-unknown',received_ms=2,bid_size='3',ask_size='2'))
 
+    def test_reserved_toobit_source_rejects_inconsistent_declarations(self):
+        public = dict(venue='toobit', symbol='BTC-SWAP-USDT', provenance='toobit-public-rest',
+                      market='linear-perpetual', size_unit='native-unknown')
+        for changes in (
+            {'market': 'spot', 'size_unit': 'base'}, {'size_unit': 'base'}, {'market': 'spot'},
+            {'symbol': 'BTC-USDT'}, {'venue': 'example'}, {'provenance': 'Toobit-Public-Rest',
+                                                          'venue': 'example'},
+            {'provenance': 'manual-import', 'market': 'spot', 'size_unit': 'base'},
+            {'venue': 'TOOBIT', 'symbol': 'btc-swap-usdt', 'provenance': 'manual-import',
+             'market': 'spot', 'size_unit': 'base'},
+        ):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, 'Toobit'):
+                lab.protocol(plan(**(public | changes)), 1)
+        # Through the actual journal, a bad registration cannot poison the next valid run.
+        with self.assertRaisesRegex(ValueError, 'Toobit'):
+            self.call('register', 1, plan(**(public | {'market': 'spot', 'size_unit': 'base'})))
+        self.init(**public)
+        for i in range(7):
+            state = self.sample(i, 9+i, 10+i, **public)
+        self.assertEqual(state['state']['phase'], 'finished')
+        self.assertEqual(state['state']['cash'], ['100', '100'])
+        self.assertEqual(state['state']['roundtrips'], 0)
+        self.assertEqual(state['observed_win_rate'], [None, None])
+        self.assertEqual({r['action'] for r in self.call('history', 20000)}, {'observe-only'})
+
     def test_cli_reads_stdin_no_network_no_trading_account(self):
         def cli(*args,stdin=None):
             return subprocess.run([sys.executable,'-m','tradebot.forward_l1',*args],
