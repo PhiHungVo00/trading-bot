@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="suong_mai_icon_background">#F1EAF9</color>
+    <color name="suong_mai_splash_background">#FFFBF7</color>
+    <style name="Theme.SuongMai.Base" parent="android:style/Theme.Material.Light.NoActionBar"/>
+    <style name="Theme.SuongMai" parent="Theme.SuongMai.Base">
+        <item name="android:windowBackground">@drawable/suong_mai_launch_background</item>
+    </style>
+</resources>

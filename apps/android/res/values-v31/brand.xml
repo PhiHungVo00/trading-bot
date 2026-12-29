@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SuongMai" parent="Theme.SuongMai.Base">
+        <item name="android:windowBackground">@color/suong_mai_splash_background</item>
+        <item name="android:windowSplashScreenBackground">@color/suong_mai_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/suong_mai_splash</item>
+    </style>
+</resources>
