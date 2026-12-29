@@ -1,5 +1,11 @@
 # Bàn giao Vua Cờ Bạc
 
+## Bản ghi ngày 29/12: thử Toobit bằng tiền ảo
+
+[Minh chứng trên web sàn (#87)](https://github.com/PhiHungVo00/trading-bot/pull/87): trong chế độ khách Instant Demo với 10.000 USDT ảo, người kiểm thử mở thủ công một vị thế BTCUSDT 1×, yêu cầu 10 USDT rồi đóng. Kết quả ròng −0,01484203 USDT ảo; còn 0 vị thế và 0 lệnh chờ. Đây không phải lệnh do bot đặt, cũng không phải tỷ lệ thắng của chiến lược. Không mở tài khoản, không dùng tiền thật.
+
+[Đọc sổ lệnh công khai (#88)](https://github.com/PhiHungVo00/trading-bot/pull/88): một GET trên Windows trả HTTP 200, 5 mức mua và 5 mức bán, nhưng độ tuổi dấu thời gian bằng −169 ms. Bộ kiểm từ chối quan sát này. Chưa xác minh đơn vị khối lượng của sổ lệnh perpetual; [phân tích #93](https://github.com/PhiHungVo00/trading-bot/pull/93) giải thích vì sao không chuyển khối lượng này thành số coin để tính lời/lỗ. Chưa có API giao dịch khách không tài khoản được tài liệu chính thức xác nhận.
+
 ## Bản tài liệu 1.9 · 29/12/2026
 
 [Word](So-tay-Trading-Bot.docx) · [PDF](So-tay-Trading-Bot.pdf) · [Bản đọc trên GitHub](SO_TAY.md)
