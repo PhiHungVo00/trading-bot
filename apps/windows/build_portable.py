@@ -24,10 +24,17 @@ if errorlevel 1 pause
 
 DIAGNOSTICS = """@echo off
 setlocal
-"%~dp0runtime\\python.exe" -m tradebot.diagnostics %*
+if not exist "%~dp0runtime\\python.exe" goto incomplete
+if not exist "%~dp0app\\tradebot\\diagnostics.py" goto incomplete
+"%~dp0runtime\\python.exe" -B -m tradebot.diagnostics %*
 set "diagnostics_exit=%errorlevel%"
 if "%~1"=="" pause
 exit /b %diagnostics_exit%
+
+:incomplete
+echo Extract the full Paper Lab ZIP, then run diagnostics again. 1>&2
+if "%~1"=="" pause
+exit /b 2
 """
 
 
