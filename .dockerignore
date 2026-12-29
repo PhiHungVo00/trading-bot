@@ -6,3 +6,8 @@
 !tradebot/*.py
 !tradebot/resources/demo.csv
 !tradebot/resources/dashboard.html
+!setup.py
+!MANIFEST.in
+!examples/maker_replay_synthetic.json
+!examples/spot_triangle_synthetic.json
+!tradebot/resources/scenarios/*.json
