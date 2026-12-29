@@ -65,13 +65,20 @@ def seek(pattern, *, klass=None, action=False, bottom_limit=640, clickable=False
             try:
                 found=node(pattern, klass=klass, tries=2, enabled=action, clickable=clickable)
                 coords=list(map(int, re.findall(r"\d+", found.get("bounds",""))))
-                if not action or (160 <= (coords[1]+coords[3])//2 <= bottom_limit):
+                center=(coords[1]+coords[3])//2
+                if not action or 160 <= center <= bottom_limit:
                     return found
-                way=1 if (coords[1]+coords[3])//2>bottom_limit else -1
+                # Once the target is located, don't page/fling past it. Move
+                # it away from the sticky bars by a short slow touch drag,
+                # then re-read the native bounds before permitting any tap.
+                goal=240 if center<160 else bottom_limit-80
+                start=420
+                end=start+max(-200,min(200,goal-center))
+                duration=850
             except AssertionError:
-                way=direction
-            start,end=(640,260) if way>0 else (260,640)
-            adb("input","swipe","195",str(start),"195",str(end),"350")
+                start,end=(640,260) if direction>0 else (260,640)
+                duration=350
+            adb("input","swipe","195",str(start),"195",str(end),str(duration))
             time.sleep(.25)
     raise AssertionError(f"Cannot find a reachable Android control: {pattern}")
 
