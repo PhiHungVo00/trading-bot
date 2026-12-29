@@ -44,7 +44,53 @@ missing observations, clock age, network failures and refusal of unrequested IO)
 One earlier authorized public depth smoke returned unavailable; its diagnostic could
 not distinguish network/transport from JSON failure. No quote was accepted. The
 updated diagnostics separate DNS, timeout, TLS, invalid JSON and provider HTTP
-status; no second real request was made to reclassify that outcome. Candle availability
+status. In a separately authorized, single Windows depth check, HTTP 200 returned
+5 levels on each side but matching time was 169 ms ahead of local receipt UTC.
+The snapshot was rejected. No raw book, device identifier or address is included
+here. This does not diagnose which clock was wrong. No repeat or time probe was
+made for this change. Candle availability
 and any automated exchange-side guest orders have **not** been verified. Respect
 [provider terms](https://www.toobit.com/en-US/support/terms-of-service); do not
 republish native market data without permission.
+
+## Receipt clocks: what can and cannot be inferred
+
+The [USDT-M market-data reference](https://api-docs.toobit.com/api/usdt-m-market-data.html)
+defines depth `t` as matching time and separately documents `GET /api/v1/time`
+returning the REST server's current `serverTime`; the
+[basic reference](https://api-docs.toobit.com/api/basic-information.html) specifies
+milliseconds. It does not establish a bound between the matching-engine clock and
+that REST clock. The adapter does **not** grant access to the time endpoint. A
+coarse HTTP Date header, single depth timestamp, estimated half-RTT or cached offset
+cannot establish the correct matching time. Future observations are not repaired.
+
+For every permitted GET, UTC readings around the request are bracketed by local
+monotonic readings. Receipt is stamped at end-of-body, before JSON parsing. A
+request spanning 5 seconds, a reversed clock, a UTC sample bracket over 5 ms or
+a UTC step inconsistent with monotonic elapsed time makes data unavailable. For
+a book, the entire plausible age interval (integer-ms rounding and a local
+1 ms drift budget included) must lie inside the original **0–15,000 ms** gate.
+Uncertainty can only reject more evidence; it never increases that maximum or
+allows a locally future stamp. This is a local consistency check, not authenticated
+UTC: a pre-existing constant machine offset cannot be measured by this procedure.
+
+The CLI emits fixed rejection categories rather than the failed payload or clock
+values. Checking clock alignment against an independent service would be a
+separate diagnostic requiring separate permission and trust assumptions. Do not
+change the device clock, repeat a failed probe, substitute a price or infer a fill.
+Run all adapter fixtures with `python -m unittest discover -s tests -p 'test_toobit*.py'`.
+
+## Direct-route policy
+
+Constructing a disabled feed does not inspect proxy configuration. Immediately
+before each allowed request, the adapter refuses proxy environment keys even
+when a no-proxy exemption exists. On Windows it checks the active user's
+[WinHTTP Internet proxy settings](https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpgetieproxyconfigforcurrentuser)
+and the [machine default](https://learn.microsoft.com/en-us/windows/win32/api/winhttp/nf-winhttp-winhttpgetdefaultproxyconfiguration).
+Static proxy, automatic discovery, PAC configuration, failed lookup, or ambiguous
+policy means **no request**; proxy addresses and credentials are not decoded,
+logged or returned. Headless Linux without configured proxy variables is supported;
+other desktop environments are refused when their system policy is not verified.
+Do not disable or modify a proxy, VPN, firewall or organizational policy to
+run this adapter. These application checks do not attest the network path outside
+the device. This branch has not re-tested any exchange endpoint.

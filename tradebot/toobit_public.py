@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from http.client import HTTPException
 import json
+import os
+import sys
 import re
 import socket
 import ssl
@@ -13,7 +15,7 @@ import threading
 import time
 from typing import ClassVar
 from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 _HOST = "https://api.toobit.com"
 _SYMBOL = "BTC-SWAP-USDT"
@@ -35,8 +37,99 @@ class _BlockRedirect(HTTPRedirectHandler):
         return None
 
 
+def _windows_direct():
+    """Read policy flags only (never resolve a PAC, fetch WPAD, or decode a URL)."""
+    import ctypes as ct
+
+    class Current(ct.Structure):
+        _fields_ = [("auto", ct.c_int), ("pac", ct.c_void_p), ("proxy", ct.c_void_p),
+                    ("bypass", ct.c_void_p)]
+
+    class Machine(ct.Structure):
+        _fields_ = [("access", ct.c_uint32), ("proxy", ct.c_void_p), ("bypass", ct.c_void_p)]
+
+    winhttp = ct.WinDLL("winhttp", winmode=0x800)  # system32
+    free = ct.WinDLL("kernel32", winmode=0x800).GlobalFree
+    free.argtypes, free.restype = [ct.c_void_p], ct.c_void_p
+    current, machine = Current(), Machine()
+    user_config = winhttp.WinHttpGetIEProxyConfigForCurrentUser
+    default_config = winhttp.WinHttpGetDefaultProxyConfiguration
+    for function, kind in ((user_config, Current), (default_config, Machine)):
+        function.argtypes, function.restype = [ct.POINTER(kind)], ct.c_int
+    try:
+        if not user_config(ct.byref(current)) or not default_config(ct.byref(machine)):
+            return False
+        return (not current.auto and not current.pac and not current.proxy
+                and machine.access == 1 and not machine.proxy)  # WINHTTP_ACCESS_TYPE_NO_PROXY
+    finally:
+        for ptr in (current.pac, current.proxy, current.bypass, machine.proxy, machine.bypass):
+            if ptr:
+                free(ptr)
+
+
+def _require_direct():
+    # A bypass/no_proxy exception is not permission to ignore a configured proxy.
+    # Look at key names only; don't materialize potentially credential-bearing values.
+    if any(key.lower().endswith("_proxy") and key.lower() != "no_proxy" for key in os.environ):
+        raise Unavailable("proxy policy prevents a direct request")
+    if sys.platform == "win32":
+        try:
+            if _windows_direct():
+                return
+        except (OSError, AttributeError):
+            pass
+    elif sys.platform.startswith("linux") and not any(
+        name in os.environ for name in ("XDG_CURRENT_DESKTOP", "DESKTOP_SESSION", "DISPLAY",
+                                        "WAYLAND_DISPLAY")
+    ):
+        # Headless Linux urllib's effective proxy source is its process environment.
+        return
+    # Other desktops may have PAC/WPAD policies that urllib cannot enumerate.
+    raise Unavailable("direct network policy unverified")
+
+
 def _now():
     return time.time_ns() // 1_000_000
+
+
+_NS_PER_MS = 1_000_000
+
+
+def _stamp():
+    # Bracket the UTC sample: if the thread is descheduled during this read, the
+    # resulting interval must get wider or fail closed, never more precise.
+    before = time.monotonic_ns()
+    return before, _now(), time.monotonic_ns()
+
+
+def _receipt_bounds(start, end):
+    a, utc_a, b = start
+    c, utc_b, d = end
+    _ts(utc_a)
+    _ts(utc_b)
+    if not a <= b <= c <= d or d - a >= 5_000 * _NS_PER_MS:
+        raise Unavailable("unreliable local receipt clock")
+    if max(b-a, d-c) > 5 * _NS_PER_MS:
+        raise Unavailable("uncertain local clock sample")
+    # Integer UTC reads truncate to ms. Project the first onto the final sample
+    # using bounded monotonic elapsed time. A 1 ms drift budget over this <=5 s
+    # request is for detecting local clock movement, NOT a venue grace period.
+    low = utc_a + (c-b) // _NS_PER_MS - 1
+    high = utc_a + (d-a+_NS_PER_MS-1) // _NS_PER_MS + 1
+    if not low <= utc_b <= high:
+        raise Unavailable("local UTC changed during request")
+    return low, high
+
+
+def _check_book_age(event, low, high):
+    # The whole plausible age interval must be in [0, _AGE]. Neither one RTT,
+    # midpoint assumptions nor the event's own timestamp synchronizes clocks.
+    if event > high:
+        raise Unavailable("future book relative to local UTC; clock offset unverified")
+    if low - event > _AGE:
+        raise Unavailable("stale book")
+    if event > low or high - event > _AGE:
+        raise Unavailable("uncertain book freshness")
 
 
 def _ts(value):
@@ -98,8 +191,8 @@ def _book(raw, received_ms, provenance):
     if not isinstance(raw, dict):
         raise Unavailable("unexpected depth response")
     event = _ts(raw.get("t"))
-    if not 0 <= _ts(received_ms) - event <= _AGE:
-        raise Unavailable("future or stale book")
+    received_ms = _ts(received_ms)
+    _check_book_age(event, received_ms, received_ms)
     bids, asks = _side(raw.get("b"), True), _side(raw.get("a"), False)
     if bids[0][0] >= asks[0][0]:
         raise Unavailable("crossed or locked book")
@@ -147,7 +240,9 @@ class PublicFeed:
 
     def __init__(self, *, enabled=False):
         self._enabled = enabled is True
-        self._opener = build_opener(_BlockRedirect())
+        # Do not discover proxy URLs as a side effect of constructing a disabled feed.
+        # Explicit handler is used only with the preflight below; never bypass a refusal.
+        self._opener = build_opener(_BlockRedirect(), ProxyHandler({}))
         self._lock = threading.Lock()
         self._next = 0.0
         self._count = 0
@@ -167,10 +262,12 @@ class PublicFeed:
         now = time.monotonic()
         if now < self._next:
             raise Unavailable("local rate limit")
+        _require_direct()
         self._next = now + 5.0
         self._count += 1
         url = _HOST + route
         request = Request(url, headers={"Accept": "application/json"}, method="GET")
+        start = _stamp()
         try:
             with self._opener.open(request, timeout=4) as response:
                 if response.geturl() != url or response.status != 200:
@@ -187,6 +284,8 @@ class PublicFeed:
                     body.extend(piece)
                     if len(body) > _CAP:
                         raise Unavailable("response too large")
+                # Stamp the last byte, not JSON parse or context-manager teardown.
+                end = _stamp()
                 result = json.loads(body, object_pairs_hook=_object, parse_int=_json_integer,
                                     parse_constant=_nonfinite)
         except HTTPError as exc:
@@ -204,7 +303,10 @@ class PublicFeed:
                       else "public TLS unavailable" if isinstance(cause, ssl.SSLError)
                       else "public transport unavailable")
             raise Unavailable(detail) from None
-        return result, _now()
+        low, high = _receipt_bounds(start, end)
+        if route == _DEPTH and isinstance(result, dict):
+            _check_book_age(_ts(result.get("t")), low, high)
+        return result, end[1]
 
     def depth(self):
         with self._lock:

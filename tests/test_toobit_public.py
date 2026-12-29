@@ -29,6 +29,14 @@ class Reply(io.BytesIO):
 
 
 class SyntheticFeedTests(TestCase):
+    def setUp(self):
+        # Transport fixtures have an explicitly direct synthetic network policy.
+        self.enterContext(patch.object(t, "_require_direct", return_value=None))
+        def stamp():
+            wall = t._now()
+            return wall * 1_000_000, wall, wall * 1_000_000
+        self.enterContext(patch.object(t, "_stamp", side_effect=stamp))
+
     def test_book_contract_depth_and_timestamps(self):
         book = t._book(BOOK, NOW, "synthetic")
         self.assertEqual((book.event_ms, book.received_ms, book.sequence), (NOW-12, NOW, None))
