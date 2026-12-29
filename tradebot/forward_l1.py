@@ -43,6 +43,14 @@ def protocol(plan, now):
         raise ValueError('invalid public source or symbol')
     if plan['market'] not in ('spot', 'linear-perpetual') or plan['size_unit'] not in ('base', 'native-unknown'):
         raise ValueError('unknown market/unit')
+    # The public depth source has one known perpetual and no verified base size.
+    # A matching label from the operator is not an independent quantity attestation.
+    instrument = (plan['venue'].lower(), plan['symbol'].upper())
+    known = instrument == ('toobit', 'BTC-SWAP-USDT')
+    if plan['provenance'].lower() == 'toobit-public-rest' and not known:
+        raise ValueError('Toobit public depth source requires its documented instrument')
+    if known and (plan['market'], plan['size_unit']) != ('linear-perpetual', 'native-unknown'):
+        raise ValueError('Toobit BTC-SWAP-USDT depth is observation-only with unverified units')
     integer(plan['start_ms'], now + 1, 2**53)
     integer(plan['slots'], 3, 10000)
     cadence = integer(plan['cadence_ms'], 1000, 3600000)
