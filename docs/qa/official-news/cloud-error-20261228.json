@@ -1,0 +1,1 @@
+{"schema_version":1,"generated_at":"2026-12-28T09:38:06.251225Z","source_status":"error","items":[],"sources":[{"source":"fed","status":"error","last_success":null,"accepted":0,"rejected":0},{"source":"sec","status":"error","last_success":null,"accepted":0,"rejected":0},{"source":"kraken","status":"error","last_success":null,"accepted":0,"rejected":0}]}
