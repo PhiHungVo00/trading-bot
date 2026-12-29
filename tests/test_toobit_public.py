@@ -103,7 +103,7 @@ class SyntheticFeedTests(TestCase):
 
     def test_bad_provider_responses(self):
         url = t._HOST + t._DEPTH
-        for reply in [Reply(b"x", url), Reply(b'{"a":1,"a":2}', url),
+        for reply in [Reply(b"9"*5000, url), Reply(b"NaN", url), Reply(b"x", url), Reply(b'{"a":1,"a":2}', url),
                       Reply(b"1"*(t._CAP+1), url), Reply(b"{}",url,content_type="text/html"),
                       Reply(b"{}",url,status=201), Reply(b"{}",url+"other")]:
             feed = t.PublicFeed(enabled=True)

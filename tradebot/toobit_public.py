@@ -125,6 +125,16 @@ def _bars(raw, cutoff, received_ms, provenance):
     return tuple(result)
 
 
+def _json_integer(token):
+    if len(token) > 20:
+        raise Unavailable("integer outside provider schema")
+    return int(token)
+
+
+def _nonfinite(_):
+    raise Unavailable("non-finite provider JSON")
+
+
 def _object(pairs):
     obj = dict(pairs)
     if len(obj) != len(pairs):
@@ -177,7 +187,8 @@ class PublicFeed:
                     body.extend(piece)
                     if len(body) > _CAP:
                         raise Unavailable("response too large")
-                result = json.loads(body, object_pairs_hook=_object)
+                result = json.loads(body, object_pairs_hook=_object, parse_int=_json_integer,
+                                    parse_constant=_nonfinite)
         except HTTPError as exc:
             code = exc.code
             exc.close()
