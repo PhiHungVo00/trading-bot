@@ -20,7 +20,7 @@ tradebot = "tradebot.cli:main"
 include = ["tradebot*"]
 
 [tool.setuptools.package-data]
-tradebot = ["resources/*.csv", "*.html", "resources/*.html"]
+tradebot = ["resources/*.csv", "*.html", "resources/*.html", "resources/*.webmanifest", "resources/paper-worker.js", "resources/paper*.png", "resources/*.svg", "resources/*.webp", "resources/research/*.json", "resources/research/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

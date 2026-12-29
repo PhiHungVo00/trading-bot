@@ -1,0 +1,138 @@
+name: product-browser-e2e
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Exact integrated candidate Git commit (40 lowercase hex)
+        type: string
+        required: true
+      baseline_sha:
+        description: Exact previously approved baseline Git commit (40 lowercase hex)
+        type: string
+        required: true
+  pull_request:
+    # The harness PR itself may lack the product UI; when the product stack
+    # includes the harness, this workflow exercises its exact head.
+    paths:
+      - "tradebot/paper_control.py"
+      - "tradebot/paired_app.py"
+      - "tradebot/paper_supervisor.py"
+      - "tradebot/strategy_lab.py"
+      - "tradebot/market_news_ui.py"
+      - "tradebot/*dashboard.py"
+      - "tradebot/resources/**"
+      - "apps/**"
+      - "scripts/acceptance/acceptance.py"
+      - "scripts/acceptance/suong_mai.py"
+      - ".github/workflows/product-browser-e2e.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: product-browser-e2e-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installed-browser-acceptance:
+    name: Offline installed-wheel browser E2E (desktop and phones)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Validate exact commit selectors without evaluating input as shell
+        id: revisions
+        env:
+          CANDIDATE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || inputs.candidate_sha }}
+          BASELINE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || inputs.baseline_sha }}
+        run: |
+          set -eu
+          [[ "$CANDIDATE_SHA" =~ ^[a-f0-9]{40}$ && "$BASELINE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          printf 'candidate=%s\nbaseline=%s\n' "$CANDIDATE_SHA" "$BASELINE_SHA" >> "$GITHUB_OUTPUT"
+      - name: Check out this workflow and acceptance harness
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out exact baseline
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.revisions.outputs.baseline }}
+          path: baseline
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out exact candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.revisions.outputs.candidate }}
+          path: candidate
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Install only hash-locked Python QA dependencies
+        working-directory: qa
+        run: |
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r requirements/ci.lock.txt -r scripts/acceptance/requirements.lock.txt
+          python -m pip check
+      - name: Provision version-pinned browser and verify axe-core bytes
+        run: |
+          set -eu
+          python -m playwright install --with-deps chromium
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP" axe-core@4.10.3
+          python qa/scripts/acceptance/prepare_axe.py "$RUNNER_TEMP/axe-core-4.10.3.tgz" "$RUNNER_TEMP/acceptance-axe.min.js"
+      - name: Build exact commits offline with locked build tools
+        env:
+          CANDIDATE_SHA: ${{ steps.revisions.outputs.candidate }}
+          BASELINE_SHA: ${{ steps.revisions.outputs.baseline }}
+          PIP_NO_INDEX: "1"
+          PYTHONHASHSEED: "0"
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/e2e-evidence"
+          for target in baseline candidate; do
+            if [[ "$target" == baseline ]]; then expected=$BASELINE_SHA; else expected=$CANDIDATE_SHA; fi
+            test "$(git -C "$target" rev-parse HEAD)" = "$expected"
+            (
+              cd "$target"
+              export SOURCE_DATE_EPOCH
+              SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+              python -m build --wheel --no-isolation
+            )
+            find "$target/dist" -maxdepth 1 -type f -name '*.whl' -print
+            sha256sum "$target"/dist/*.whl
+            git -C "$target" show -s --format='%H %T'
+          done | tee "$RUNNER_TEMP/e2e-evidence/artifact-identity.txt"
+      - name: Execute baseline smoke and all candidate E2E tests
+        working-directory: qa
+        env:
+          PYTHONHASHSEED: "0"
+          PIP_NO_INDEX: "1"
+        run: |
+          set -uo pipefail
+          baseline=(../baseline/dist/*.whl)
+          candidate=(../candidate/dist/*.whl)
+          if [[ ${#baseline[@]} != 1 || ${#candidate[@]} != 1 || ! -f ${baseline[0]} || ! -f ${candidate[0]} ]]; then
+            echo 'Expected exactly one wheel for each artifact' >&2
+            exit 1
+          fi
+          base_status=0
+          python -m pytest -q scripts/acceptance/acceptance.py::test_installed_wheel_and_persistent_paper \
+            --wheel "${baseline[0]}" --smoke-script ../baseline/scripts/smoke_operational.py \
+            --junitxml "$RUNNER_TEMP/e2e-evidence/baseline.xml" || base_status=$?
+          product_status=0
+          export SUONG_MAI_EVIDENCE="$RUNNER_TEMP/e2e-evidence"
+          python -m pytest -q scripts/acceptance/acceptance.py scripts/acceptance/suong_mai.py \
+            --wheel "${candidate[0]}" --axe "$RUNNER_TEMP/acceptance-axe.min.js" \
+            --junitxml "$RUNNER_TEMP/e2e-evidence/candidate.xml" || product_status=$?
+          test "$base_status" -eq 0 && test "$product_status" -eq 0
+      - name: Retain sanitized QA outcome and artifact identities
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: installed-product-e2e-evidence
+          path: ${{ runner.temp }}/e2e-evidence/
+          retention-days: 7
+          if-no-files-found: warn

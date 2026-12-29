@@ -5,6 +5,7 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
+
 import json
 from math import fsum
 from pathlib import Path
@@ -17,9 +18,12 @@ from .futures_data import _symbol
 from .futures_paper import _status
 from .models import finite_number
 from .paper import _tx
+from .brand_art import load_brand_art
+from .research_catalog import CATALOG_PATH, research_payload
 
 _MAX_FILLS = 100
 _MAX_POINTS = 800
+_PRICE_BARS = 120
 _KNOWN_STRATEGIES = {"cash", "trend", "always-long", "always-short"}
 
 
@@ -159,6 +163,24 @@ def _snapshot(state, mark, now):
     }
 
 
+def _price_curve(conn):
+    """Bounded, chronological closing mark observations; never extrapolate ticks."""
+    rows = conn.execute(
+        "SELECT stamp,mark FROM futures_bars ORDER BY stamp DESC LIMIT ?", (_PRICE_BARS,)
+    )
+    curve = []
+    for row in rows:
+        mark = json.loads(row["mark"])
+        if not isinstance(mark, list) or len(mark) != 5:
+            raise ValueError("invalid stored mark")
+        opened, high, low, close = (_number("mark OHLC", value) for value in mark[:4])
+        if not (0 < low <= min(opened, close) <= max(opened, close) <= high):
+            raise ValueError("invalid mark OHLC")
+        curve.append({"timestamp": _stamp(row["stamp"]).isoformat(), "price": close,
+                      "open": opened, "high": high, "low": low})
+    return curve[::-1]
+
+
 def read_futures_snapshot(db_path, *, now=None):
     """Read one committed SQLite snapshot, without altering or creating a ledger.
 
@@ -174,13 +196,11 @@ def read_futures_snapshot(db_path, *, now=None):
         conn.execute("PRAGMA query_only=ON")
         with _tx(conn, write=False):
             state = _status(conn)
-            last = conn.execute("SELECT stamp,mark FROM futures_bars ORDER BY stamp DESC LIMIT 1").fetchone()
-            if last is None or last["stamp"] != state["last_timestamp"]:
+            prices = _price_curve(conn)
+            if not prices or _stamp(prices[-1]["timestamp"]) != _stamp(state["last_timestamp"]):
                 raise ValueError("futures ledger has no consistent final mark")
-            mark = json.loads(last["mark"])
-            if not isinstance(mark, list) or len(mark) != 5:
-                raise ValueError("invalid stored mark")
-            return _snapshot(state, mark[3], now if now is not None else datetime.now(timezone.utc))
+            snapshot = _snapshot(state, prices[-1]["price"], now if now is not None else datetime.now(timezone.utc))
+            return {**snapshot, "price_curve": prices}
 
 
 def create_futures_server(db_path, *, host="127.0.0.1", port=0):
@@ -193,6 +213,7 @@ def create_futures_server(db_path, *, host="127.0.0.1", port=0):
     document = files("tradebot").joinpath("resources", "futures_dashboard.html").read_bytes()
     document = document.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     policy = _policy(document)
+    art = load_brand_art()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "PaperLab"
@@ -227,6 +248,17 @@ def create_futures_server(db_path, *, host="127.0.0.1", port=0):
                 return self._write(403, "text/plain; charset=utf-8", b"Local access only.")
             if self.path == "/":
                 return self._write(200, "text/html; charset=utf-8", document)
+            if self.path in art:
+                data, mime = art[self.path]
+                return self._write(200, mime, data)
+            if self.path == CATALOG_PATH or self.path.startswith(CATALOG_PATH + "/"):
+                try:
+                    research = research_payload(self.path)
+                    if research is not None:
+                        payload = json.dumps(research, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+                        return self._write(200, "application/json; charset=utf-8", payload)
+                except ValueError:
+                    return self._write(503, "application/json", b'{"error":"research archive unavailable"}')
             if self.path != "/api/result":
                 return self._write(404, "text/plain; charset=utf-8", b"Not found.")
             try:

@@ -1,0 +1,539 @@
+{
+  "mode": "paper-exploratory-exit-policy",
+  "money": "simulated",
+  "exchange_orders": false,
+  "protocol": {
+    "version": "tradebot.exit-policy-exploration.v1",
+    "entry": {
+      "strategy": "trend",
+      "fast": 8,
+      "slow": 24
+    },
+    "warmup_bars": 30,
+    "atr_bars": 14,
+    "atr_estimator": "arithmetic_true_range",
+    "max_bars": 5000,
+    "config": {
+      "initial_cash": 10000.0,
+      "leverage": 1.0,
+      "allocation": 0.1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "maintenance_margin": 0.005,
+      "max_drawdown": 0.1
+    },
+    "cost_multipliers": [
+      1,
+      2
+    ],
+    "policies": [
+      {
+        "name": "signal-only",
+        "stop_atr": null,
+        "target_atr": null,
+        "trail_atr": null,
+        "max_bars": null
+      },
+      {
+        "name": "atr-small-target",
+        "stop_atr": 1.5,
+        "target_atr": 1.0,
+        "trail_atr": null,
+        "max_bars": null
+      },
+      {
+        "name": "atr-balanced-time",
+        "stop_atr": 1.5,
+        "target_atr": 1.5,
+        "trail_atr": null,
+        "max_bars": 24
+      },
+      {
+        "name": "atr-trailing-time",
+        "stop_atr": 2.0,
+        "target_atr": null,
+        "trail_atr": 2.0,
+        "max_bars": 24
+      }
+    ],
+    "min_closed_trades": 30,
+    "wilson_level": 0.95,
+    "bootstrap": {
+      "block_length": 5,
+      "resamples": 1000,
+      "seed": 20261228,
+      "percentiles": [
+        0.025,
+        0.975
+      ]
+    },
+    "execution": "observed-lag-strict-next-open",
+    "observation_lag_seconds": 0,
+    "same_bar_stop_and_target": "stop-precedes-target; market exit at eligible future open",
+    "trailing": "previously completed bars only; update after trigger",
+    "rearm": "raw trend must change/neutralize after managed exit",
+    "terminal": "costed settlement at fixed data boundary"
+  },
+  "protocol_sha256": "c3369d77c68096ef5058626b4e69d10dfd8ef19055cdd43ad47306e06dd50f32",
+  "market": {
+    "symbol": "BTCUSDT",
+    "declared_venue": "binance-usdm",
+    "interval": "1h",
+    "bars": 2400,
+    "evaluation_bars": 2370,
+    "first_bar_open": "2026-09-19T07:00:00+00:00",
+    "last_bar_open": "2026-12-28T06:00:00+00:00",
+    "dataset_sha256": "309de060cab3086c1e1bf5c430f5d4a35fdabe2e826d14414f93ef4b20d264d4",
+    "funding_events_supplied": 300
+  },
+  "inference": {
+    "status": "exploratory_only",
+    "previously_inspected_or_unverified": true,
+    "independent_holdout": false,
+    "selection_allowed": false,
+    "actual_trading_authorized": false
+  },
+  "cases": [
+    {
+      "policy": "signal-only",
+      "cost_multiplier": 1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "final_equity": 10113.914961619614,
+      "net_return": 0.011391496161961445,
+      "max_sampled_drawdown": 0.04110502248409957,
+      "fees": 113.48277551884054,
+      "funding_net": 1.046136511004583,
+      "funding_events_applied": 296,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 35,
+      "losses": 80,
+      "break_even": 0,
+      "win_rate": 0.30434782608695654,
+      "mean_net_pnl": 0.9905648836487276,
+      "mean_net_entry_notional_return": 0.0010369294395554873,
+      "profit_factor": 1.1327118890237196,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 972.2778593042543,
+      "gross_net_losses": 858.3628976846506,
+      "bar_exposure_fraction": 0.9995780590717299,
+      "executed_turnover_over_initial_equity": 22.696555103768098,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "signal": 114,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {},
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.22770412356628206,
+        0.39364014091388394
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.21739130434782608,
+          0.391304347826087
+        ],
+        "mean_net_pnl": [
+          -4.365117559589029,
+          7.698949592214881
+        ]
+      }
+    },
+    {
+      "policy": "signal-only",
+      "cost_multiplier": 2,
+      "fee_bps": 10.0,
+      "slippage_bps": 10.0,
+      "final_equity": 9884.770788514365,
+      "net_return": -0.01152292114856357,
+      "max_sampled_drawdown": 0.057573462894051186,
+      "fees": 224.29710127080017,
+      "funding_net": 1.0365652883525323,
+      "funding_events_applied": 296,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 29,
+      "losses": 86,
+      "break_even": 0,
+      "win_rate": 0.25217391304347825,
+      "mean_net_pnl": -1.0019931433534448,
+      "mean_net_entry_notional_return": -0.0009572745879742146,
+      "profit_factor": 0.8860893921850155,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 896.3465644315829,
+      "gross_net_losses": 1011.5757759172291,
+      "bar_exposure_fraction": 0.9995780590717299,
+      "executed_turnover_over_initial_equity": 22.429710127080007,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "signal": 114,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {},
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.1816993621365581,
+        0.33867003953831876
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.17391304347826086,
+          0.33065217391304325
+        ],
+        "mean_net_pnl": [
+          -6.283989640108438,
+          5.60296581497502
+        ]
+      }
+    },
+    {
+      "policy": "atr-small-target",
+      "cost_multiplier": 1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "final_equity": 9790.939118207632,
+      "net_return": -0.02090608817923678,
+      "max_sampled_drawdown": 0.029931349742185205,
+      "fees": 113.2694969352004,
+      "funding_net": -0.3394995156748457,
+      "funding_events_applied": 81,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 48,
+      "losses": 67,
+      "break_even": 0,
+      "win_rate": 0.41739130434782606,
+      "mean_net_pnl": -1.817920711237881,
+      "mean_net_entry_notional_return": -0.0018326306793672647,
+      "profit_factor": 0.6202550945093535,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 341.4689048343814,
+      "gross_net_losses": 550.5297866267377,
+      "bar_exposure_fraction": 0.27974683544303797,
+      "executed_turnover_over_initial_equity": 22.65389938704008,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "atr_stop": 37,
+        "atr_target": 56,
+        "signal": 21,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {
+        "atr_stop": 37,
+        "atr_target": 57
+      },
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.3313620672042584,
+        0.5087610666873672
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.33043478260869563,
+          0.5217391304347826
+        ],
+        "mean_net_pnl": [
+          -4.072662108737747,
+          0.5106242758890792
+        ]
+      }
+    },
+    {
+      "policy": "atr-small-target",
+      "cost_multiplier": 2,
+      "fee_bps": 10.0,
+      "slippage_bps": 10.0,
+      "final_equity": 9582.898596370718,
+      "net_return": -0.041710140362928194,
+      "max_sampled_drawdown": 0.0473344851874539,
+      "fees": 224.0008063468928,
+      "funding_net": -0.5633571372160765,
+      "funding_events_applied": 80,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 34,
+      "losses": 81,
+      "break_even": 0,
+      "win_rate": 0.2956521739130435,
+      "mean_net_pnl": -3.626968727211118,
+      "mean_net_entry_notional_return": -0.003702692517439575,
+      "profit_factor": 0.38842658400136443,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 264.91222338260764,
+      "gross_net_losses": 682.0136270118862,
+      "bar_exposure_fraction": 0.2776371308016878,
+      "executed_turnover_over_initial_equity": 22.400080634689274,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "atr_stop": 41,
+        "atr_target": 53,
+        "signal": 20,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {
+        "atr_stop": 41,
+        "atr_target": 53
+      },
+      "ambiguous_both_hit_triggers": 1,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.21994782436975094,
+        0.38456729630953357
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.20869565217391303,
+          0.4
+        ],
+        "mean_net_pnl": [
+          -5.720355419937259,
+          -1.448148054086185
+        ]
+      }
+    },
+    {
+      "policy": "atr-balanced-time",
+      "cost_multiplier": 1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "final_equity": 9738.870252367922,
+      "net_return": -0.02611297476320773,
+      "max_sampled_drawdown": 0.032542538318790865,
+      "fees": 112.81217913550108,
+      "funding_net": -0.41902158983833504,
+      "funding_events_applied": 99,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 46,
+      "losses": 69,
+      "break_even": 0,
+      "win_rate": 0.4,
+      "mean_net_pnl": -2.2706934576703035,
+      "mean_net_entry_notional_return": -0.002294701969395376,
+      "profit_factor": 0.5942363293105664,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 382.42157668534094,
+      "gross_net_losses": 643.5513243174258,
+      "bar_exposure_fraction": 0.3409282700421941,
+      "executed_turnover_over_initial_equity": 22.56243582710022,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "atr_stop": 44,
+        "signal": 25,
+        "atr_target": 45,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {
+        "atr_stop": 44,
+        "atr_target": 45
+      },
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.315094666722255,
+        0.4913701795676077
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.3130434782608696,
+          0.5043478260869565
+        ],
+        "mean_net_pnl": [
+          -4.570710860747472,
+          0.07013067598858681
+        ]
+      }
+    },
+    {
+      "policy": "atr-balanced-time",
+      "cost_multiplier": 2,
+      "fee_bps": 10.0,
+      "slippage_bps": 10.0,
+      "final_equity": 9506.580056810493,
+      "net_return": -0.0493419943189507,
+      "max_sampled_drawdown": 0.052869749168713315,
+      "fees": 222.84616410096152,
+      "funding_net": -0.2993151353784847,
+      "funding_events_applied": 101,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 34,
+      "losses": 81,
+      "break_even": 0,
+      "win_rate": 0.2956521739130435,
+      "mean_net_pnl": -4.290608201647918,
+      "mean_net_entry_notional_return": -0.004396334671114905,
+      "profit_factor": 0.3931095923268181,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 319.6097849969717,
+      "gross_net_losses": 813.0297281864822,
+      "bar_exposure_fraction": 0.3527426160337553,
+      "executed_turnover_over_initial_equity": 22.28461641009614,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "atr_stop": 50,
+        "signal": 25,
+        "atr_target": 38,
+        "time_stop": 1,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {
+        "atr_stop": 50,
+        "atr_target": 38,
+        "time_stop": 1
+      },
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.21994782436975094,
+        0.38456729630953357
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.21739130434782608,
+          0.3826086956521739
+        ],
+        "mean_net_pnl": [
+          -6.477173440122177,
+          -2.158105199278137
+        ]
+      }
+    },
+    {
+      "policy": "atr-trailing-time",
+      "cost_multiplier": 1,
+      "fee_bps": 5.0,
+      "slippage_bps": 5.0,
+      "final_equity": 9921.240694940414,
+      "net_return": -0.007875930505958584,
+      "max_sampled_drawdown": 0.025987509813912586,
+      "fees": 113.5351353074263,
+      "funding_net": -0.41043643255413403,
+      "funding_events_applied": 153,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 43,
+      "losses": 72,
+      "break_even": 0,
+      "win_rate": 0.3739130434782609,
+      "mean_net_pnl": -0.6848635222573114,
+      "mean_net_entry_notional_return": -0.0006768880243268549,
+      "profit_factor": 0.8811520579391863,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 583.9303780254571,
+      "gross_net_losses": 662.6896830850479,
+      "bar_exposure_fraction": 0.5189873417721519,
+      "executed_turnover_over_initial_equity": 22.707027061485277,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "atr_stop": 77,
+        "signal": 27,
+        "time_stop": 10,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {
+        "atr_stop": 77,
+        "time_stop": 10
+      },
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.29090380155349155,
+        0.4650736133337266
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.2782608695652174,
+          0.46956521739130436
+        ],
+        "mean_net_pnl": [
+          -3.4298963831324034,
+          2.1486082228126118
+        ]
+      }
+    },
+    {
+      "policy": "atr-trailing-time",
+      "cost_multiplier": 2,
+      "fee_bps": 10.0,
+      "slippage_bps": 10.0,
+      "final_equity": 9685.68711350089,
+      "net_return": -0.03143128864991107,
+      "max_sampled_drawdown": 0.04521948600380383,
+      "fees": 224.2059741112004,
+      "funding_net": -0.3437076389852256,
+      "funding_events_applied": 150,
+      "liquidations": 0,
+      "halt_reason": null,
+      "closed_trades": 115,
+      "wins": 35,
+      "losses": 80,
+      "break_even": 0,
+      "win_rate": 0.30434782608695654,
+      "mean_net_pnl": -2.7331555347749856,
+      "mean_net_entry_notional_return": -0.002768419851058661,
+      "profit_factor": 0.6124179095949083,
+      "profit_factor_status": "observed_losses",
+      "gross_net_winnings": 496.6453447509607,
+      "gross_net_losses": 810.958231250084,
+      "bar_exposure_fraction": 0.5088607594936709,
+      "executed_turnover_over_initial_equity": 22.420597411120042,
+      "liquidation_mark_notional": 0.0,
+      "realized_exit_reasons": {
+        "atr_stop": 79,
+        "signal": 26,
+        "time_stop": 9,
+        "terminal": 1
+      },
+      "scheduled_managed_triggers": {
+        "atr_stop": 79,
+        "time_stop": 9
+      },
+      "ambiguous_both_hit_triggers": 0,
+      "zero_atr_decisions": 0,
+      "sample_status": "exploratory_sample_only",
+      "wilson_95_iid_illustration": [
+        0.22770412356628206,
+        0.39364014091388394
+      ],
+      "block_bootstrap_95_conditional": {
+        "win_rate": [
+          0.21717391304347827,
+          0.4
+        ],
+        "mean_net_pnl": [
+          -5.3834699574835465,
+          0.1313947005966002
+        ]
+      }
+    }
+  ],
+  "limitations": [
+    "All configurations reported; no best candidate is selected.",
+    "Nominal Wilson intervals assume independent wins; trades are not IID.",
+    "Fixed-block bootstrap quantifies conditional in-sample uncertainty only.",
+    "Input metadata cannot authenticate the origin; synthetic tests are not evidence.",
+    "Adverse next-open fills/funding/maintenance are modeled, not venue execution.",
+    "No historical result guarantees win rate, profit, or limits losses."
+  ],
+  "input_file_sha256": "2dc37da7262951d9e03c0a1da6ecd6da3cb6555aecc80c23ac8dbdbef7cc0a93"
+}

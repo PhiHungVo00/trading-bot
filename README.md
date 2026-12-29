@@ -1,5 +1,7 @@
 # Trading Bot · phòng thực hành giao dịch mô phỏng
 
+**Windows · Android · Web:** [Mở Paper Lab, ghép nối và điều khiển bot mô phỏng](docs/PAPER_LAB_APPS.md).
+
 Chế độ spot một tài sản dùng để **kiểm thử chiến lược, giao dịch bằng vốn ảo và xem kết quả**. Không cần API key. Không có chức năng gửi lệnh tiền thật hoặc nạp/rút. Spot không vay hay bán khống. Đây là công cụ nghiên cứu, không phải lời khuyên đầu tư.
 
 **Futures:** chạy `python -m tradebot futures demo` để thử long/short bằng vốn ảo, hoặc xem [hướng dẫn kiểm định futures ngoài mẫu](docs/FUTURES.md) và [kết nối sàn demo](docs/DEMO_EXCHANGE.md). Có thể [theo dõi dữ liệu đang chạy bằng vốn ảo](docs/FUTURES_WATCH.md); mặc định đứng ngoài. [Điều khiển nhiều sổ mô phỏng từ một máy](docs/PAPER_SUPERVISOR.md). Không có bảo đảm lợi nhuận.
