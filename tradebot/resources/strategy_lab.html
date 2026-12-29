@@ -247,6 +247,23 @@ summary { min-height: 44px; padding: 11px 0; font-size: 13px; font-weight: 700; 
   html { scroll-padding-bottom: calc(138px + env(safe-area-inset-bottom)) }
   html body.paper-app-mounted:has(#localNav) > main { padding-bottom: calc(142px + env(safe-area-inset-bottom)) }
 }
+.scenarios[open] { padding-bottom: 16px }
+.scenario-actions, .scenario-views { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 }
+.scenario-actions .run { width: auto }
+.scenario-views button[aria-pressed="true"] { background: var(--wash); border-color: var(--accent-text) }
+.scenario-card { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-wrap: anywhere }
+.scenario-results { display: grid; gap: 10px }
+@media (min-width: 761px) {
+  .scenario-results.compare { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+.scenario-card dl { margin: 8px 0 }
+.scenario-card dt { color: var(--muted); font-size: 13px }
+.scenario-card dd { margin: 0 0 5px; font-variant-numeric: tabular-nums }
+.scenario-card details { border-top: 1px solid var(--line) }
+.scenario-card summary { color: var(--accent-text) }
+.scenario-card h4 { margin: 0 0 6px }
+.scenario-actions button[aria-disabled='true'] { opacity: .55; cursor: default }
+#scenarioViews[hidden] { display: none }
 </style>
 </head>
 <body><header><div class="brand">Vua Cờ Bạc <small>Phòng thử chiến lược · Paper Lab</small></div><div class="headerActions"><span class="badge">MÔ PHỎNG · KHÔNG LỆNH THẬT</span><button type="button" id="lang" class="langBtn" aria-label="Switch language">EN</button></div></header>
@@ -277,17 +294,104 @@ summary { min-height: 44px; padding: 11px 0; font-size: 13px; font-weight: 700; 
 <div class="panel"><h2>Kết quả từng chiến lược</h2><p class="muted">Giữ đúng thứ tự đã chọn, không xếp hạng hay tự kích hoạt.</p><div class="grid" id="cards"></div></div>
 <div class="panel"><h2>Dữ liệu và giới hạn</h2><p>Phí và funding tính trong mô hình. Số lệnh ít không chứng minh tỷ lệ thắng ổn định. Giai đoạn lịch sử không bảo đảm lợi nhuận tương lai, ngay cả khi toàn bộ lệnh đóng có lãi.</p><p id="identity" class="hash"></p><button type="button" id="download" class="subtle">Tải kết quả JSON</button></div>
 </div></section></div>
+<details class="panel research scenarios" id="scenarios" hidden>
+  <summary>Thử kịch bản</summary>
+  <label for="scenarioChoice">Chọn kịch bản giả lập</label>
+  <select id="scenarioChoice" disabled>
+    <option value="maker_queue_v1">Xếp hàng chờ khớp</option>
+    <option value="spot_triangle_v1">Đổi qua ba cặp spot</option>
+  </select>
+  <div class="scenario-actions">
+    <button type="button" class="run" id="scenarioRun" aria-describedby="scenarioSynthetic" aria-disabled="true">Chạy kịch bản</button>
+    <span class="pill" id="scenarioSynthetic">Dữ liệu giả lập · Không đặt lệnh</span>
+  </div>
+  <p id="scenarioStatus" role="status" aria-atomic="true"></p>
+  <section id="scenarioExample" aria-labelledby="scenarioHeading" hidden>
+    <h3 id="scenarioHeading">Kết quả ví dụ giả lập</h3>
+    <p id="scenarioContext"></p>
+    <div id="scenarioViews" class="scenario-views" role="group" aria-label="Giả định hàng chờ" hidden>
+      <button type="button" class="subtle" data-scenario-view="base" aria-pressed="true" aria-controls="scenarioResult">Cơ sở</button>
+      <button type="button" class="subtle" data-scenario-view="cost_stress" aria-pressed="false" aria-controls="scenarioResult">Phí cao hơn</button>
+      <button type="button" class="subtle" data-scenario-view="queue_stress" aria-pressed="false" aria-controls="scenarioResult">Hàng chờ dài hơn</button>
+    </div>
+    <div id="scenarioResult" class="scenario-results"></div>
+    <p id="scenarioVerdict"></p>
+    <a href="#research" id="scenarioResearch">Xem hồ sơ nghiên cứu thị trường</a>
+  </section>
+</details>
 <p class="foot">Không dùng tài khoản sàn, không lấy dữ liệu mới, không lưu lệnh hay thông tin xác thực. Tệp dữ liệu riêng phải được nạp khi chủ máy khởi động.</p></main>
 <nav id="localNav" aria-label="Các bước Strategy Lab"><button type="button" id="navSetup" class="navActive" aria-current="step">Thiết lập</button><button type="button" id="navResults" disabled>Kết quả</button></nav>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), colors=['#7654a6','#286c92','#9a5725','#97517e'], darkColors=['#ceacf3','#91d0ed','#ffc18b','#f4add9'];
 const TEXT={"Kiểm tra độ nhạy Futures": "Futures sensitivity", "Soát độ nhạy tham số, đòn bẩy và chi phí trên hai mẫu BTC chồng lấn.": "Screens parameter, leverage and cost sensitivity on two overlapping BTC samples.", "Đánh giá lịch sử BTC và ETH năm 2026": "2026 BTC and ETH historical evaluation", "Đánh giá cố định chọn giữ tiền mặt. Cả hai thị trường không có lệnh và tỷ lệ thắng không xác định.": "The frozen evaluation selected cash. Both markets had zero trades and undefined win rates.", "Quy tắc thoát lệnh cố định": "Fixed exit policies", "Lưu các trường hợp BTC cùng chuẩn đối chiếu và mẫu 4 giờ ít lệnh.": "Archives BTC cases, including the benchmark and small four-hour samples.", "Bộ lọc vào lệnh theo động lượng và chi phí": "Momentum and cost entry filters", "Các ứng viên không vượt qua sàng lọc phát triển theo bộ tiêu chí cố định.": "Candidates failed the frozen development screen.", "Tỷ lệ thắng, lãi lỗ và chi phí": "Win rate, payoff and costs", "Lưu kết quả sàng lọc chi phí đã bị chặn, kèm chuẩn đối chiếu và trường hợp giữ tiền mặt.": "Archives blocked cost screens with benchmark and cash controls.", "Tín hiệu chọn lọc và bỏ qua": "Selective confidence and abstention", "Các quy tắc chọn lọc bỏ qua lệnh ở các tập kiểm thử.": "The selective rules abstained on the test folds.", "Sàng lọc chế độ thị trường và tổ hợp": "Market regime and ensemble screen", "Các trường hợp chỉ có một lệnh không đủ mẫu và độ bao phủ để vượt qua sàng lọc.": "Single-trade cases failed the sample and coverage requirements.", "Điều kiện 90% và kiểm toán lịch sử": "90% gate and historical audit", "Lưu kiểm toán lịch sử và quy trình đánh giá triển vọng.": "Archives the historical audit and prospective evaluation protocol.", "Điều kiện xét duyệt": "Eligibility criteria", "lệnh đóng ngoài kỳ tất toán": "nonterminal closes", "tỷ lệ thắng ở cả hai mức chi phí": "wins at both cost levels", "độ bao phủ nến có vị thế": "bar exposure coverage", "sụt giảm vốn": "drawdown", "kỳ vọng ròng và tổng lợi nhuận dương ở cả hai mức chi phí": "positive net expectancy and total return at both cost levels", "không thanh lý hoặc dừng rủi ro": "no liquidations or risk halts", "cần đánh giá độc lập": "independent review required", "tín hiệu đủ điều kiện được chọn": "eligible signals accepted", "tỷ lệ thắng không xác định": "win rate undefined","Nghiên cứu 90%": "90% research", "Đang đọc danh mục nghiên cứu…": "Loading research catalog…", "Danh mục nghiên cứu chưa khả dụng trên máy chủ này.": "The research catalog is unavailable on this host.", "Chưa có ứng viên được phê duyệt.": "No candidate has been approved.", "Chưa đạt mục tiêu nghiên cứu": "Research target not achieved", "Hồ sơ bị chặn trong kiểm toán": "Audit cases blocked", "Chưa có dữ liệu triển vọng đủ điều kiện trong kho lưu trữ.": "No eligible prospective data is available in the archive.", "Nghiên cứu mô phỏng, chỉ đọc.": "Read-only paper research.", "Quy trình xét duyệt": "Review protocol", "Ngưỡng nghiên cứu": "Research thresholds", "Báo cáo lưu trữ": "Archived reports", "Chọn báo cáo": "Choose a report", "Đang đọc báo cáo…": "Loading report…", "Không đọc được báo cáo trên máy chủ này.": "Unable to read the report on this host.", "Chẩn đoán lịch sử": "Historical diagnostic", "Chọn giữ tiền mặt": "Selected cash", "Không chọn ứng viên": "No candidate selected", "Không đạt sàng lọc": "Failed screening", "Bị chặn trong kiểm toán lịch sử": "Blocked in historical audit", "Tài liệu nguồn": "Source documentation", "Quy trình của báo cáo": "Report protocol", "Phiên bản nguồn": "Source revision", "Tệp bằng chứng": "Evidence files", "Tải báo cáo JSON": "Download JSON report","Phòng thử chiến lược · Paper Lab":"Paper Strategy Lab","MÔ PHỎNG · KHÔNG LỆNH THẬT":"SIMULATION · NO REAL ORDERS","So sánh chiến lược":"Compare strategies","Thử cùng dữ liệu và cùng vốn ảo. Kết quả lịch sử, không phải tín hiệu giao dịch tương lai.":"Use the same data and virtual capital. Historical results, not future trading signals.","CHẠY THỬ NHANH":"QUICK PAPER REPLAY","Thiết lập mô phỏng":"Simulation setup","Mặc định":"Reset defaults","1. Dữ liệu & thị trường":"1. Data & market","Đang tải dữ liệu cục bộ…":"Loading local data…","2. Quy tắc muốn so sánh":"2. Strategies to compare","Tham số chiến lược & làm nóng":"Strategy parameters & warmup","Số nến làm nóng (tự tính nếu trống)":"Warmup candles (automatic if blank)","Tự tính":"Automatic","Chạy thử ngay":"Run quick replay","3. Vốn & rủi ro":"3. Capital & risk","Chi phí & ký quỹ nâng cao":"Advanced costs & margin","5 bps = 0,05%. Phí và trượt giá tính mỗi bên.":"5 bps = 0.05%. Fees and slippage apply on each side.","Chạy so sánh":"Run comparison","Chọn một hoặc nhiều chiến lược.":"Select one or more strategies.","Kết quả mô phỏng":"Simulation results","Chưa chạy so sánh":"No comparison yet","Chọn dữ liệu và chiến lược, sau đó bấm “Chạy mô phỏng”.":"Choose data and strategies, then run a paper replay.","Đường vốn":"Equity curve","So sánh đường vốn giả lập":"Compare simulated equity curves","Điểm hiển thị lấy mẫu; số liệu bên dưới tính trên toàn bộ nến. Vị thế còn mở được định giá cuối kỳ.":"Chart points are sampled; metrics use all candles. Open positions are marked at the end.","Kết quả từng chiến lược":"Results by strategy","Giữ đúng thứ tự đã chọn, không xếp hạng hay tự kích hoạt.":"In selection order; no ranking or automatic activation.","Dữ liệu và giới hạn":"Data & limitations","Phí và funding tính trong mô hình. Số lệnh ít không chứng minh tỷ lệ thắng ổn định. Giai đoạn lịch sử không bảo đảm lợi nhuận tương lai, ngay cả khi toàn bộ lệnh đóng có lãi.":"Fees and funding are included in the model. Few trades cannot establish a stable win rate. Historical results do not guarantee future profits, even when every closed trade is profitable.","Tải kết quả JSON":"Download JSON results","Không dùng tài khoản sàn, không lấy dữ liệu mới, không lưu lệnh hay thông tin xác thực. Tệp dữ liệu riêng phải được nạp khi chủ máy khởi động.":"No exchange account, new market fetch, order storage or credentials. The host must load private data files at startup.","Các bước Strategy Lab":"Strategy Lab steps","Thiết lập":"Setup","Kết quả":"Results","Mua và giữ":"Buy and hold","Giao cắt SMA":"SMA crossover","Hồi quy RSI":"RSI mean reversion","Theo xu hướng SMA":"SMA trend","Luôn Long":"Always long","Luôn Short":"Always short","Giữ tiền mặt":"Hold cash","SMA nhanh":"Fast SMA","SMA chậm":"Slow SMA","Chu kỳ RSI":"RSI period","Quá bán":"Oversold","Quá mua":"Overbought","Vốn ảo":"Virtual capital","Phân bổ (%)":"Allocation (%)","Phí mỗi bên (bps)":"Fee per side (bps)","Trượt giá (bps)":"Slippage (bps)","Giá trị tối thiểu":"Minimum notional","Đòn bẩy (x)":"Leverage (x)","Ký quỹ duy trì (%)":"Maintenance margin (%)","Ngưỡng giảm vốn (%)":"Drawdown threshold (%)","Dữ liệu mẫu · không phải giá thật.":"Synthetic sample · not actual prices.","File chưa xác thực nguồn.":"User-supplied file; source unverified.","nến":"candles","vốn ảo":"virtual capital","phân bổ":"allocation","ngưỡng giảm vốn":"drawdown threshold","Không bảo đảm giới hạn lỗ.":"Loss limits are not guaranteed.","Đòn bẩy 1–10x. Ngưỡng giảm vốn không bảo đảm chặn lỗ; tăng đòn bẩy có thể thanh lý.":"Leverage 1–10x. Drawdown thresholds cannot guarantee a loss limit; higher leverage can cause liquidation.","Spot không bán khống hoặc đòn bẩy. Vốn và phân bổ đều là tiền ảo.":"Spot has no short selling or leverage. Capital and allocation are simulated.","DỮ LIỆU GIẢ":"SYNTHETIC DATA","FILE CỤC BỘ":"LOCAL FILE","Vốn cuối":"Final equity","Sụt giảm tối đa":"Maximum drawdown","Lệnh thắng / đóng":"Wins / closed trades","Tỷ lệ thắng":"Win rate","Thanh lý":"Liquidation","Dừng rủi ro":"Risk halt","Giảm vốn":"Drawdown","Chi tiết phí, funding, vị thế":"Fees, funding and position details","Phí":"Fees","Funding ròng":"Net funding","Vị thế còn mở":"Open position","Có":"Yes","Không":"No","Mẫu ít hơn 30 lệnh đã đóng.":"Fewer than 30 closed trades in the sample.","Chỉ mô tả lịch sử, chưa kiểm định độc lập.":"Descriptive history, not independent validation.","SHA-256 dữ liệu:":"Data SHA-256:","Cấu hình đã đổi; chạy lại để xem kết quả.":"Settings changed; run again to see results.","Đang chạy mô phỏng…":"Running paper replay…","Chọn ít nhất một chiến lược.":"Select at least one strategy.","Không chạy được. Kiểm tra vốn, đòn bẩy, ngưỡng và số nến làm nóng.":"Replay could not run. Check capital, leverage, risk limits and warmup.","Hoàn thành. Đây là kết quả mô phỏng.":"Done. These are simulated results.","Đã đặt lại tham số mặc định mô phỏng.":"Paper settings reset to defaults.","Mẫu giả lập":"Synthetic sample","Không đọc được danh sách dữ liệu.":"Unable to load the dataset catalog."};
+Object.assign(TEXT, {
+ 'Thử kịch bản': 'Try a scenario',
+ 'Chọn kịch bản giả lập': 'Choose a synthetic scenario',
+ 'Xếp hàng chờ khớp': 'Wait in the fill queue',
+ 'Đổi qua ba cặp spot': 'Convert through three spot pairs',
+ 'Chạy kịch bản': 'Run scenario',
+ 'Dữ liệu giả lập · Không đặt lệnh': 'Synthetic data · No orders placed',
+ 'Kết quả ví dụ giả lập': 'Synthetic example results',
+ 'Giả định hàng chờ': 'Queue assumptions',
+ 'Cơ sở': 'Base case',
+ 'Phí cao hơn': 'Higher fees',
+ 'Hàng chờ dài hơn': 'Longer queue',
+ 'Xem hồ sơ nghiên cứu thị trường': 'View market research records',
+ 'Đang kiểm tra kịch bản…': 'Checking scenarios…',
+ 'Kịch bản này chưa khả dụng.': 'This scenario is unavailable.',
+ 'Máy chủ chưa có dữ liệu mẫu hoặc bộ tính phù hợp.': 'The host is missing compatible sample data or an engine.',
+ 'Đang tính kịch bản giả lập…': 'Running the synthetic scenario…',
+ 'Có kết quả ví dụ giả lập.': 'Synthetic example results are ready.',
+ 'Máy chủ đang chạy một mô phỏng. Hãy thử lại.': 'The host is running a simulation. Try again.',
+ 'Không đọc được kết quả kịch bản. Hãy thử lại.': 'Unable to read the scenario result. Try again.',
+ 'Đã mất kết nối với máy chủ.': 'Connection to the host was lost.',
+ 'Phiên ghép đôi đã kết thúc.': 'The paired session ended.',
+ 'Không khớp': 'No fill',
+ 'Đã khớp hết trong mô phỏng': 'Fully filled in the simulation',
+ 'Đã hủy trong mô phỏng': 'Cancelled in the simulation',
+ 'Đã hủy khi giá vượt qua mức đặt': 'Cancelled when the quote crossed the order',
+ 'Bị từ chối do giá vượt qua mức đặt': 'Rejected because the quote crossed the order',
+ 'Bị từ chối vì giá đặt nằm ngoài giá tốt nhất': 'Rejected because the order was off the best quote',
+ 'Đang chờ kích hoạt trong mô phỏng': 'Awaiting activation in the simulation',
+ 'Còn chờ khớp trong mô phỏng': 'Still resting in the simulation',
+ 'Trạng thái cuối': 'Final status',
+ 'Đã khớp giả định': 'Assumed filled quantity',
+ 'Chưa khớp': 'Unfilled quantity',
+ 'Lãi/lỗ ròng đang định giá': 'Marked net P&L',
+ 'Vị thế còn mở được định giá theo giả định của ví dụ.': 'The open position is marked under the example’s assumptions.',
+ 'đơn vị tiền định giá': 'quote units',
+ 'Chưa có số liệu': 'Unavailable',
+ 'Vốn ban đầu': 'Starting capital',
+ 'Phí cao hơn và giá bất lợi': 'Higher fees and worse prices',
+ 'Hoàn thành có điều kiện': 'Conditional completion',
+ 'Bị chặn': 'Blocked',
+ 'Chênh lệch có điều kiện': 'Conditional difference',
+ 'Tài sản còn cầm': 'Remaining assets',
+ 'Không có số dư': 'No balances',
+ 'Chặng': 'Leg',
+ 'Chặng bị chặn': 'Blocked leg',
+ 'Kiểm tra sổ giá trước khi đổi': 'Quote checks before conversion',
+ 'Tài sản còn cầm nếu dừng trước khi khớp': 'Assets held if stopped before a fill',
+ 'Tài sản còn cầm nếu chỉ khớp một phần': 'Assets held if only partially filled',
+ 'Đã đi qua theo giả định': 'Conditionally completed',
+ 'Chưa đi qua': 'Not reached',
+ 'Giờ báo giá không hợp lệ.': 'The quote timestamps are invalid.',
+ 'Các sổ giá không đồng bộ.': 'The quote books are out of sync.',
+ 'Giá mua bằng hoặc vượt giá bán.': 'The bid meets or exceeds the ask.',
+ 'Báo giá đã quá hạn tại thời điểm khớp giả định.': 'The quote is stale at the assumed fill time.',
+ 'Giá sau điều chỉnh phải lớn hơn 0.': 'The stressed price is nonpositive.',
+ 'Khối lượng dưới bước hoặc giá trị tối thiểu.': 'The size falls below the step or minimum notional.',
+ 'Không đủ thanh khoản theo giả định.': 'There is insufficient depth under the assumptions.',
+ 'Chênh lệch dương theo các giả định đã nêu.': 'Positive difference under the stated assumptions.',
+ 'Không còn lãi khi tăng phí và làm xấu giá.': 'The positive difference disappears with higher fees and worse prices.',
+ 'Ít nhất một trường hợp bị chặn hoặc có chênh lệch không dương.': 'At least one case is blocked or has a nonpositive difference.'
+});
 const REVERSE=Object.fromEntries(Object.entries(TEXT).map(([v,e])=>[e,v]));
 let language='vi';try{document.documentElement.classList.toggle('dark',localStorage.getItem('paper-look')==='dark');if(localStorage.getItem('paperlab.ui.language')==='en')language='en'}catch{}
 const tr=text=>{if(typeof text!=='string')return text;return language==='en'?(TEXT[text]||text):(REVERSE[text]||text)};
 function translateTree(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(['SCRIPT','STYLE'].includes(node.parentElement?.tagName))continue;const raw=node.nodeValue,trim=raw.trim();if(trim){const translated=tr(trim);if(translated!==trim)node.nodeValue=raw.replace(trim,translated)}}for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const attr of ['aria-label','placeholder'])if(e.hasAttribute(attr))e.setAttribute(attr,tr(e.getAttribute(attr)))}
-function displayLanguage(next){language=next==='en'?'en':'vi';document.documentElement.lang=language;try{localStorage.setItem('paperlab.ui.language',language)}catch{};translateTree();$('lang').textContent=language==='en'?'VI':'EN';$('lang').setAttribute('aria-label',language==='en'?'Switch to Vietnamese':'Chuyển sang tiếng Anh');if(catalog){const d=selected();if(d){localizeDataset(d);quickSummary();for(const opt of $('dataset').options){const item=catalog.datasets.find(x=>x.id===opt.value);if(item)opt.textContent=optionLabel(item)} }}if(researchCatalog)renderResearch();if(last){const wasResult=document.body.classList.contains('resultMode');show(last,false);mobileView(wasResult)}}
+function displayLanguage(next){language=next==='en'?'en':'vi';document.documentElement.lang=language;try{localStorage.setItem('paperlab.ui.language',language)}catch{};translateTree();for(const amount of document.querySelectorAll('[data-scenario-decimal]'))writeScenarioAmount(amount);$('lang').textContent=language==='en'?'VI':'EN';$('lang').setAttribute('aria-label',language==='en'?'Switch to Vietnamese':'Chuyển sang tiếng Anh');if(catalog){const d=selected();if(d){localizeDataset(d);quickSummary();for(const opt of $('dataset').options){const item=catalog.datasets.find(x=>x.id===opt.value);if(item)opt.textContent=optionLabel(item)} }}if(researchCatalog)renderResearch();if(last){const wasResult=document.body.classList.contains('resultMode');show(last,false);mobileView(wasResult)}}
 $('lang').addEventListener('click',()=>displayLanguage(language==='en'?'vi':'en'));
 window.addEventListener('storage',e=>{if(e.key==='paperlab.ui.language')displayLanguage(e.newValue)});
 const names={'buy-and-hold':'Mua và giữ','sma':'Giao cắt SMA','rsi':'Hồi quy RSI','trend':'Theo xu hướng SMA','always-long':'Luôn Long','always-short':'Luôn Short','cash':'Giữ tiền mặt'};
@@ -554,7 +658,399 @@ function downloadJSON(data,name){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-mobileView(false);displayLanguage(language);
+const scenarioListPath = '/lab/scenarios';
+const scenarioRunPath = '/lab/scenarios/run';
+const scenarioPanel = $('scenarios');
+const scenarioChoice = $('scenarioChoice');
+const scenarioRunButton = $('scenarioRun');
+const makerViews = {
+ base: 'Cơ sở', cost_stress: 'Phí cao hơn', queue_stress: 'Hàng chờ dài hơn'
+};
+const makerStatuses = {
+ pending: 'Đang chờ kích hoạt trong mô phỏng',
+ resting: 'Còn chờ khớp trong mô phỏng',
+ filled: 'Đã khớp hết trong mô phỏng',
+ cancelled: 'Đã hủy trong mô phỏng',
+ cancelled_quote_cross: 'Đã hủy khi giá vượt qua mức đặt',
+ rejected_cross: 'Bị từ chối do giá vượt qua mức đặt',
+ rejected_off_touch: 'Bị từ chối vì giá đặt nằm ngoài giá tốt nhất'
+};
+const trianglePreflight = new Set(['future_or_impossible_timestamp', 'unsynchronized', 'locked_or_crossed_book']);
+const triangleReasons = {
+ future_or_impossible_timestamp: 'Giờ báo giá không hợp lệ.',
+ unsynchronized: 'Các sổ giá không đồng bộ.',
+ locked_or_crossed_book: 'Giá mua bằng hoặc vượt giá bán.',
+ stale_at_assumed_fill: 'Báo giá đã quá hạn tại thời điểm khớp giả định.',
+ nonpositive_stressed_price: 'Giá sau điều chỉnh phải lớn hơn 0.',
+ below_step_or_min_notional: 'Khối lượng dưới bước hoặc giá trị tối thiểu.',
+ insufficient_haircut_depth: 'Không đủ thanh khoản theo giả định.'
+};
+let scenarioAvailability = new Map();
+let scenarioRequest = null;
+let scenarioReport = null;
+let makerView = 'base';
+const pairedScenarioSession = () => {
+ if (document.body.hidden || !navigator.onLine) return '';
+ try { return sessionStorage.getItem('paper-session') || ''; }
+ catch { return ''; }
+};
+
+function scenarioStatus(message) {
+ $('scenarioStatus').textContent = tr(message);
+}
+
+function syncScenarioControls() {
+ const usable = Boolean(pairedScenarioSession());
+ const entry = scenarioAvailability.get(scenarioChoice.value);
+ scenarioChoice.disabled = Boolean(scenarioRequest) || !usable || !scenarioAvailability.size;
+ scenarioRunButton.setAttribute('aria-disabled', String(Boolean(scenarioRequest) || !usable || entry?.available !== true));
+}
+
+function clearScenarioResult() {
+ scenarioReport = null;
+ $('scenarioExample').hidden = true;
+ $('scenarioViews').hidden = true;
+ $('scenarioContext').replaceChildren();
+ $('scenarioResult').replaceChildren();
+ $('scenarioVerdict').replaceChildren();
+}
+
+function resetScenarios(message = '') {
+ const request = scenarioRequest;
+ scenarioRequest = null;
+ request?.abort();
+ scenarioAvailability.clear();
+ clearScenarioResult();
+ scenarioStatus(message);
+ syncScenarioControls();
+}
+
+function describeScenarioChoice() {
+ const entry = scenarioAvailability.get(scenarioChoice.value);
+ const reason = entry?.reason === 'scenario-unavailable'
+  ? 'Máy chủ chưa có dữ liệu mẫu hoặc bộ tính phù hợp.'
+  : 'Kịch bản này chưa khả dụng.';
+ scenarioStatus(entry?.available ? '' : reason);
+}
+
+async function requestScenario(path, id, quiet = false) {
+ const session = pairedScenarioSession();
+ if (!session) {
+  resetScenarios(navigator.onLine ? 'Phiên ghép đôi đã kết thúc.' : 'Đã mất kết nối với máy chủ.');
+  return;
+ }
+ if (scenarioRequest) return;
+ const controller = new AbortController();
+ scenarioRequest = controller;
+ const timeout = setTimeout(() => controller.abort(), 6500);
+ const options = {cache: 'no-store', credentials: 'omit', signal: controller.signal};
+ const fail = 'Không đọc được kết quả kịch bản. Hãy thử lại.';
+ if (id) {
+  options.method = 'POST';
+  options.headers = {'Content-Type': 'application/json'};
+  options.body = JSON.stringify({schema: 'paper.lab.scenario-run.v1', id});
+  clearScenarioResult();
+  scenarioStatus('Đang tính kịch bản giả lập…');
+ } else if (!quiet) {
+  scenarioStatus('Đang kiểm tra kịch bản…');
+ }
+ syncScenarioControls();
+ try {
+  const response = await fetch(path, options);
+  if (scenarioRequest !== controller) return;
+  if ([401, 403, 404, 503].includes(response.status)) {
+   resetScenarios(response.status === 401 ? 'Phiên ghép đôi đã kết thúc.' : 'Kịch bản này chưa khả dụng.');
+   return;
+  }
+  if (id && response.status === 429) {
+   scenarioStatus('Máy chủ đang chạy một mô phỏng. Hãy thử lại.');
+   return;
+  }
+  if (!response.ok) throw Error();
+  const data = await response.json();
+  if (scenarioRequest !== controller) return;
+  if (session !== pairedScenarioSession()) {
+   resetScenarios('Phiên ghép đôi đã kết thúc.');
+   return;
+  }
+  if (id) {
+   if (!validScenarioResult(data, id)) throw Error();
+   scenarioReport = data;
+   makerView = 'base';
+   paintScenario();
+   scenarioStatus('Có kết quả ví dụ giả lập.');
+  } else {
+   if (data?.schema !== 'paper.lab.scenarios.v1' || !Array.isArray(data.scenarios)) throw Error();
+   scenarioAvailability = new Map([...scenarioChoice.options].map(option => {
+    const matches = data.scenarios.filter(entry => entry?.id === option.value);
+    return [option.value, matches.length === 1 ? matches[0] : null];
+   }));
+   if (!quiet && scenarioAvailability.get(scenarioChoice.value)?.available !== true) {
+    const available = [...scenarioAvailability].find(([, entry]) => entry?.available === true);
+    if (available) scenarioChoice.value = available[0];
+   }
+   if (scenarioAvailability.get(scenarioChoice.value)?.available !== true) clearScenarioResult();
+   if (!quiet || !scenarioReport) describeScenarioChoice();
+  }
+ } catch {
+  if (scenarioRequest === controller) {
+   if (!id || !pairedScenarioSession()) {
+    resetScenarios(pairedScenarioSession() ? 'Kịch bản này chưa khả dụng.' : 'Phiên ghép đôi đã kết thúc.');
+   } else {
+    scenarioStatus(fail);
+   }
+  }
+ } finally {
+  clearTimeout(timeout);
+  if (scenarioRequest === controller) {
+   scenarioRequest = null;
+   syncScenarioControls();
+  }
+ }
+}
+
+const decimalString = value => typeof value === 'string' && /^[+-]?\d+(?:\.\d+)?$/.test(value);
+const optionalDecimal = value => value == null || decimalString(value);
+const decimalZero = value => typeof value === 'string' && /^[+-]?0+(?:\.0+)?$/.test(value);
+const assetCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,19}$/.test(value);
+const scenarioObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const wallet = value => scenarioObject(value) && Object.entries(value).every(([asset, amount]) =>
+ assetCode(asset) && decimalString(amount));
+
+function validTriangleCase(candidate, route) {
+ if (!scenarioObject(candidate) || !Array.isArray(candidate.steps) || !Array.isArray(candidate.interruptions)
+     || candidate.steps.length > 3 || candidate.steps.length !== candidate.interruptions.length
+     || !wallet(candidate.conditional_balances)) return false;
+ if (candidate.state === 'blocked') {
+  const expectedLeg = trianglePreflight.has(candidate.reason) ? null : candidate.steps.length + 1;
+  if (!Object.hasOwn(triangleReasons, candidate.reason) || candidate.conditional_net_start != null
+      || candidate.steps.length === 3 || candidate.blocked_leg !== expectedLeg
+      || (expectedLeg === null && candidate.steps.length !== 0)) return false;
+ } else if (candidate.state !== 'conditional_completion' || candidate.reason != null || candidate.blocked_leg !== null || candidate.steps.length !== 3
+            || !optionalDecimal(candidate.conditional_net_start)) return false;
+ return candidate.steps.every((step, i) => {
+  const stop = candidate.interruptions[i];
+  return step?.leg === i + 1 && step.from === route[i] && step.to === route[i + 1]
+   && stop?.leg === step.leg && wallet(stop.no_fill_stop) && wallet(stop.partial_stop);
+ });
+}
+
+function validScenarioResult(report, id) {
+ if (report?.schema !== 'paper.lab.scenario-result.v1' || report.id !== id || report.evidence !== 'synthetic'
+     || typeof report.fixtureSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(report.fixtureSha256)
+     || report.winRate !== null || report.actualFills !== 0 || !scenarioObject(report.result)) return false;
+ const result = report.result;
+ if (id === 'maker_queue_v1') {
+  return Object.keys(result).length === 3 && Object.keys(makerViews).every(view => {
+   const item = result[view];
+   return scenarioObject(item) && item.quote_unit === 'synthetic_quote' && Object.hasOwn(makerStatuses, item.status)
+    && optionalDecimal(item.filled_quantity) && optionalDecimal(item.unfilled_quantity)
+    && optionalDecimal(item.marked_net_pnl);
+  });
+ }
+ return Array.isArray(result.route) && result.route.length === 4 && result.route.every(assetCode)
+  && new Set(result.route).size === 3 && result.start_asset === result.route[0] && result.start_asset === result.route[3]
+  && decimalString(result.start_amount)
+  && validTriangleCase(result.nominal, result.route) && validTriangleCase(result.adverse, result.route)
+  && ['positive_under_stated_assumptions_only', 'not_feasible_or_not_positive'].includes(result.verdict);
+}
+
+function formatScenarioDecimal(value, showPlus) {
+ const [integer, fraction] = value.split('.');
+ const sign = integer.startsWith('-') ? '−' : integer.startsWith('+') || showPlus && !decimalZero(value) ? '+' : '';
+ const digits = integer.replace(/^[+-]/, '');
+ const locale = language === 'en' ? 'en-US' : 'vi-VN';
+ const grouped = new Intl.NumberFormat(locale).format(BigInt(digits));
+ return sign + grouped + (fraction === undefined ? '' : (language === 'en' ? '.' : ',') + fraction);
+}
+
+function scenarioAmount(value, unit = '', showPlus = false) {
+ if (!decimalString(value)) return el('span', 'Chưa có số liệu');
+ const span = el('span');
+ span.dataset.scenarioDecimal = value;
+ span.dataset.scenarioUnit = unit;
+ if (showPlus) span.dataset.scenarioPlus = '';
+ writeScenarioAmount(span);
+ return span;
+}
+
+function writeScenarioAmount(span) {
+ const {scenarioDecimal, scenarioUnit} = span.dataset;
+ span.textContent = formatScenarioDecimal(scenarioDecimal, Object.hasOwn(span.dataset, 'scenarioPlus'))
+  + (scenarioUnit ? ' ' + tr(scenarioUnit) : '');
+}
+
+function scenarioFact(list, caption, value) {
+ const detail = el('dd');
+ detail.append(value);
+ list.append(el('dt', caption), detail);
+}
+
+function scenarioCard(title) {
+ const card = el('article');
+ card.className = 'scenario-card';
+ card.append(el('h4', title));
+ return card;
+}
+
+function paintMaker(result) {
+ const item = result[makerView];
+ const card = scenarioCard(makerViews[makerView]);
+ const facts = el('dl');
+ if (decimalZero(item.filled_quantity)) card.append(el('p', 'Không khớp'));
+ scenarioFact(facts, 'Trạng thái cuối', el('span', makerStatuses[item.status]));
+ scenarioFact(facts, 'Đã khớp giả định', scenarioAmount(item.filled_quantity));
+ scenarioFact(facts, 'Chưa khớp', scenarioAmount(item.unfilled_quantity));
+ scenarioFact(facts, 'Lãi/lỗ ròng đang định giá', scenarioAmount(item.marked_net_pnl, 'đơn vị tiền định giá'));
+ card.append(facts);
+ $('scenarioContext').replaceChildren(el('span', 'Vị thế còn mở được định giá theo giả định của ví dụ.'));
+ $('scenarioResult').replaceChildren(card);
+}
+
+function walletAmounts(balances) {
+ const items = Object.entries(balances);
+ if (!items.length) return el('span', 'Không có số dư');
+ const values = el('span');
+ items.forEach(([asset, amount], i) => {
+  if (i) values.append(' · ');
+  values.append(scenarioAmount(amount, asset));
+ });
+ return values;
+}
+
+function scenarioLeg(i, route) {
+ const label = el('span');
+ label.append(el('span', 'Chặng'), ' ' + (i + 1) + ' · ' + route[i] + ' → ' + route[i + 1]);
+ return label;
+}
+
+function paintTriangleCase(title, entry, result) {
+ const card = scenarioCard(title);
+ const facts = el('dl');
+ const blocked = entry.state === 'blocked';
+ scenarioFact(facts, 'Trạng thái cuối', el('span', blocked ? 'Bị chặn' : 'Hoàn thành có điều kiện'));
+ if (blocked) {
+  const preflight = entry.blocked_leg === null;
+  scenarioFact(facts, preflight ? 'Kiểm tra sổ giá trước khi đổi' : 'Chặng bị chặn', el('span', triangleReasons[entry.reason]));
+ } else {
+  scenarioFact(facts, 'Chênh lệch có điều kiện', scenarioAmount(entry.conditional_net_start, result.start_asset, true));
+ }
+ scenarioFact(facts, 'Tài sản còn cầm', walletAmounts(entry.conditional_balances));
+ card.append(facts);
+ for (let i = 0; i < 3; i++) {
+  const details = el('details');
+  const summary = el('summary');
+  const stop = entry.interruptions[i];
+  const reached = entry.steps[i] !== undefined;
+  const attempted = entry.blocked_leg === i + 1;
+  summary.append(scenarioLeg(i, result.route), ' · ', el('span', reached ? 'Đã đi qua theo giả định' : attempted ? 'Bị chặn' : 'Chưa đi qua'));
+  details.append(summary);
+  if (stop) {
+   const amounts = el('dl');
+   scenarioFact(amounts, 'Tài sản còn cầm nếu dừng trước khi khớp', walletAmounts(stop.no_fill_stop));
+   scenarioFact(amounts, 'Tài sản còn cầm nếu chỉ khớp một phần', walletAmounts(stop.partial_stop));
+   details.append(amounts);
+  } else {
+   details.append(el('p', attempted ? triangleReasons[entry.reason] : 'Chưa đi qua'));
+  }
+  card.append(details);
+ }
+ return card;
+}
+
+function paintScenario() {
+ const {id, result} = scenarioReport;
+ const maker = id === 'maker_queue_v1';
+ $('scenarioViews').hidden = !maker;
+ $('scenarioResult').classList.toggle('compare', !maker);
+ if (maker) {
+  for (const button of $('scenarioViews').querySelectorAll('button')) {
+   button.setAttribute('aria-pressed', String(button.dataset.scenarioView === makerView));
+  }
+  paintMaker(result);
+ } else {
+  $('scenarioContext').replaceChildren(el('span', 'Vốn ban đầu'), ' · ', scenarioAmount(result.start_amount, result.start_asset),
+   el('br'), result.route.join(' → '));
+  $('scenarioResult').replaceChildren(
+   paintTriangleCase('Cơ sở', result.nominal, result),
+   paintTriangleCase('Phí cao hơn và giá bất lợi', result.adverse, result)
+  );
+  const nominal = result.nominal.conditional_net_start;
+  const adverse = result.adverse.conditional_net_start;
+  const losesEdge = decimalString(nominal) && !nominal.startsWith('-') && !decimalZero(nominal)
+   && decimalString(adverse) && (adverse.startsWith('-') || decimalZero(adverse));
+  $('scenarioVerdict').textContent = tr(result.verdict === 'positive_under_stated_assumptions_only'
+   ? 'Chênh lệch dương theo các giả định đã nêu.'
+   : losesEdge ? 'Không còn lãi khi tăng phí và làm xấu giá.'
+    : 'Ít nhất một trường hợp bị chặn hoặc có chênh lệch không dương.');
+ }
+ $('scenarioExample').hidden = false;
+}
+
+function initScenarios() {
+ // The Control mount remaps these exact relative URLs and attaches its bearer.
+ if (typeof pairedRoutes === 'undefined' || !Object.hasOwn(pairedRoutes, scenarioListPath)
+     || !Object.hasOwn(pairedRoutes, scenarioRunPath) || !pairedScenarioSession()) return;
+ scenarioPanel.hidden = false;
+ scenarioPanel.addEventListener('toggle', () => {
+  resetScenarios();
+  if (scenarioPanel.open) requestScenario(scenarioListPath);
+ });
+ scenarioChoice.addEventListener('change', () => {
+  clearScenarioResult();
+  describeScenarioChoice();
+  syncScenarioControls();
+ });
+ scenarioRunButton.addEventListener('click', () => {
+  if (scenarioRunButton.getAttribute('aria-disabled') === 'false'
+      && scenarioAvailability.get(scenarioChoice.value)?.available === true) {
+   requestScenario(scenarioRunPath, scenarioChoice.value);
+  }
+ });
+ for (const button of $('scenarioViews').querySelectorAll('button')) {
+  button.addEventListener('click', () => {
+   if (!pairedScenarioSession()) {
+    resetScenarios('Phiên ghép đôi đã kết thúc.');
+    return;
+   }
+   if (scenarioReport?.id !== 'maker_queue_v1') return;
+   makerView = button.dataset.scenarioView;
+   paintScenario();
+  });
+ }
+ $('scenarioResearch').addEventListener('click', event => {
+  event.preventDefault();
+  const research = $('research');
+  research.open = true;
+  const summary = research.querySelector('summary');
+  summary.focus({preventScroll: true});
+  summary.scrollIntoView({block: 'start'});
+ });
+ const revoke = () => resetScenarios('Phiên ghép đôi đã kết thúc.');
+ new MutationObserver(() => { if (document.body.hidden) revoke(); })
+  .observe(document.body, {attributes: true, attributeFilter: ['hidden']});
+ window.addEventListener('storage', event => {
+  if (event.storageArea === sessionStorage && (event.key === 'paper-session' || event.key === null)) revoke();
+ });
+ window.addEventListener('offline', () => resetScenarios('Đã mất kết nối với máy chủ.'));
+ window.addEventListener('online', () => { if (scenarioPanel.open) requestScenario(scenarioListPath); });
+ window.addEventListener('pagehide', () => resetScenarios());
+ window.addEventListener('pageshow', event => {
+  if (event.persisted && scenarioPanel.open) requestScenario(scenarioListPath);
+ });
+ document.addEventListener('visibilitychange', () => {
+  if (document.hidden) resetScenarios();
+  else if (scenarioPanel.open) requestScenario(scenarioListPath);
+ });
+ setInterval(() => {
+  if (!document.hidden && scenarioPanel.open && scenarioReport) {
+   if (pairedScenarioSession()) requestScenario(scenarioListPath, undefined, true);
+   else revoke();
+  }
+ }, 15000);
+}
+
+mobileView(false);displayLanguage(language);initScenarios();
 $('download').addEventListener('click',()=>{if(last)downloadJSON(last,'paper-strategy-lab.json')});
 fetch('/lab/catalog').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
  catalog=data;for(const d of data.datasets){const opt=el('option',optionLabel(d));opt.value=d.id;$('dataset').append(opt)}$('dataset').value='synthetic-futures';setup();$('run').disabled=false;$('quickRun').disabled=false;$('dataset').addEventListener('change',setup);
