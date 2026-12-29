@@ -71,7 +71,7 @@ def run_fixture(directory, leverage=2):
         cfg = FuturesConfig(initial_cash=1000, leverage=leverage, allocation=.1,
                             fee_bps=cost, slippage_bps=cost, max_drawdown=.2)
         for stop in range(2, len(prices) + 1):
-            report = run_futures_paper(dataset(prices, stop, funding=funding, mark_prices=mark_prices), target, db,
+            run_futures_paper(dataset(prices, stop, funding=funding, mark_prices=mark_prices), target, db,
                                        config=cfg, strategy_id="fixture-script-v1",
                                        as_of=START + (stop + .1) * HOUR, require_overlap=True,
                                        synthetic_contract=contract())
