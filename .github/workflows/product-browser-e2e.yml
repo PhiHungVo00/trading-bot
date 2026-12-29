@@ -24,6 +24,7 @@ on:
       - "apps/**"
       - "scripts/acceptance/acceptance.py"
       - "scripts/acceptance/suong_mai.py"
+      - "scripts/acceptance/offline_workbench.py"
       - ".github/workflows/product-browser-e2e.yml"
 
 permissions:
@@ -124,7 +125,7 @@ jobs:
             --junitxml "$RUNNER_TEMP/e2e-evidence/baseline.xml" || base_status=$?
           product_status=0
           export SUONG_MAI_EVIDENCE="$RUNNER_TEMP/e2e-evidence"
-          python -m pytest -q scripts/acceptance/acceptance.py scripts/acceptance/suong_mai.py \
+          python -m pytest -q scripts/acceptance/acceptance.py scripts/acceptance/suong_mai.py scripts/acceptance/offline_workbench.py \
             --wheel "${candidate[0]}" --axe "$RUNNER_TEMP/acceptance-axe.min.js" \
             --junitxml "$RUNNER_TEMP/e2e-evidence/candidate.xml" || product_status=$?
           test "$base_status" -eq 0 && test "$product_status" -eq 0
