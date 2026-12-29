@@ -195,9 +195,12 @@ def run():
                 tap(seek(r"chạy kịch bản|run scenario",klass="android.widget.Button",action=True))
                 seek(r"[−-]8[,.]985")
                 shot(target.with_name("android-workbench-maker.png"))
-                tap(seek(r"phí cao hơn|higher fees",klass="android.widget.Button",action=True))
+                # aria-pressed causes WebView to expose case buttons as toggles.
+                # Match the exact accessible name; the changed result below, not
+                # a platform-specific widget class, proves the tap took effect.
+                tap(seek(r"^\s*(?:phí cao hơn|higher fees)\s*$",action=True))
                 seek(r"[−-]9[,.]075")
-                tap(seek(r"hàng chờ dài hơn|longer queue",klass="android.widget.Button",action=True))
+                tap(seek(r"^\s*(?:hàng chờ dài hơn|longer queue)\s*$",action=True))
                 seek(r"^\s*(?:không khớp|no fill)\s*$")
                 tap(seek(r"xếp hàng chờ khớp|wait in the fill queue",action=True))
                 tap(node(r"đổi qua ba cặp spot|three spot pairs"))
