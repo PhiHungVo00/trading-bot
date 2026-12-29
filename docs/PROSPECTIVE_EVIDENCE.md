@@ -49,7 +49,8 @@ cannot satisfy this futures gate.
      > private/registration.json
    ```
 
-   The gate plan ID binds the plan, protocol and engine hashes. The separate
+   The bridge checks the canonical protocol hash from #62. The gate plan ID
+   binds the plan, protocol and engine hashes. The separate
    custody registration hash binds the gate receipt, source/custodian,
    acquisition deadline policy, coverage window including 30 warmup bars,
    and actual local registration time. Both registrations must precede the

@@ -30,7 +30,13 @@ def frozen(**changes):
             "start": stamp(START), "end": stamp(END), "initial_cash": 10000.0,
             "allocation": .1, "fee_bps": 5.0, "slippage_bps": 5.0, **changes}
     engine = "e" * 64
-    protocol = {"schema": "paper-winrate90-v1", "warmup_bars": 30}
+    protocol = json.loads(
+        '''{"allowlisted_strategies": ["sma-8-24", 
+        "trend-8", 
+        "trend-20", 
+        "reversal-5"], "automatic_activation": false, "cost_multipliers": [1, 2], "fee_and_slippage_bps_minimum_each_side": 5, "forced_terminal_close_included": true, "leverage": 1, "liquidations_allowed": 0, "max_entry_allocation": 0.1, "max_sampled_drawdown": 0.1, "max_sampled_gross_mark_equity_proxy": 0.2, "min_bar_exposure_coverage": 0.1, "min_nonterminal_closed_both_costs": 100, "minimum_days": 30, "moving_block_lengths": [5, 10], "moving_block_mean_p05_strictly_positive": true, "moving_block_repetitions": 1000, "moving_block_seed": 90, "moving_block_win_p05_floor": 0.8, "observed_target_both_costs": 0.9, "risk_halts_allowed": 0, "schema": "paper-winrate90-v1", 
+        "terminal_closes_excluded_from_minimum": true, "warmup_bars": 30, "wilson_one_sided_iid_reference": 0.95, "wilson_reference_floor": 0.85}'''
+    )
     return {"plan_id": digest({"plan": plan, "engine": engine, "protocol": protocol}),
             "registered_at": stamp(REGISTERED - STEP), "plan": plan, "protocol": protocol,
             "engine_sha256": engine, "status": "registered_not_evaluated",
@@ -151,3 +157,86 @@ def test_cli_rejects_duplicate_fields_and_runs_development(tmp_path):
     manifest.write_text('{"source_id":0,' + json.dumps(record)[1:], encoding="utf-8")
     result = subprocess.run(command, check=False, capture_output=True, text=True)
     assert result.returncode == 2 and "duplicate" in result.stderr and result.stdout == ""
+
+
+@pytest.mark.parametrize("case, error", [
+    ("activated", "unevaluated"), ("weak_protocol", "unevaluated"), ("wrong_plan_hash", "identity"),
+    ("bad_symbol", "market"), ("short_horizon", "horizon"), ("late", "precede"),
+    ("bad_policy", "freshness"), ("bad_reference", "custody reference"), ("bad_source", "unsupported source"),
+    ("bad_timestamp", "UTC timestamp"), ("bad_hash", "lowercase SHA-256"),
+])
+def test_invalid_registration(tmp_path, case, error):
+    freeze = frozen()
+    policy = {"custodian_id": "synthetic-custodian", "source_id": "synthetic", "max_acquisition_lag_hours": 72}
+    now = REGISTERED
+    if case == "activated":
+        freeze["automatic_activation"] = True
+    elif case == "weak_protocol":
+        freeze["protocol"]["observed_target_both_costs"] = .10
+        freeze["plan_id"] = digest({"plan": freeze["plan"], "engine": freeze["engine_sha256"],
+                                    "protocol": freeze["protocol"]})
+    elif case == "wrong_plan_hash":
+        freeze["plan_id"] = "a" * 64
+    elif case == "bad_symbol":
+        freeze = frozen(symbol="BTC/USD")
+    elif case == "short_horizon":
+        freeze = frozen(end=stamp(START + STEP))
+    elif case == "late":
+        now = WARMUP
+    elif case == "bad_policy":
+        policy["max_acquisition_lag_hours"] = True
+    elif case == "bad_reference":
+        policy["custodian_id"] = "invalid reference"
+    elif case == "bad_source":
+        policy["source_id"] = "kraken"
+    elif case == "bad_timestamp":
+        freeze["registered_at"] = "2099-02-01T00:00:00"
+    elif case == "bad_hash":
+        freeze["engine_sha256"] = "invalid"
+    with pytest.raises(ValueError, match=error):
+        evidence.register(tmp_path / "ledger.sqlite", freeze, policy, now=now)
+
+
+def test_development_refuses_reencoded_bytes_and_unclosed_coverage(tmp_path):
+    ledger, path = tmp_path / "book.sqlite", tmp_path / "fixture.json"
+    ds = dataset_file(path)
+    with pytest.raises(ValueError, match="coverage"):
+        evidence.development(ledger, custody(path, END - STEP), path, now=END)
+    evidence.development(ledger, custody(path), path, now=END)
+    path.write_text(json.dumps(json.loads(path.read_bytes()), indent=2), encoding="utf-8")
+    with pytest.raises(ValueError, match="already"):
+        evidence.development(ledger, custody(path), path, now=END)
+    assert ds.venue == "synthetic"
+
+
+def test_main_register_and_intake(tmp_path, monkeypatch, capsys):
+    ledger, path, manifest, freeze = (tmp_path / item for item in
+                                      ("book.sqlite", "fixture.json", "manifest.json", "freeze.json"))
+    def write_json(dest, obj):
+        dest.write_text(json.dumps(obj), encoding="utf-8")
+
+    dataset_file(path)
+    write_json(freeze, frozen())
+    write_json(manifest, {"source_id": "synthetic", "custodian_id": "synthetic-custodian",
+                          "max_acquisition_lag_hours": 72})
+    common = ["--ledger", str(ledger), "--manifest", str(manifest)]
+    monkeypatch.setattr(evidence, "_now", lambda _: REGISTERED)
+    assert evidence.main(["register", *common, "--gate-freeze", str(freeze)]) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    write_json(manifest, handoff(receipt, path))
+    monkeypatch.setattr(evidence, "_now", lambda _: END)
+    args = ["intake", *common, "--dataset", str(path)]
+    assert evidence.main([*args, "--ledger", str(tmp_path / "empty.sqlite")]) == 2
+    assert "unknown reservation" in capsys.readouterr().err
+    assert evidence.main(args) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "synthetic_fixture_only"
+
+
+def test_bad_cli_input_files(tmp_path, capsys):
+    ledger, path = tmp_path / "book.sqlite", tmp_path / "manifest.json"
+    command = ["development", "--ledger", str(ledger), "--manifest", str(path), "--dataset", str(path)]
+    for contents, error in [(None, "regular"), (b" " * 65537, "byte limit"), (b"NaN", "nonfinite")]:
+        if contents is not None:
+            path.write_bytes(contents)
+        assert evidence.main(command) == 2
+        assert error in capsys.readouterr().err

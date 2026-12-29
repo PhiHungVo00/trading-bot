@@ -26,6 +26,8 @@ _CUSTODY = ("source_id", "custodian_id", "source_record_ref", "access_record_ref
             "acquired_at", "raw_sha256")
 _ANCHOR = ("record_ref", "published_at", "registration_sha256")
 _SCHEMA = "paper.prospective-evidence.v1"
+# Canonical protocol from the reviewed #62 gate freeze CLI.
+_PROTOCOL_SHA256 = "bd3a55923114510a8b170c7d2ffadfad3937772a75fc1a7757dcee13e4173e55"
 _WARMUP = 30
 _MAX_DATASET = 48 * 1024 * 1024
 _METADATA = 64 * 1024
@@ -135,8 +137,7 @@ def _frozen_window(freeze, now):
     _fields(plan, _PLAN)
     if (freeze["status"] != "registered_not_evaluated" or freeze["automatic_activation"] is not False
             or type(plan["schema"]) is not int or plan["schema"] != 1
-            or not isinstance(protocol, dict) or protocol.get("schema") != "paper-winrate90-v1"
-            or protocol.get("warmup_bars") != _WARMUP):
+            or not isinstance(protocol, dict) or digest(protocol) != _PROTOCOL_SHA256):
         raise ValueError("expected an unevaluated v1 winrate90 freeze receipt")
     if freeze["plan_id"] != digest({"plan": plan, "engine": freeze["engine_sha256"], "protocol": protocol}):
         raise ValueError("gate plan identity mismatch")
@@ -285,7 +286,8 @@ def intake(ledger, manifest, path, *, now=None):
         if (dataset.symbol, dataset.interval, actual_start, actual_end) != (
                 plan["symbol"], plan["interval"], warmup, end):
             raise ValueError("require exact reserved coverage including warmup")
-        if not any(event.timestamp >= _stamp(plan["start"]) for event in dataset.funding):
+        observation_start = _stamp(plan["start"])
+        if not any(event.timestamp >= observation_start for event in dataset.funding):
             raise ValueError("settled funding in the observation window is required")
         with db:
             return _record(db, dataset, actual_start, actual_end, custody, now, registration=key, anchor=anchor)
