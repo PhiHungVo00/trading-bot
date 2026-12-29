@@ -14,3 +14,27 @@ Ghi trước quy tắc, không đổi engine, risk gate #62, Toobit hay giao di�
 - Synthetic fixture định trước: 1 trend mạnh biến động thấp có lời; 1 trend mạnh biến động cao thua; 1 tín hiệu yếu/thiếu; 1 trung tính thua; 1 thiếu depth; 1 stale; 1 trend mạnh sau drawdown; 1 đúng hướng nhưng chi phí thắng gross; và 1 trend trái chiều. So sánh fixed/adaptive, giữ tất cả kể cả kết quả xấu. Những kiểm thử thêm về gap, leverage cap, input dạng sai, stop phải chạy offline.
 
 Không dùng dữ liệu thị trường thật, không suy ra khả năng x10.000 vốn, không vượt qua gate #62. Cần hợp đồng, mark, lot, funding, điều kiện size thật, replay causal với đầy đủ dữ liệu và kiểm độc lập trước khi cân nhắc nghiên cứu thực tế. Tới lúc đó vẫn chỉ là paper.
+
+## Chạy thử và kết quả (29/12/2026)
+
+```sh
+python -m tradebot.adaptive_risk_study examples/adaptive_risk_synthetic.json
+python -m pytest -q tests/test_adaptive_risk_study.py
+```
+
+Cấu hình chỉ thuộc file giả lập. `max_leverage` là **trần**, không phải mức bắt buộc; 1–10×, còn `risk_bps`, `margin_bps`, `gross_bps`, `max_drawdown_bps`, `max_age_ms` đều có biên đã mô tả. Sổ thực tế và mọi cấu hình triển khai giữ nguyên. Phần số dưới không thể dùng cho đổi tiền hay suy lợi nhuận thực tế.
+
+Tất cả bốn phép phát lại cùng chín lượt đã định trước. Vốn 1.000.000 đơn vị giả lập. `closed` chỉ là kịch bản có giá trị kết toán tính toán, không phải lệnh thực. Lợi suất từ kết toán trước khi trừ phí/trượt và funding debit giả lập; drawdown theo mốc kết toán.
+
+| Chính sách | Phí/trượt | Số thắng/đóng | Lãi/lỗ ròng giả lập | Lợi suất | MDD sampled | Bỏ qua |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed ceiling 2× | 1× | 2/5 | +663 | +0,0663% | 0,43% | 4 |
+| Fixed ceiling 2× | 2× | 2/5 | −863 | −0,0863% | 0,46% | 4 |
+| Adaptive | 1× | 2/5 | +6.135 | +0,6135% | 0,23% | 4 |
+| Adaptive | 2× | 2/5 | +3.469 | +0,3469% | 0,25% | 4 |
+
+Lần trend thuận, biến động thấp ở ví dụ chọn trần 6× và giá trị mô hình 450.450 đơn vị; biến động tăng cao chọn **3× và 34.373**, regime trung tính **1× và 46.992**. Số tiền vẫn do envelope rủi ro và các giới hạn quyết định, không nhảy trực tiếp lên 6× danh nghĩa của cả tài khoản. Thắng 40% cho mọi dòng, hoàn toàn do fixture được dựng; không có bằng chứng tăng tỷ lệ thắng. [Chi tiết đủ mọi lượt, cả lỗ và abstain](research/adaptive-risk-synthetic-result.json).
+ 
+Ca phản chứng kiểm riêng: nếu tín hiệu mạnh biến động thấp thật ra sai hướng, adaptive lỗ **nhiều hơn** 2× cố định. Ca biến động vượt buffer trả kết quả không biết và dừng (không bịa giá thanh lý), ca drawdown vượt ngưỡng không được mở lại. Dữ liệu/đơn vị không rõ, quá hạn hoặc thiếu quan sát cũng trả đứng ngoài. Đây là test logic, không phải báo cáo đầu tư.
+
+**Kiểm:** 29 test offline trên cloud, gồm CLI process thật, malformed input, mất dữ liệu, causality, biên config, phí, drawdown, thanh khoản và phản chứng; coverage module kết hợp 99% làm tròn. Chưa xác nhận CI toàn repo hoặc chạy cùng sàn. Đầu vào chỉ cho phép schema synthetic, không có network/account/order logic. Không chỉnh model dựa trên fixture và không đưa vào hành vi mặc định. Vui lòng giữ nháp để review độc lập.
