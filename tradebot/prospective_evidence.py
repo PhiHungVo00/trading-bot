@@ -1,14 +1,14 @@
 """Offline custody records for the paper-only prospective 90% research gate."""
 
 import argparse
-from contextlib import closing
-from datetime import UTC, datetime, timedelta
-from hashlib import sha256
 import json
-from pathlib import Path
 import re
 import sqlite3
 import sys
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .candidate_gate import canonical, digest
