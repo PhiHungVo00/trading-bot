@@ -66,3 +66,5 @@ tham khảo có thời điểm, **không phải** tiền có thể rút hay lầ
 Giả lập spot không mô hình hóa độ ưu tiên hàng đợi, thiếu thanh khoản giữa các
 ảnh hoặc bước khối lượng cụ thể của sàn. Giao thức này không thay kiểm định
 ngoài mẫu và không tạo lệnh thử hay lệnh thật trên Toobit.
+
+**Ràng buộc nguồn:** `toobit-public-rest` chỉ nhận cặp `toobit/BTC-SWAP-USDT`. Cặp này phải khai báo `linear-perpetual` và `native-unknown`, kể cả khi nhập tay hoặc đổi tên nguồn. Khai báo sai bị từ chối trước khi tạo phiên; không tự sửa nhãn, không tính khớp lệnh. Dữ liệu tổng hợp phải ghi rõ là tổng hợp; tên nguồn hợp lệ không chứng minh bản ghi đến từ sàn. Sổ cũ không được sửa hay xác minh lại bằng thay đổi này.
