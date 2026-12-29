@@ -1,0 +1,222 @@
+{
+  "schema": "adaptive-risk-study/1",
+  "kind": "synthetic",
+  "config": {
+    "initial_cash": 1000000,
+    "risk_bps": 100,
+    "margin_bps": 1000,
+    "gross_bps": 5000,
+    "max_leverage": 6,
+    "max_drawdown_bps": 800,
+    "max_age_ms": 5000
+  },
+  "episodes": [
+    {
+      "observation": {
+        "event_ms": 9900,
+        "received_ms": 9990,
+        "decision_ms": 10000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 8500,
+        "volatility_bps": 50,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 20000,
+        "directional_return_bps": 120,
+        "adverse_excursion_bps": 70
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 109900,
+        "received_ms": 109990,
+        "decision_ms": 110000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 8500,
+        "volatility_bps": 1400,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 120000,
+        "directional_return_bps": -450,
+        "adverse_excursion_bps": 800
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 209900,
+        "received_ms": 209990,
+        "decision_ms": 210000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 5000,
+        "volatility_bps": 50,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 220000,
+        "directional_return_bps": 130,
+        "adverse_excursion_bps": 40
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 309900,
+        "received_ms": 309990,
+        "decision_ms": 310000,
+        "direction": 1,
+        "regime": "neutral",
+        "support_bps": 7000,
+        "volatility_bps": 200,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 320000,
+        "directional_return_bps": -120,
+        "adverse_excursion_bps": 170
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 409900,
+        "received_ms": 409990,
+        "decision_ms": 410000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 8500,
+        "volatility_bps": 50,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": null,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 420000,
+        "directional_return_bps": 500,
+        "adverse_excursion_bps": 50
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 1,
+        "received_ms": 509990,
+        "decision_ms": 510000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 8500,
+        "volatility_bps": 50,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 520000,
+        "directional_return_bps": 500,
+        "adverse_excursion_bps": 50
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 609900,
+        "received_ms": 609990,
+        "decision_ms": 610000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 8500,
+        "volatility_bps": 120,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 620000,
+        "directional_return_bps": 180,
+        "adverse_excursion_bps": 110
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 709900,
+        "received_ms": 709990,
+        "decision_ms": 710000,
+        "direction": 1,
+        "regime": "aligned",
+        "support_bps": 8500,
+        "volatility_bps": 90,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 720000,
+        "directional_return_bps": 15,
+        "adverse_excursion_bps": 70
+      }
+    },
+    {
+      "observation": {
+        "event_ms": 809900,
+        "received_ms": 809990,
+        "decision_ms": 810000,
+        "direction": 1,
+        "regime": "adverse",
+        "support_bps": 8500,
+        "volatility_bps": 50,
+        "depth_unit": "synthetic_quote_units",
+        "bid_depth_quote": 1000000,
+        "ask_depth_quote": 1000000,
+        "fee_bps": 5,
+        "slippage_bps": 5,
+        "funding_debit_bps": 2,
+        "maintenance_bps": 50
+      },
+      "settlement": {
+        "settled_ms": 820000,
+        "directional_return_bps": 300,
+        "adverse_excursion_bps": 70
+      }
+    }
+  ]
+}
