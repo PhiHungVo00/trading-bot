@@ -30,13 +30,33 @@ def frozen(**changes):
             "start": stamp(START), "end": stamp(END), "initial_cash": 10000.0,
             "allocation": .1, "fee_bps": 5.0, "slippage_bps": 5.0, **changes}
     engine = "e" * 64
-    protocol = json.loads(
-        '''{"allowlisted_strategies": ["sma-8-24", 
-        "trend-8", 
-        "trend-20", 
-        "reversal-5"], "automatic_activation": false, "cost_multipliers": [1, 2], "fee_and_slippage_bps_minimum_each_side": 5, "forced_terminal_close_included": true, "leverage": 1, "liquidations_allowed": 0, "max_entry_allocation": 0.1, "max_sampled_drawdown": 0.1, "max_sampled_gross_mark_equity_proxy": 0.2, "min_bar_exposure_coverage": 0.1, "min_nonterminal_closed_both_costs": 100, "minimum_days": 30, "moving_block_lengths": [5, 10], "moving_block_mean_p05_strictly_positive": true, "moving_block_repetitions": 1000, "moving_block_seed": 90, "moving_block_win_p05_floor": 0.8, "observed_target_both_costs": 0.9, "risk_halts_allowed": 0, "schema": "paper-winrate90-v1", 
-        "terminal_closes_excluded_from_minimum": true, "warmup_bars": 30, "wilson_one_sided_iid_reference": 0.95, "wilson_reference_floor": 0.85}'''
-    )
+    protocol = {
+        "allowlisted_strategies": ["sma-8-24","trend-8","trend-20","reversal-5"],
+        "automatic_activation": False,
+        "cost_multipliers": [1,2],
+        "fee_and_slippage_bps_minimum_each_side": 5,
+        "forced_terminal_close_included": True,
+        "leverage": 1,
+        "liquidations_allowed": 0,
+        "max_entry_allocation": 0.1,
+        "max_sampled_drawdown": 0.1,
+        "max_sampled_gross_mark_equity_proxy": 0.2,
+        "min_bar_exposure_coverage": 0.1,
+        "min_nonterminal_closed_both_costs": 100,
+        "minimum_days": 30,
+        "moving_block_lengths": [5,10],
+        "moving_block_mean_p05_strictly_positive": True,
+        "moving_block_repetitions": 1000,
+        "moving_block_seed": 90,
+        "moving_block_win_p05_floor": 0.8,
+        "observed_target_both_costs": 0.9,
+        "risk_halts_allowed": 0,
+        "schema": "paper-winrate90-v1",
+        "terminal_closes_excluded_from_minimum": True,
+        "warmup_bars": 30,
+        "wilson_one_sided_iid_reference": 0.95,
+        "wilson_reference_floor": 0.85,
+    }
     return {"plan_id": digest({"plan": plan, "engine": engine, "protocol": protocol}),
             "registered_at": stamp(REGISTERED - STEP), "plan": plan, "protocol": protocol,
             "engine_sha256": engine, "status": "registered_not_evaluated",
