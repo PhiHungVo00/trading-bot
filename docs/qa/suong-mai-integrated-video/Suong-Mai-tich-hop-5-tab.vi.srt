@@ -1,0 +1,56 @@
+1
+00:00:00,000 --> 00:00:04,200
+Đây là giao diện cũ đã được kiểm thử, trước khi đổi phong cách.
+
+2
+00:00:04,200 --> 00:00:11,800
+Bản tích hợp Sương Mai giữ đúng nhân vật anh chọn, nền kem và tím dịu. Mọi màn đều đang ở chế độ mô phỏng.
+
+3
+00:00:11,800 --> 00:00:17,900
+Ghép nối máy chạy bot xong, vào Cài đặt để chọn thị trường, chiến lược, khung nến và vốn ảo.
+
+4
+00:00:17,900 --> 00:00:24,400
+Bấm bắt đầu rồi tạm dừng. Đây là thao tác thực trên phiên mô phỏng, không gửi lệnh lên sàn.
+
+5
+00:00:24,400 --> 00:00:31,800
+Mở sổ thị trường để xem biểu đồ nến, đường vốn, lịch sử giao dịch. Đây là mẫu tổng hợp cũ, không phải giá hiện tại.
+
+6
+00:00:31,800 --> 00:00:39,800
+Rủi ro có mức sụt giảm, phí, số vị thế đóng và cảnh báo mẫu nhỏ. Không lấy kết quả này làm cam kết lợi nhuận.
+
+7
+00:00:39,800 --> 00:00:44,500
+Chọn dữ liệu tổng hợp và chiến lược giữ tiền mặt, rồi bấm chạy thử ngay.
+
+8
+00:00:44,500 --> 00:00:52,200
+Kết quả không có lệnh thì số lệnh bằng không, tỷ lệ thắng chưa xác định. Đó không phải tỷ lệ thắng một trăm phần trăm.
+
+9
+00:00:52,200 --> 00:00:57,400
+Mở danh mục nghiên cứu để xem trạng thái kiểm định, điều kiện và những báo cáo đã lưu.
+
+10
+00:00:57,400 --> 00:01:05,000
+Hiện chưa có ứng viên được phê duyệt. Chín mươi phần trăm là mục tiêu kiểm định, không phải lợi nhuận hay tỷ lệ thắng đã bảo đảm.
+
+11
+00:01:05,000 --> 00:01:12,000
+Trong Cài đặt, tự thu tin đang tắt. Bật thử để đọc nguồn mẫu cục bộ, rồi sang Tin tức xem nhãn mẫu kiểm thử.
+
+12
+00:01:12,000 --> 00:01:19,600
+Khi nguồn lỗi, ứng dụng giữ dữ liệu cũ và báo trạng thái rõ. Không có tin thật mới, cũng không có lệnh giao dịch.
+
+13
+00:01:19,600 --> 00:01:25,800
+Có thể tạm dừng cập nhật tin, đổi tiếng Việt sang tiếng Anh, bật nền tối rồi quay về nền sáng.
+
+14
+00:01:25,800 --> 00:01:34,600
+Trên máy tính, menu nằm bên trái và biểu đồ rộng hơn. Đây là bản tích hợp đang chờ duyệt, chưa phát hành.
+
