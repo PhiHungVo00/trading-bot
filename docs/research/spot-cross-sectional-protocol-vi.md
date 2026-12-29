@@ -43,6 +43,18 @@ Các con số dưới đây là **quy ước thử nghiệm bằng vốn ảo**,
 
 [Toobit mô tả API dữ liệu spot](https://api-docs.toobit.com/api/spot-market-data.html) tách với [dữ liệu USDT-M](https://api-docs.toobit.com/api/usdt-m-market-data.html); tài liệu liệt kê endpoint hiện hành không chứng minh có lịch sử cặp đã hủy niêm yết, quyền lưu/phát lại hay mô hình khớp của sàn demo. Xem thêm [đối chiếu nguồn #73](https://github.com/PhiHungVo00/trading-bot/pull/73). **Bước tiếp theo có giá trị nhất là trả lời bảng khả năng nguồn**, không phải thêm mười biến thể rồi chọn đường vốn đẹp nhất.
 
+### Phiếu khả năng nguồn: Toobit spot (chỉ đối chiếu tài liệu, chưa tải dữ liệu)
+
+| Mục | Bằng chứng chính thức và ý nghĩa cho phép thử |
+|---|---|
+| Rổ và bước lệnh | [Spot Market Data, Exchange Information](https://api-docs.toobit.com/api/spot-market-data.html#exchange-information) mô tả quy tắc và mã **hiện hành**. Không thấy cam kết về lịch sử mã đã hủy trong mục này; danh sách hôm nay không dùng để chọn rổ quá khứ. |
+| Khối lượng | Cũng trong tài liệu trên, nến có thời điểm **mở**, volume tài sản cơ sở và volume **đồng định giá** tách riêng; một trường đã ngừng dùng. Không coi trường ngừng dùng là thời điểm đóng. Giới hạn tài liệu ghi tối đa 1.000 nến/yêu cầu, không phải cam kết dữ liệu đủ sâu. |
+| Giá có thể khớp | Mục Order Book trả mức bid/ask kèm lượng và thời gian khớp của sàn; tham số ghi mã và độ sâu, không có thời điểm tra lại lịch sử. Cần ghi thời điểm nhận độc lập nếu sau này được phép thu; không giả lịch sử độ sâu từ nến. |
+| Chi phí | [FAQ phí spot](https://www.toobit.com/en-US/support/spot-trading-fees-faqs) và [thông báo chương trình phí](https://www.toobit.com/en-US/announcement/zero-fee-spot-trading-stays-on-toobit-into-2027) phân biệt cặp đủ điều kiện, nhóm Innovation và điều kiện áp dụng cho giao dịch qua API. Không đặt phí của mọi cặp hoặc mọi đường khớp bằng 0; phải có biểu phí hiệu lực đúng thời điểm hoặc ghi chưa xác định. |
+| Quyền | [Điều khoản dịch vụ, §16.1–16.3](https://www.toobit.com/en-US/support/terms-of-service) nêu hạn chế phân phối lại khi chưa được phép và giới hạn độ tin cậy dữ liệu. Vì vậy **không đưa dữ liệu thị trường thô lên Git**. Chỉ việc đọc tài liệu không xác nhận quyền thu/lưu có hệ thống hoặc công bố sản phẩm phái sinh. |
+
+**Kết luận cho nguồn này:** tài liệu giải thích được định dạng, nhưng chưa đủ cho kiểm định lịch sử ngoài mẫu hoặc một kho dữ liệu công khai. Cần xác minh riêng quyền lưu phục vụ nghiên cứu và tìm manifest mã theo thời điểm hoặc khóa lịch quan sát tương lai; nếu không đủ, chỉ dùng fixture tự tạo để thử quy trình.
+
 ## Căn cứ nghiên cứu (và giới hạn khi áp dụng)
 
 - [Liu, Tsyvinski & Wu, *Common Risk Factors in Cryptocurrency*](https://www.nber.org/papers/w25882): động lượng tương đối, quy mô và thị trường trong mẫu crypto lịch sử. Gợi ý đặt đối chứng rổ rộng; danh mục giả lập spot long-only ở trên **không** tái lập danh mục long–short trong bài.
