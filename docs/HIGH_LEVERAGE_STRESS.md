@@ -14,3 +14,25 @@
 - Bậc được chọn bởi mark notional, làm tròn lên. Nếu vượt toàn bộ tier ở đầu thì reject; nếu sau đầu vào mark khiến tier không còn cho mức leverage khai báo, stop unknown; không tự giảm vị thế. Nếu margin ban đầu không đủ maintenance + fees, reject trước khi đọc trajectory. Tại sample, collateral + PnL chưa thực hiện − entry fee − funding phải lớn hơn maintenance + closing reserve. Không đủ thì đánh dấu có khả năng thanh lý; ≤0 thì cảnh báo insolvency. Không tự đặt giá thanh lý, không giả cắt loss ở collateral, không công bố lãi/lỗ sau đó. Cả kết quả khỏe ở sample không chứng minh đã qua hết rủi ro trong khoảng giữa hai sample.
 - Trajectory phải nhận sequence timestamps theo cadence đã khai báo, đầu tiên là entry mark 10.000, funding debit 0, sau đó thứ tự tăng đúng bước; nếu mất hoặc gap ở bất kỳ vị trí nào, stop chưa biết. Đưa mọi dòng sau ngừng vào báo cáo dạng không đánh giá; không hồi sinh vị thế khi mark phục hồi. Không coi healthy là khớp thật. Không có tỷ lệ thắng/đóng lệnh hay return trên vốn.
 - Synthetic cố định: collateral 10.000, leverage 20/30/100/200, cap 200; maintenance bậc tới 2.000.000 là 50bps, mức tiếp đến 5.000.000 là 100bps và max 100×; phí vào/đóng 10bps mỗi bên, slippage 5bps mỗi bên, funding debit tăng từ 0. Mark −0,2%, −0,5%, −1%, −3%, −5%, phục hồi +2%. Ca khác test gap, funding thiếu, thanh khoản/mark không biết, short, tier overflow và insolvency. Các con số **tự đặt**, không đại diện sàn hoặc đề xuất một mức leverage.
+
+## Kết quả thử tổng hợp
+
+```sh
+python -m tradebot.high_leverage_stress examples/high_leverage_synthetic.json
+python -m pytest -q tests/test_high_leverage_stress.py
+```
+
+Cùng 10.000 đơn vị collateral giả. Các tỷ số 50 bps maintenance và 15 bps/chiều phí+trượt **là giả định của bài tập**, không phải biểu phí Toobit/Bybit. So sánh cùng bảy mark, không thay đổi đường giá để chọn kết quả tốt.
+
+| Leverage | N danh nghĩa giả | Sample cuối chưa chặn | Sample đầu chặn | Trạng thái tại sample chặn |
+|---:|---:|---:|---:|---|
+| 20× | 200.000 | −3% | −5% | Collateral theo mark sau phí vào/funding −400; có thể thanh lý, không biết kết quả khớp |
+| 30× | 300.000 | −1% | −3% | Còn 470, nhỏ hơn maintenance + close reserve 1.892; có thể thanh lý |
+| 100× | 1.000.000 | 0% | −0,2% | Còn 6.480, yêu cầu 6.487; chênh −7, có thể thanh lý |
+| 200× | 2.000.000 | Không có | 0% | Thiếu 6.000 so với maintenance + fees; từ chối đầu vào |
+
+Sample không bị chặn không phải giá thanh lý chính xác hay bảo đảm khỏe giữa hai sample. Khi mô hình chạm điều kiện thanh lý, **không báo lãi/lỗ cuối kỳ** và không tạo khớp giả khi mark phục hồi +2%; không báo mức lỗ cứng. Tỷ lệ thắng không xác định. [Đầy đủ 28 dòng quan sát giả định, gồm cả phần không đánh giá](research/high-leverage-synthetic-result.json).
+
+Ca kiểm riêng trên **điều khoản tự đặt** 500×, maintenance 1 bp, zero fee: entry qua screen nhưng mark −0,2% báo insolvency. Điều này không có nghĩa có hợp đồng thực nào với điều khoản đó; giới hạn kỹ thuật CLI 1000× chỉ là phạm vi input, không phải lời khuyên hoặc mức sàn cho phép. Tier overflow, tier không cho mức leverage, gap, thiếu funding và missing mark đều ngừng xác minh. Khi chưa có chứng cứ đơn vị Toobit và cấu hình hợp đồng thật, không đưa phần này vào sổ giao dịch.
+
+**Kiểm:** 26/26 test offline cloud, CLI subprocess thật, coverage kết hợp 99% làm tròn. Giữ engine và #99 không thay đổi, chỉ synthetic diagnostics; chưa xác nhận CI toàn repo hoặc release. Không thực hiện yêu cầu dữ liệu thị trường, lệnh, tài khoản, ghi máy Windows, hoặc đặt lịch giao dịch.
