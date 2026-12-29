@@ -4,9 +4,9 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 2.0 · 29/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 2.1 · 29/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
-Mục 42: dùng năm tab Sương Mai. Mục 48: phân biệt một lượt thử trên web sàn với một lệnh do bot đặt. Mục 49–51: kiểm dữ liệu, chạy ví dụ ngoại tuyến và đọc kết quả kiểm thử.
+Mục 42: dùng năm tab Sương Mai. Mục 48–51: tiền ảo trên sàn và kiểm dữ liệu. Mục 52–55: đọc kết quả quan sát, thử đòn bẩy và phân biệt hiệu suất thực với mẫu tổng hợp.
 
 Lần đầu dùng, hãy chạy ví dụ không cần mạng, mở bảng tổng quan rồi xem một lần khớp lệnh. Bạn không cần nạp tiền hay cung cấp khóa API. Khi đã hiểu cách đọc số liệu, mới chuyển sang dữ liệu thị trường công khai.
 
@@ -1184,3 +1184,89 @@ Lab ở #85 cho chạy hai ví dụ trong ứng dụng đã ghép nối. Bản c
 | #93  Đơn vị khối lượng | [770ba9d9](https://github.com/PhiHungVo00/trading-bot/commit/770ba9d9a556cf91f8206f59d4e6ab2955578c1a) | 2/2 đạt |
 
 Chưa có mẫu độc lập xác nhận tỷ lệ thắng của bot trên Toobit. CI đạt chứng minh phần mềm qua đúng bộ kiểm ở phiên bản đã ghi, không chứng minh có lãi.
+
+
+## Một đồng hồ lệch có thể chặn dữ liệu thế nào?
+
+### Đọc Toobit lần hai trên Windows
+
+Lần kiểm này chỉ gồm hai GET công khai được cho phép. REST time trả HTTP 200, thời gian khứ hồi 373 ms; khoảng chênh đồng hồ REST so với máy là +348 đến +712 ms. Không có căn cứ đồng nhất thời gian REST với thời gian khớp lệnh.
+
+Sau đó depth trả HTTP 200, mất 133 ms, đủ 5 mức mua và 5 mức bán, nhưng tuổi tính theo máy là −132 ms. Bộ kiểm vẫn loại mẫu. Không sửa giờ, bù độ trễ, truy cập tài khoản hay phát sinh lệnh. Đơn vị lượng trong depth vẫn chưa xác minh; không nhận các mẫu này làm bằng chứng khớp.
+
+[Bộ đọc công khai #88 và giới hạn đồng hồ](https://github.com/PhiHungVo00/trading-bot/pull/88) · [Tài liệu USDT-M](https://api-docs.toobit.com/api/usdt-m-market-data.html)
+
+### Dùng sổ quan sát riêng thay cho lệnh đặt
+
+Ở #94, một nguồn Toobit perpetual không được khai nhầm là spot hoặc khối lượng BTC. #95 nối bộ đọc với sổ SQLite, giữ riêng giờ sự kiện và giờ nhận, ghi cả ô không có dữ liệu. Tự đứng ngoài thay vì bịa giá; mặc định không gọi mạng. Cách xem tham số khi đã cài đúng nhánh:
+
+```sh
+python -m tradebot.toobit_forward --help
+```
+
+Bộ kiểm 38/38 ca liên quan qua từ gói cài; E2E với mạng chặn nhận 3/3 ảnh tổng hợp. Đây chưa phải một phiên quan sát thật 15 phút. Không có vị thế, giao dịch đóng hay tỷ lệ thắng; không đưa sổ chứa dữ liệu thô lên Git.
+
+[Bảo vệ tên nguồn #94](https://github.com/PhiHungVo00/trading-bot/pull/94) · [Sổ quan sát #95](https://github.com/PhiHungVo00/trading-bot/pull/95) · [Video phát lại 65 giây, tiếng Việt](https://github.com/PhiHungVo00/trading-bot/blob/b2adfc6511ad0c0ebe6128932d4159a98c407f42/docs/qa/video-nhat-ky-chi-quan-sat/Suong-Mai-ba-luot-quan-sat.mp4)
+
+## Đọc đúng kết quả Spot: không đủ mẫu vẫn là chưa đo
+
+### Hai lần thử được đăng ký riêng
+
+Binance BTCUSDT Spot (#97): lần đọc đầu tiên timeout sau 8 giây. Không có mẫu nến hợp lệ, 0 giao dịch; không mở phiên theo dõi. Không thử lại bằng tuyến khác và không dùng giá giả thay thế.
+
+Kraken XBT/USD Spot (#98): nhận một lần làm nóng bằng nến đóng lúc 15:33 ngày 29/12 (giờ Việt Nam). Biến động 15 phút trước đó là +0,11725%, biên độ 0,25611%. Đây là mẫu quan sát một cặp spot bằng USD, không đại diện cho toàn thị trường.
+
+Lần đọc kế tiếp lúc 15:34:11 timeout sau 8 giây; phép thử dừng ngay. Cả mười tài khoản mô phỏng đều chưa giao dịch; tiền ảo giữ nguyên 10.000 USD ở mốc làm nóng, chưa đo được lợi nhuận đầu tư hoặc drawdown sau kích hoạt. Tỷ lệ thắng không xác định, không phải 0% hay 100%. Không phát sinh lệnh sàn.
+
+Những thử nghiệm này không dùng futures, không đo hiệu quả đòn bẩy và không phải vốn VND. Không gộp số liệu Toobit USDT, Kraken USD hoặc Binance USDT để tạo một kết quả lớn hơn. Xem giao thức đã khóa trước và nguyên nhân dừng:
+
+[Binance #97](https://github.com/PhiHungVo00/trading-bot/pull/97) · [Kraken #98](https://github.com/PhiHungVo00/trading-bot/pull/98)
+
+### Một mục tiêu rất lớn cần được đo bằng dữ liệu đủ
+
+10 triệu VNĐ thành 100 tỷ VNĐ là tăng gấp 10.000 lần. Trong mô hình toán học giả định tăng đều và tái đầu tư toàn bộ, hệ số mỗi ngày là 10.000^(1/n): tương đương khoảng 35,9%/ngày nếu n=30, hoặc 10,8%/ngày nếu n=90. Chưa trừ chi phí, thuế và lỗ. Đây là độ lớn của mục tiêu, không phải dự báo hoặc mức bot sẽ đạt.
+
+## Kiểm đòn bẩy và chi phí bằng mẫu tổng hợp
+
+### Hạn mức thay đổi theo điều kiện (#99)
+
+```sh
+python -m tradebot.adaptive_risk_study examples/adaptive_risk_synthetic.json
+```
+
+Đòn bẩy trần do người thử cấu hình 1–10×. Khi biến động cao, mẫu thử thu hẹp giới hạn, thay vì tăng đòn bẩy tự động. Có kiểm thanh khoản, margin, chi phí, funding và drawdown. 29/29 ca ngoại tuyến đạt. Trên cùng 9 lượt tổng hợp, cả hai cách chọn rủi ro đều có 2/5 lần đóng thắng, 4 lượt đứng ngoài. Có phản chứng: tín hiệu mạnh nhưng sai khiến adaptive lỗ hơn đối chứng. Không dùng mẫu đó để chọn mức đòn bẩy thật.
+
+[Đề cương và kết quả #99](https://github.com/PhiHungVo00/trading-bot/pull/99)
+
+### Kế toán hợp đồng và thanh lý (#100)
+
+```sh
+python -m tradebot.futures_fixture demo-fixture-001 --leverage 2
+```
+
+Chọn tên thư mục chưa tồn tại (ví dụ demo-fixture-001). Lệnh chỉ chạy dữ liệu giả với hợp đồng synthetic, lot, minimum notional và phí/trượt giá, funding, giá mark, long/short, thanh lý. Vốn tham chiếu 10 triệu VNĐ chỉ là quy mô hóa theo tỷ suất, không đổi ngoại tệ hay số dư thật. Trong phép kiểm 2×: 1/2 lần đóng thắng; vốn đánh dấu tham chiếu còn 9.799.553 VNĐ, hoặc 9.792.487 VNĐ khi phí/trượt gấp đôi. Ca stress thanh lý còn 9.022.073 VNĐ.
+
+764 test + 444 subtest ngoại tuyến đạt trên đầu a645a7d9. Không tự nhập hợp đồng thật hoặc dùng thông tin hợp đồng giả cho Toobit. Không khuyến nghị đòn bẩy 2×; không có giao dịch thật hoặc bằng chứng đạt mục tiêu.
+
+[Tài liệu kế toán #100](https://github.com/PhiHungVo00/trading-bot/blob/a645a7d94207220c327e4ac832951b0080eb7337/docs/SYNTHETIC_FUTURES_ACCOUNTING.md)
+
+## Bàn giao các phép kiểm độc lập
+
+Mốc 15:45 ICT, 29/12/2026. Các nhánh sau vẫn là bản nháp. Số đạt là số workflow trên đúng phiên bản, không phải phép đo lợi nhuận. Các phép quan sát chưa đủ dữ liệu không được bổ sung bằng mẫu tổng hợp.
+
+| Đầu việc | Phiên bản | Kiểm tra GitHub |
+|---|---|---|
+| #85  Lab tích hợp | [f555a27e](https://github.com/PhiHungVo00/trading-bot/commit/f555a27e8e813d25d7279a02fd6119591b0607e0) | 2/4 đạt; 2 chưa xong |
+| #88  Toobit đọc công khai | [e4f0b8ba](https://github.com/PhiHungVo00/trading-bot/commit/e4f0b8baee0bcb1a45e307b0d53950ba9e2c7b65) | 3/3 đạt |
+| #92  Kiểm mẫu toàn thắng | [e61d42d4](https://github.com/PhiHungVo00/trading-bot/commit/e61d42d451d50a97d07709a1be409d8f571b24e3) | 3/3 đạt |
+| #94  Bảo vệ nguồn | [1a4c26e4](https://github.com/PhiHungVo00/trading-bot/commit/1a4c26e4ea5c72d11b92f1bbac9c30a79be9b3f3) | 1/2 đạt; 1 chưa xong |
+| #95  Sổ quan sát | [67a47561](https://github.com/PhiHungVo00/trading-bot/commit/67a47561da92c603477282f8912727715b484d52) | 3/3 đạt |
+| #96  Video 65 giây | [b2adfc65](https://github.com/PhiHungVo00/trading-bot/commit/b2adfc6511ad0c0ebe6128932d4159a98c407f42) | 1/2 đạt; 1 chưa xong |
+| #97  Binance Spot | [a53121f6](https://github.com/PhiHungVo00/trading-bot/commit/a53121f6c6b6bfbcc35dea759d0c661b03ca9fc9) | 1/2 đạt; 1 chưa xong |
+| #98  Kraken Spot | [06187ab5](https://github.com/PhiHungVo00/trading-bot/commit/06187ab51df509443527157cd41051662752bb38) | 0/2 đạt; 1 lỗi; 1 chưa xong |
+| #99  Risk thích ứng | [f215cc89](https://github.com/PhiHungVo00/trading-bot/commit/f215cc8926aa3bcff2ea4856174aa6bfd651a3b0) | 0/3 đạt; 3 chưa xong |
+| #100  Kế toán futures | [a645a7d9](https://github.com/PhiHungVo00/trading-bot/commit/a645a7d94207220c327e4ac832951b0080eb7337) | 0/3 đạt; 3 chưa xong |
+
+Bản #92 đã đạt các workflow trên đúng đầu nhánh, nhưng chưa có một đợt Toobit đánh giá độc lập. #85 vẫn cần xem đủ kiểm tra web, Windows và Android ở phiên bản mới. Kết quả phần mềm và video không xác nhận đã phát hành, không xác nhận có lãi.
+
+[Điều kiện kiểm #92](https://github.com/PhiHungVo00/trading-bot/pull/92) · [Bảng CI của Lab #85](https://github.com/PhiHungVo00/trading-bot/pull/85/checks)
