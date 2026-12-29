@@ -7,7 +7,8 @@ DIGEST = "b" * 64
 
 
 def row(i, **change):
-    return dict({"id": str(i), "state": "closed", "entry": 5, "valued": 9, "gross": 5,
+    entry = 2 + (i if isinstance(i, int) else 100) * 3600
+    return dict({"id": str(i), "state": "closed", "entry": entry, "valued": entry + 3000, "gross": 5,
                  "fee": 1, "slippage": 1, "funding": 0}, **change)
 
 
@@ -15,7 +16,7 @@ def sample(n):
     return {"schema": "toobit-local-paper-report/1", "kind": "synthetic", "source_status": "locally_reconciled",
             "receipt_sha256": "a" * 64, "ledger_sha256": DIGEST,
             "frozen": 1, "start": 2, "end": 2 + 30 * DAY, "asof": 2 + 30 * DAY,
-            "slot_seconds": 60, "seen_slots": 43200, "exposed_slots": 5000 if n else 0,
+            "slot_seconds": 60, "seen_slots": 43200, "exposed_slots": 50 * n,
             "halts": 0, "roster_count": n, "positions": [row(i) for i in range(n)]}
 
 
@@ -36,7 +37,9 @@ class Audit(unittest.TestCase):
         self.assertFalse(r["promotion"])
         self.assertAlmostEqual(r["nonterminal"]["nominal"]["iid95_lower_if_all_won"], .97048695)
         self.assertEqual(r["ledger_net_including_marks"], [300, 100])
-        d["exposed_slots"] = 4319
+        for pos in d["positions"]:
+            pos["valued"] = pos["entry"] + 60
+        d["exposed_slots"] = 100
         self.assertEqual(audit(d)["status"], "insufficient_sample_or_coverage")
 
     def test_loss_and_stress_tie_and_funding_credit(self):
@@ -56,16 +59,19 @@ class Audit(unittest.TestCase):
 
     def test_open_loss_and_terminal_loss_not_hidden(self):
         d = sample(100)
-        d["positions"] += [row("o", state="open", valued=d["end"], gross=-2000),
-                           row("t", state="terminal", valued=d["end"], gross=-10)]
-        d["roster_count"] += 2
+        d["positions"].append(row("o", state="open", entry=d["end"] - 60, valued=d["end"], gross=-2000))
+        d["roster_count"] += 1
+        d["exposed_slots"] += 1
         r = audit(d)
         self.assertEqual(r["nonterminal"]["nominal"]["win_rate"], 1)
         self.assertEqual(r["status"], "blocked")
         self.assertEqual(r["open_marked_net"], [-2002, -2004])
+        self.assertEqual(r["ledger_net_including_marks"], [-1702, -1904])
+        d["positions"][-1].update(state="terminal", gross=-10)
+        r = audit(d)
         self.assertEqual(r["forced_terminal_net"], [-12, -14])
-        self.assertEqual(r["ledger_net_including_marks"], [-1714, -1918])
-        d["positions"][-2]["gross"] = None
+        self.assertEqual(r["ledger_net_including_marks"], [288, 86])
+        d["positions"][-1].update(state="open", gross=None)
         r = audit(d)
         self.assertIsNone(r["ledger_net_including_marks"])
         self.assertIsNone(r["open_marked_net"])
@@ -83,10 +89,24 @@ class Audit(unittest.TestCase):
         self.assertIsNone(r["ledger_net_including_marks"])
         self.assertEqual(r["blockers"], ["not_frozen_before_start", "incomplete_or_short_window",
                                          "missing_slots", "reported_halt", "roster_count_mismatch",
-                                         "no_exposure_reported_for_positions"])
+                                         "no_exposure_reported_for_positions", "exposure_ledger_mismatch"])
         d = sample(0)
         d.update(end=d["start"] + DAY, seen_slots=1440)
         self.assertEqual(audit(d)["status"], "blocked")
+
+    def test_split_winner_and_invented_coverage_are_blocked(self):
+        d = sample(100)
+        d["positions"][1].update(entry=d["positions"][0]["entry"], valued=d["positions"][0]["valued"])
+        r = audit(d)
+        self.assertEqual(r["status"], "blocked")
+        self.assertEqual(r["position_implied_exposed_slots"], 4950)
+        self.assertIn("overlapping_positions", r["blockers"])
+        self.assertIn("exposure_ledger_mismatch", r["blockers"])
+        d = sample(2)
+        d["positions"][0].update(entry=2, valued=10)
+        d["positions"][1].update(entry=10, valued=61)
+        d["exposed_slots"] = 1
+        self.assertEqual(audit(d)["blockers"], [])
 
     def test_untrusted_input(self):
         for patch in ({"schema": "other"}, {"source_status": ""}, {"kind": "exchange-native"}, {"seen_slots": True},
@@ -95,7 +115,7 @@ class Audit(unittest.TestCase):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 audit(dict(sample(1), **patch))
         for patch in ({"state": ["bad"]}, {"gross": True}, {"gross": None}, {"fee": -1},
-                      {"entry": 10}, {"valued": 2**64}, {"state": "terminal"}, {"id": " "},
+                      {"entry": 4000}, {"valued": 2**64}, {"state": "terminal"}, {"id": " "},
                       {"unexpected": 1}):
             with self.subTest(patch=patch), self.assertRaises(ValueError):
                 audit(dict(sample(1), positions=[row(0, **patch)]))

@@ -75,6 +75,7 @@ def audit(data):
     ids = set()
     groups = {"closed": [[], []], "terminal": [[], []], "open": [[], []]}
     unmarked = 0
+    intervals = []
     for row in data["positions"]:
         _keys(row, POS)
         i, state = row["id"], row["state"]
@@ -83,8 +84,9 @@ def audit(data):
         ids.add(i)
         _require(isinstance(state, str) and state in groups, "unknown position state")
         a, b = _integer(row["entry"], "entry"), _integer(row["valued"], "valued")
-        _require(start <= a <= b <= end and (state == "closed" or b == end),
+        _require(start <= a < b <= end and (state == "closed" or b == end),
                  "position outside window or not marked at boundary")
+        intervals.append((a, b))
         fee = _integer(row["fee"], "fee") + _integer(row["slippage"], "slippage")
         funding = _integer(row["funding"], "funding", -(2**63))
         if state == "open" and row["gross"] is None:
@@ -101,6 +103,16 @@ def audit(data):
         issues.append("missing_open_mark")
     if ids and not exposed:
         issues.append("no_exposure_reported_for_positions")
+    # One net position per instrument: do not inflate wins by relabelling concurrent legs.
+    last_end, last_slot, measured_exposure = start, 0, 0
+    for a, b in sorted(intervals):
+        if a < last_end and "overlapping_positions" not in issues:
+            issues.append("overlapping_positions")
+        lo, hi = (a - start) // step, (b - start + step - 1) // step
+        measured_exposure += max(0, hi - max(lo, last_slot))
+        last_end, last_slot = max(last_end, b), max(last_slot, hi)
+    if measured_exposure != exposed:
+        issues.append("exposure_ledger_mismatch")
     nominal, stressed = map(_measure, groups["closed"])
     n = nominal["closed"]
     if issues:
@@ -120,7 +132,8 @@ def audit(data):
         "receipt_sha256": data["receipt_sha256"], "ledger_sha256": data["ledger_sha256"],
         "source_status": data["source_status"], "frozen": data["frozen"], "start": start, "end": end,
         "asof": data["asof"], "slot_seconds": step, "expected_slots": slots, "seen_slots": seen, "missing_slots": slots - seen,
-        "exposed_slots": exposed, "exposure_coverage": exposed / slots, "halts": data["halts"],
+        "exposed_slots": exposed, "position_implied_exposed_slots": measured_exposure,
+        "exposure_coverage": exposed / slots, "halts": data["halts"],
         "roster_count": data["roster_count"], "reported_positions": len(ids),
         "nonterminal": {"nominal": nominal, "double_cost_same_fills": stressed},
         "open_positions": opened, "forced_terminal_positions": terminal, "unmarked": unmarked,
