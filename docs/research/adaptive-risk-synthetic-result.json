@@ -1,0 +1,831 @@
+{
+  "automatic_promotion": false,
+  "config": {
+    "gross_bps": 5000,
+    "initial_cash": 1000000,
+    "margin_bps": 1000,
+    "max_age_ms": 5000,
+    "max_drawdown_bps": 800,
+    "max_leverage": 6,
+    "risk_bps": 100
+  },
+  "currency": "normalized-fictional-units",
+  "kind": "synthetic",
+  "measured_market_performance": false,
+  "scenarios": [
+    {
+      "abstentions": 4,
+      "closed": 5,
+      "cost_multiplier": 1,
+      "halt_reason": null,
+      "losses": 3,
+      "max_sampled_drawdown_bps": 43,
+      "net_quote": 663,
+      "policy": "fixed2",
+      "records": [
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 200,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500000,
+            "margin": 199119,
+            "risk": 450450
+          },
+          "cost_quote": 439,
+          "cost_reserve_bps": 22,
+          "decision_ms": 10000,
+          "drawdown_bps": 0,
+          "episode": 0,
+          "equity_quote": 1001950,
+          "gross_quote": 2389,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 472,
+          "margin_reserve_quote": 99999,
+          "net_quote": 1950,
+          "notional_quote": 199119,
+          "planning_loss_quote": 4421,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10000,
+          "selected_bounds": [
+            "margin"
+          ],
+          "settled_ms": 20000,
+          "settlement_drawdown_bps": 0
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 2900,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500975,
+            "margin": 199508,
+            "risk": 34288
+          },
+          "cost_quote": 76,
+          "cost_reserve_bps": 22,
+          "decision_ms": 110000,
+          "drawdown_bps": 0,
+          "episode": 1,
+          "equity_quote": 1000331,
+          "gross_quote": -1543,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 3172,
+          "margin_reserve_quote": 17220,
+          "net_quote": -1619,
+          "notional_quote": 34288,
+          "planning_loss_quote": 10019,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10019,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 120000,
+          "settlement_drawdown_bps": 17
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 210000,
+          "episode": 2,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 500,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500165,
+            "margin": 199185,
+            "risk": 187547
+          },
+          "cost_quote": 413,
+          "cost_reserve_bps": 22,
+          "decision_ms": 310000,
+          "drawdown_bps": 17,
+          "episode": 3,
+          "equity_quote": 997667,
+          "gross_quote": -2251,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 772,
+          "margin_reserve_quote": 94187,
+          "net_quote": -2664,
+          "notional_quote": 187547,
+          "planning_loss_quote": 9790,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9790,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 320000,
+          "settlement_drawdown_bps": 43
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 410000,
+          "episode": 4,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "missing-evidence"
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 510000,
+          "episode": 5,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "stale-observation"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 340,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 498833,
+            "margin": 198653,
+            "risk": 260773
+          },
+          "cost_quote": 438,
+          "cost_reserve_bps": 22,
+          "decision_ms": 610000,
+          "drawdown_bps": 43,
+          "episode": 6,
+          "equity_quote": 1000804,
+          "gross_quote": 3575,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 612,
+          "margin_reserve_quote": 99765,
+          "net_quote": 3137,
+          "notional_quote": 198653,
+          "planning_loss_quote": 7192,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9440,
+          "selected_bounds": [
+            "margin"
+          ],
+          "settled_ms": 620000,
+          "settlement_drawdown_bps": 12
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 280,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500402,
+            "margin": 199279,
+            "risk": 326390
+          },
+          "cost_quote": 439,
+          "cost_reserve_bps": 22,
+          "decision_ms": 710000,
+          "drawdown_bps": 12,
+          "episode": 7,
+          "equity_quote": 1000663,
+          "gross_quote": 298,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 552,
+          "margin_reserve_quote": 100079,
+          "net_quote": -141,
+          "notional_quote": 199279,
+          "planning_loss_quote": 6019,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9857,
+          "selected_bounds": [
+            "margin"
+          ],
+          "settled_ms": 720000,
+          "settlement_drawdown_bps": 13
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 810000,
+          "episode": 8,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        }
+      ],
+      "return_bps": 6.63,
+      "ties": 0,
+      "unquantified_outcome": false,
+      "win_rate": 0.4,
+      "wins": 2
+    },
+    {
+      "abstentions": 4,
+      "closed": 5,
+      "cost_multiplier": 2,
+      "halt_reason": null,
+      "losses": 3,
+      "max_sampled_drawdown_bps": 46,
+      "net_quote": -863,
+      "policy": "fixed2",
+      "records": [
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 200,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500000,
+            "margin": 198330,
+            "risk": 413223
+          },
+          "cost_quote": 833,
+          "cost_reserve_bps": 42,
+          "decision_ms": 10000,
+          "drawdown_bps": 0,
+          "episode": 0,
+          "equity_quote": 1001546,
+          "gross_quote": 2379,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 492,
+          "margin_reserve_quote": 99998,
+          "net_quote": 1546,
+          "notional_quote": 198330,
+          "planning_loss_quote": 4800,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10000,
+          "selected_bounds": [
+            "margin"
+          ],
+          "settled_ms": 20000,
+          "settlement_drawdown_bps": 0
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 2900,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500773,
+            "margin": 198635,
+            "risk": 34041
+          },
+          "cost_quote": 143,
+          "cost_reserve_bps": 42,
+          "decision_ms": 110000,
+          "drawdown_bps": 0,
+          "episode": 1,
+          "equity_quote": 999871,
+          "gross_quote": -1532,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 3192,
+          "margin_reserve_quote": 17164,
+          "net_quote": -1675,
+          "notional_quote": 34041,
+          "planning_loss_quote": 10015,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10015,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 120000,
+          "settlement_drawdown_bps": 17
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 210000,
+          "episode": 2,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 500,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 499935,
+            "margin": 198304,
+            "risk": 180553
+          },
+          "cost_quote": 759,
+          "cost_reserve_bps": 42,
+          "decision_ms": 310000,
+          "drawdown_bps": 17,
+          "episode": 3,
+          "equity_quote": 996945,
+          "gross_quote": -2167,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 792,
+          "margin_reserve_quote": 91036,
+          "net_quote": -2926,
+          "notional_quote": 180553,
+          "planning_loss_quote": 9786,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9786,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 320000,
+          "settlement_drawdown_bps": 46
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 410000,
+          "episode": 4,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "missing-evidence"
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 510000,
+          "episode": 5,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "stale-observation"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 340,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 498472,
+            "margin": 197723,
+            "risk": 245968
+          },
+          "cost_quote": 831,
+          "cost_reserve_bps": 42,
+          "decision_ms": 610000,
+          "drawdown_bps": 46,
+          "episode": 6,
+          "equity_quote": 999673,
+          "gross_quote": 3559,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 632,
+          "margin_reserve_quote": 99693,
+          "net_quote": 2728,
+          "notional_quote": 197723,
+          "planning_loss_quote": 7554,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9396,
+          "selected_bounds": [
+            "margin"
+          ],
+          "settled_ms": 620000,
+          "settlement_drawdown_bps": 19
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 280,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 499836,
+            "margin": 198264,
+            "risk": 303074
+          },
+          "cost_quote": 833,
+          "cost_reserve_bps": 42,
+          "decision_ms": 710000,
+          "drawdown_bps": 19,
+          "episode": 7,
+          "equity_quote": 999137,
+          "gross_quote": 297,
+          "leverage": 2,
+          "liquidation_screen_margin_bps": 572,
+          "margin_reserve_quote": 99965,
+          "net_quote": -536,
+          "notional_quote": 198264,
+          "planning_loss_quote": 6385,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9759,
+          "selected_bounds": [
+            "margin"
+          ],
+          "settled_ms": 720000,
+          "settlement_drawdown_bps": 25
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 810000,
+          "episode": 8,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        }
+      ],
+      "return_bps": -8.63,
+      "ties": 0,
+      "unquantified_outcome": false,
+      "win_rate": 0.4,
+      "wins": 2
+    },
+    {
+      "abstentions": 4,
+      "closed": 5,
+      "cost_multiplier": 1,
+      "halt_reason": null,
+      "losses": 3,
+      "max_sampled_drawdown_bps": 23,
+      "net_quote": 6135,
+      "policy": "adaptive",
+      "records": [
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 200,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500000,
+            "margin": 592171,
+            "risk": 450450
+          },
+          "cost_quote": 991,
+          "cost_reserve_bps": 22,
+          "decision_ms": 10000,
+          "drawdown_bps": 0,
+          "episode": 0,
+          "equity_quote": 1004414,
+          "gross_quote": 5405,
+          "leverage": 6,
+          "liquidation_screen_margin_bps": 472,
+          "margin_reserve_quote": 76066,
+          "net_quote": 4414,
+          "notional_quote": 450450,
+          "planning_loss_quote": 10000,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10000,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 20000,
+          "settlement_drawdown_bps": 0
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 2900,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 502207,
+            "margin": 299341,
+            "risk": 34373
+          },
+          "cost_quote": 76,
+          "cost_reserve_bps": 22,
+          "decision_ms": 110000,
+          "drawdown_bps": 0,
+          "episode": 1,
+          "equity_quote": 1002791,
+          "gross_quote": -1547,
+          "leverage": 3,
+          "liquidation_screen_margin_bps": 3172,
+          "margin_reserve_quote": 11534,
+          "net_quote": -1623,
+          "notional_quote": 34373,
+          "planning_loss_quote": 10044,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10044,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 120000,
+          "settlement_drawdown_bps": 17
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 210000,
+          "episode": 2,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 500,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 501395,
+            "margin": 100056,
+            "risk": 46992
+          },
+          "cost_quote": 104,
+          "cost_reserve_bps": 22,
+          "decision_ms": 310000,
+          "drawdown_bps": 17,
+          "episode": 3,
+          "equity_quote": 1002123,
+          "gross_quote": -564,
+          "leverage": 1,
+          "liquidation_screen_margin_bps": 772,
+          "margin_reserve_quote": 47096,
+          "net_quote": -668,
+          "notional_quote": 46992,
+          "planning_loss_quote": 2453,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 2453,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 320000,
+          "settlement_drawdown_bps": 23
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 410000,
+          "episode": 4,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "missing-evidence"
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 510000,
+          "episode": 5,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "stale-observation"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 340,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 501061,
+            "margin": 593426,
+            "risk": 268867
+          },
+          "cost_quote": 592,
+          "cost_reserve_bps": 22,
+          "decision_ms": 610000,
+          "drawdown_bps": 23,
+          "episode": 6,
+          "equity_quote": 1006370,
+          "gross_quote": 4839,
+          "leverage": 6,
+          "liquidation_screen_margin_bps": 612,
+          "margin_reserve_quote": 45404,
+          "net_quote": 4247,
+          "notional_quote": 268867,
+          "planning_loss_quote": 9733,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9733,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 620000,
+          "settlement_drawdown_bps": 0
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 280,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 503185,
+            "margin": 595943,
+            "risk": 333211
+          },
+          "cost_quote": 734,
+          "cost_reserve_bps": 22,
+          "decision_ms": 710000,
+          "drawdown_bps": 0,
+          "episode": 7,
+          "equity_quote": 1006135,
+          "gross_quote": 499,
+          "leverage": 6,
+          "liquidation_screen_margin_bps": 552,
+          "margin_reserve_quote": 56270,
+          "net_quote": -235,
+          "notional_quote": 333211,
+          "planning_loss_quote": 10063,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10063,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 720000,
+          "settlement_drawdown_bps": 3
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 810000,
+          "episode": 8,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        }
+      ],
+      "return_bps": 61.35,
+      "ties": 0,
+      "unquantified_outcome": false,
+      "win_rate": 0.4,
+      "wins": 2
+    },
+    {
+      "abstentions": 4,
+      "closed": 5,
+      "cost_multiplier": 2,
+      "halt_reason": null,
+      "losses": 3,
+      "max_sampled_drawdown_bps": 25,
+      "net_quote": 3469,
+      "policy": "adaptive",
+      "records": [
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 200,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500000,
+            "margin": 585239,
+            "risk": 413223
+          },
+          "cost_quote": 1736,
+          "cost_reserve_bps": 42,
+          "decision_ms": 10000,
+          "drawdown_bps": 0,
+          "episode": 0,
+          "equity_quote": 1003222,
+          "gross_quote": 4958,
+          "leverage": 6,
+          "liquidation_screen_margin_bps": 492,
+          "margin_reserve_quote": 70607,
+          "net_quote": 3222,
+          "notional_quote": 413223,
+          "planning_loss_quote": 10000,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10000,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 20000,
+          "settlement_drawdown_bps": 0
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 2900,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 501611,
+            "margin": 297215,
+            "risk": 34099
+          },
+          "cost_quote": 144,
+          "cost_reserve_bps": 42,
+          "decision_ms": 110000,
+          "drawdown_bps": 0,
+          "episode": 1,
+          "equity_quote": 1001543,
+          "gross_quote": -1535,
+          "leverage": 3,
+          "liquidation_screen_margin_bps": 3192,
+          "margin_reserve_quote": 11511,
+          "net_quote": -1679,
+          "notional_quote": 34099,
+          "planning_loss_quote": 10032,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10032,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 120000,
+          "settlement_drawdown_bps": 17
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 210000,
+          "episode": 2,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 500,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500771,
+            "margin": 99733,
+            "risk": 45202
+          },
+          "cost_quote": 190,
+          "cost_reserve_bps": 42,
+          "decision_ms": 310000,
+          "drawdown_bps": 17,
+          "episode": 3,
+          "equity_quote": 1000810,
+          "gross_quote": -543,
+          "leverage": 1,
+          "liquidation_screen_margin_bps": 792,
+          "margin_reserve_quote": 45392,
+          "net_quote": -733,
+          "notional_quote": 45202,
+          "planning_loss_quote": 2450,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 2450,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 320000,
+          "settlement_drawdown_bps": 25
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 410000,
+          "episode": 4,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "missing-evidence"
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 510000,
+          "episode": 5,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "stale-observation"
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 340,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 500405,
+            "margin": 585714,
+            "risk": 253795
+          },
+          "cost_quote": 1066,
+          "cost_reserve_bps": 42,
+          "decision_ms": 610000,
+          "drawdown_bps": 25,
+          "episode": 6,
+          "equity_quote": 1004312,
+          "gross_quote": 4568,
+          "leverage": 6,
+          "liquidation_screen_margin_bps": 632,
+          "margin_reserve_quote": 43366,
+          "net_quote": 3502,
+          "notional_quote": 253795,
+          "planning_loss_quote": 9695,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 9695,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 620000,
+          "settlement_drawdown_bps": 0
+        },
+        {
+          "action": "scenario-exposure",
+          "adverse_planning_bps": 280,
+          "bounds_quote": {
+            "depth": 500000,
+            "gross": 502156,
+            "margin": 587762,
+            "risk": 311894
+          },
+          "cost_quote": 1310,
+          "cost_reserve_bps": 42,
+          "decision_ms": 710000,
+          "drawdown_bps": 0,
+          "episode": 7,
+          "equity_quote": 1003469,
+          "gross_quote": 467,
+          "leverage": 6,
+          "liquidation_screen_margin_bps": 572,
+          "margin_reserve_quote": 53293,
+          "net_quote": -843,
+          "notional_quote": 311894,
+          "planning_loss_quote": 10043,
+          "reason": "bounded-synthetic-only",
+          "risk_budget_quote": 10043,
+          "selected_bounds": [
+            "risk"
+          ],
+          "settled_ms": 720000,
+          "settlement_drawdown_bps": 9
+        },
+        {
+          "action": "abstain",
+          "decision_ms": 810000,
+          "episode": 8,
+          "leverage": null,
+          "net_quote": null,
+          "notional_quote": 0,
+          "reason": "weak-or-adverse-signal"
+        }
+      ],
+      "return_bps": 34.69,
+      "ties": 0,
+      "unquantified_outcome": false,
+      "win_rate": 0.4,
+      "wins": 2
+    }
+  ],
+  "schema": "adaptive-risk-study/1",
+  "venue_orders": 0
+}
