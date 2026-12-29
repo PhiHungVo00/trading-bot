@@ -285,12 +285,12 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
             if not lab_slot.acquire(blocking=False):
                 return self.write(429, {"error": "one-paper-replay-at-a-time"})
             try:
-                result = lab_scenarios.run(scenario_id)
+                response = 200, lab_scenarios.run(scenario_id)
             except lab_scenarios.ScenarioUnavailable:
-                return self.write(503, {"error": lab_scenarios.UNAVAILABLE})
+                response = 503, {"error": lab_scenarios.UNAVAILABLE}
             finally:
                 lab_slot.release()
-            return self.write(200, result)
+            return self.write(*response)
 
         def do_POST(self):
             origin = self.origin()
