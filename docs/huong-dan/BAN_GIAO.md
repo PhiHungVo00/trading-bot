@@ -1,5 +1,31 @@
 # Bàn giao Vua Cờ Bạc
 
+## Bản tài liệu 1.9 · 29/12/2026
+
+[Word](So-tay-Trading-Bot.docx) · [PDF](So-tay-Trading-Bot.pdf) · [Bản đọc trên GitHub](SO_TAY.md)
+
+Nhánh chính ở [mốc bàn giao](https://github.com/PhiHungVo00/trading-bot/tree/a74cc9b8344142ea6d956912d45cdb912e8f98e4) đã có [ứng dụng #67](https://github.com/PhiHungVo00/trading-bot/pull/67), [phân phối #71](https://github.com/PhiHungVo00/trading-bot/pull/71) và [bản sổ tay trước #26](https://github.com/PhiHungVo00/trading-bot/pull/26). Chưa xác nhận phát hành công khai hoặc thử trên thiết bị vật lý của người dùng. Không có tiền thật, tài khoản sàn, giao dịch thật hoặc kết quả 90%.
+
+**Đọc mục 44–47.** Mục 44: chẩn đoán ngoại tuyến và chọn nguồn. Mục 45: khớp 1,5/3 rồi hủy phần còn lại; −8,985 hoặc −9,075 khi định giá vị thế, và 0 khi không khớp. Ví dụ ba chặng thu +2,485511 danh nghĩa nhưng −6,479326288 khi bất lợi, nên bị bác bỏ. Mục 46: biên nhận tổng hợp chưa đánh giá; 4 nhóm, 76 tổ hợp, 20 không đóng vị thế, chỉ 2 bộ dữ liệu dùng lại, không có quan sát độc lập mới. Vị thế CFTC không phải giá thực thi. Mục 47: bảng trạng thái. [Video 71 giây có lời dẫn](https://github.com/PhiHungVo00/trading-bot/blob/334b4e91763c0d2623f6f307824ac675038022d5/docs/qa/paper-research-progress-2912/Suong-Mai-bon-phep-kiem.mp4) chỉ quay #74, #75, #77, #78. #81 là thiết kế, không phải chức năng đã phát hành.
+
+**Trạng thái GitHub lúc 12:26 ngày 29/12/2026, giờ Việt Nam.** Mỗi dòng là một PR nháp riêng, chưa gộp. Liên kết commit cố định đúng phiên bản. Chi tiết từng workflow đọc ngay ở cột cuối; các kết quả có thể đổi sau thời điểm chụp.
+
+| Đầu việc | Mã nguồn | Kết quả | Workflow đúng đầu nhánh |
+|---|---|---|---|
+| [#73: Nguồn dữ liệu](https://github.com/PhiHungVo00/trading-bot/pull/73) | [8975f9cf](https://github.com/PhiHungVo00/trading-bot/commit/8975f9cf7e7a402bdecdbd6f263964b7486ae348) | 2/2 đạt | [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52451886194) · [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52451886114) |
+| [#74: Chẩn đoán](https://github.com/PhiHungVo00/trading-bot/pull/74) | [a91d62e3](https://github.com/PhiHungVo00/trading-bot/commit/a91d62e3d7e86432c97894a6839bbe4ade452be3) | 4/4 đạt | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452740801) · [product-browser-e2e](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452740843) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452740777) · [paper-apps](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452740785) |
+| [#75: Tiếp nhận dữ liệu](https://github.com/PhiHungVo00/trading-bot/pull/75) | [313a8e12](https://github.com/PhiHungVo00/trading-bot/commit/313a8e12f84f9c7c504f1a082a59e45528f73b24) | 2/3 đạt; đang chạy | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452823755) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452823758) · [paper-apps](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452823739) |
+| [#76: Hàng đợi khớp](https://github.com/PhiHungVo00/trading-bot/pull/76) | [75f7dace](https://github.com/PhiHungVo00/trading-bot/commit/75f7dace54a0014a7bee4f2adfbdc0afce33f844) | 3/3 đạt | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52453121885) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52453121974) · [paper-apps](https://github.com/PhiHungVo00/trading-bot/actions/runs/52453121836) |
+| [#77: Ba chặng spot](https://github.com/PhiHungVo00/trading-bot/pull/77) | [ab132a96](https://github.com/PhiHungVo00/trading-bot/commit/ab132a960c4ae6d0b7f4c1e686cbe30cac594638) | 3/3 đạt | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452995027) · [paper-apps](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452994848) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52452994785) |
+| [#78: Kiểm kê phép thử](https://github.com/PhiHungVo00/trading-bot/pull/78) | [0f2946e6](https://github.com/PhiHungVo00/trading-bot/commit/0f2946e63bdbe82e429158d90f9f17a9134c89ed) | 3/3 đạt | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52453008955) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52453009186) · [paper-apps](https://github.com/PhiHungVo00/trading-bot/actions/runs/52453009006) |
+| [#79: Video hướng dẫn](https://github.com/PhiHungVo00/trading-bot/pull/79) | [334b4e91](https://github.com/PhiHungVo00/trading-bot/commit/334b4e91763c0d2623f6f307824ac675038022d5) | 2/2 đạt | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52454123604) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52454123870) |
+| [#80: Vị thế CFTC](https://github.com/PhiHungVo00/trading-bot/pull/80) | [6c5d04da](https://github.com/PhiHungVo00/trading-bot/commit/6c5d04dac8d48dcd06a519883202d629253a2316) | 2/3 đạt; đang chạy | [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52454409175) · [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52454409118) · [paper-apps](https://github.com/PhiHungVo00/trading-bot/actions/runs/52454409202) |
+| [#81: Thiết kế tab Lab](https://github.com/PhiHungVo00/trading-bot/pull/81) | [c5c7b77a](https://github.com/PhiHungVo00/trading-bot/commit/c5c7b77aeb30baed3553fefbadb24656dd2ecb03) | 2/2 đạt | [paper-trading-ci](https://github.com/PhiHungVo00/trading-bot/actions/runs/52455019822) · [security-quality](https://github.com/PhiHungVo00/trading-bot/actions/runs/52455019910) |
+
+Mẫu tổng hợp chỉ kiểm cách phần mềm xử lý đầu vào. Chưa tiêu thụ holdout thật, không so kết quả mô phỏng với số dư tài khoản. Không tự kích hoạt chiến lược. Mở PR trong từng dòng để tiếp tục đúng nhánh; không ghép kết quả từ nhiều nhánh thành một bản phát hành.
+
+## Mốc trước: 1.8.2 · 28/12/2026
+
 **Bản tài liệu 1.8.2, 28/12/2026.** Bản tích hợp 78078c17 đạt bốn workflow trên GitHub và gate PWA riêng #71. Có ZIP Windows x64, APK chạy trên giả lập Android 35 và PWA cài/mở cửa sổ độc lập trên runner Windows Chrome 159. Chưa phát hành, chưa kiểm máy thật của anh, không bật giao dịch thật.
 
 
