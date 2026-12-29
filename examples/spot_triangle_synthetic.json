@@ -1,0 +1,66 @@
+{
+  "kind": "synthetic-spot-triangle-v1",
+  "venue": "SYNTH",
+  "route": [
+    "CASH",
+    "ALPHA",
+    "BETA",
+    "CASH"
+  ],
+  "start_amount": "1000",
+  "decision_ms": 1020,
+  "max_age_ms": 200,
+  "max_skew_ms": 10,
+  "leg_latency_ms": 10,
+  "participation": "0.50",
+  "stress_bps": "10",
+  "stress_fee_bps": "5",
+  "stress_latency_ms": 15,
+  "books": [
+    {
+      "venue": "SYNTH",
+      "base": "ALPHA",
+      "quote": "CASH",
+      "bid": "9.98",
+      "ask": "10",
+      "bid_size": "900",
+      "ask_size": "900",
+      "size_step": "0.0001",
+      "price_tick": "0.01",
+      "min_notional": "0.1",
+      "fee_bps": "10",
+      "observed_ms": 1000,
+      "received_ms": 1010
+    },
+    {
+      "venue": "SYNTH",
+      "base": "BETA",
+      "quote": "ALPHA",
+      "bid": "1.99",
+      "ask": "2",
+      "bid_size": "900",
+      "ask_size": "900",
+      "size_step": "0.0001",
+      "price_tick": "0.01",
+      "min_notional": "0.1",
+      "fee_bps": "10",
+      "observed_ms": 1001,
+      "received_ms": 1011
+    },
+    {
+      "venue": "SYNTH",
+      "base": "BETA",
+      "quote": "CASH",
+      "bid": "20.11",
+      "ask": "20.14",
+      "bid_size": "900",
+      "ask_size": "900",
+      "size_step": "0.0001",
+      "price_tick": "0.01",
+      "min_notional": "0.1",
+      "fee_bps": "10",
+      "observed_ms": 1002,
+      "received_ms": 1012
+    }
+  ]
+}
