@@ -11,8 +11,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tradebot import forward_l1 as journal, toobit_forward as bridge, toobit_public as provider
-from tests.test_toobit_forward import Clock
-from tests.test_toobit_receipt_policy import ReceiptClockTests, NOW
+sys.path.insert(0, str(Path.cwd() / "tests"))
+from test_toobit_forward import Clock
+from test_toobit_receipt_policy import ReceiptClockTests, NOW
 
 def denied(*args, **kwargs):
     raise AssertionError("network disabled in this recording")
