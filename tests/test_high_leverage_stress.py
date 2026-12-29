@@ -1,5 +1,4 @@
 """Offline tests of mark-only high-leverage sensitivity; no exchange account."""
-from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
