@@ -4,9 +4,9 @@
 
 ## Bắt đầu với tiền mô phỏng
 
-Phiên bản tài liệu 1.9 · 29/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
+Phiên bản tài liệu 2.0 · 29/12/2026. Dành cho người muốn thử bot trên máy cá nhân, theo dõi vốn ảo và hiểu vì sao bot giao dịch hoặc đứng ngoài.
 
-Xem mục 42 để làm thử năm tab Sương Mai. Mục 44–47 hướng dẫn đọc chẩn đoán, chạy hai ví dụ nghiên cứu trên nhánh thử và tra kết quả kiểm. Các ảnh Paper Lab cũ không đại diện cho bản phát hành.
+Mục 42: dùng năm tab Sương Mai. Mục 48: phân biệt một lượt thử trên web sàn với một lệnh do bot đặt. Mục 49–51: kiểm dữ liệu, chạy ví dụ ngoại tuyến và đọc kết quả kiểm thử.
 
 Lần đầu dùng, hãy chạy ví dụ không cần mạng, mở bảng tổng quan rồi xem một lần khớp lệnh. Bạn không cần nạp tiền hay cung cấp khóa API. Khi đã hiểu cách đọc số liệu, mới chuyển sang dữ liệu thị trường công khai.
 
@@ -23,7 +23,7 @@ Lần đầu dùng, hãy chạy ví dụ không cần mạng, mở bảng tổng
 
 ### Ba chế độ không giống nhau
 
-Mô phỏng cục bộ (paper): lệnh và số dư chỉ tồn tại trên máy. Dữ liệu có thể là nến tổng hợp hoặc lịch sử công khai. Demo của sàn (testnet): là một tài khoản ảo riêng tại sàn; cần điều kiện truy cập và thông tin Demo của chính bạn. Tiền thật: không nằm trong hướng dẫn và không được bật.
+Mô phỏng cục bộ: phần mềm tính lệnh và số dư trên máy. Demo của sàn: sàn vận hành số dư ảo; một số nơi yêu cầu tài khoản, còn Toobit Instant Demo có phiên khách trên web (mục 48). Bot không mở lệnh thay bạn trong phiên khách. Sổ tay không hướng dẫn đặt lệnh tiền thật.
 
 Đọc tiếp: [Mã nguồn và lệnh khởi động](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/README.md); [Điều kiện sử dụng sàn Demo](https://github.com/PhiHungVo00/trading-bot/blob/78599a8c28369e29bf52163e79cf60dc23eeebe0/docs/DEMO_EXCHANGE.md)
 
@@ -1091,3 +1091,96 @@ Các mục #73–81 đều là PR nháp tại thời điểm đối chiếu. “
 Riêng #81 là đề xuất bố trí hai ví dụ trong tab Lab. Không coi đề xuất này là nút đã có trong ứng dụng, và không cần cấp quyền giao dịch để đọc bất kỳ kết quả nào ở đây.
 
 [Bản chính của đợt bàn giao](https://github.com/PhiHungVo00/trading-bot/tree/a74cc9b8344142ea6d956912d45cdb912e8f98e4) · [Video bốn phép kiểm](https://github.com/PhiHungVo00/trading-bot/blob/334b4e91763c0d2623f6f307824ac675038022d5/docs/qa/paper-research-progress-2912/Suong-Mai-bon-phep-kiem.mp4)
+
+
+## Thử ngay trên sàn bằng tiền ảo
+
+Nếu muốn nhìn thấy sàn mở và đóng vị thế, dùng Instant Demo trên trang Toobit. Nếu muốn đánh giá bot, dùng sổ mô phỏng riêng và dữ liệu đủ điều kiện. Hai cách thử trả lời hai câu hỏi khác nhau.
+
+### Trên trang chính thức, chọn đúng Instant Demo
+
+1. Mở hướng dẫn của Toobit và vào chế độ khách. Xác nhận màn hình ghi Instant Demo và hiển thị số dư ảo. Không chọn tài khoản thật, không đăng nhập hay cung cấp mã xác thực. Nếu không thấy chế độ khách, dừng ở đó.
+
+2. Khi có vị thế demo, phân biệt lãi/lỗ đang chạy với kết quả ròng sau khi đóng. Kiểm lại cả hai danh sách: vị thế mở và lệnh chờ. Đừng dùng thay đổi giá trong vài giây để suy ra lãi sau phí.
+
+Nguồn: [Hướng dẫn Instant Demo của Toobit](https://www.toobit.com/support/experience-futures-trading-risk-free-with-instant-demo) · [Bằng chứng thử thủ công](https://github.com/PhiHungVo00/trading-bot/pull/87)
+
+### Kết quả đã quan sát
+
+Trong phiên khách có 10.000 USDT ảo, người kiểm thử yêu cầu mở vị thế BTCUSDT 10 USDT, đòn bẩy 1× rồi đóng bằng tay. Sàn báo lỗ ròng 0,01484203 USDT ảo; kết thúc còn 0 vị thế và 0 lệnh chờ. Đây là một lượt thử thao tác, không phải giao dịch do chiến lược chọn.
+
+Tài liệu API chính thức tách dữ liệu thị trường công khai khỏi công cụ đặt lệnh cần thông tin xác thực. Chưa xác minh được API đặt lệnh dành cho khách không tài khoản. Vì vậy, không coi một yêu cầu đọc giá thành lệnh khớp trên sàn.
+
+[Phân biệt thị trường công khai và lệnh tài khoản](https://api-docs.toobit.com/agent/mcp-server.html)
+
+## Khi nào phải bỏ qua một lần đọc sổ lệnh?
+
+Một lệnh đọc qua mạng có thể thành công ở lớp HTTP nhưng vẫn không cho dữ liệu dùng được. Trước khi tính lời/lỗ, phải biết đúng thời điểm, đơn vị khối lượng và điều kiện khớp.
+
+### Một lần đọc từ Windows
+
+Yêu cầu công khai duy nhất nhận mã HTTP 200 với 5 mức mua, 5 mức bán. Thời điểm khớp ghi trên dữ liệu đi trước thời điểm máy nhận 169 ms: tuổi tính ra −169 ms. Bộ kiểm từ chối ảnh chụp. Chưa biết đồng hồ nào lệch. Không sửa đồng hồ, không lấy lại mẫu và không tính lời/lỗ từ lần đọc này.
+
+Phần mềm không xuất giá, địa chỉ IP, thông tin tài khoản hay khóa. Bản thử trước trên cloud không nhận được một quan sát hợp lệ. Không kết luận sàn từ chối theo vùng, vì không quan sát được mã HTTP chứng minh điều đó.
+
+### Tự kiểm ngoại tuyến trên nhánh #88
+
+```sh
+python -m unittest discover -s tests -p 'test_toobit*.py'
+```
+
+Lệnh này chạy mẫu tổng hợp. Lệnh đọc sổ trong hướng dẫn #88 chỉ gửi yêu cầu khi có --public. Không dùng tham số đó để vượt qua một lần đọc thất bại. Mặc định không cần tài khoản hay kết nối mạng.
+
+Tài liệu sàn chỉ ghi “quantity” cho khối lượng ở mỗi mức giá. Đơn vị dùng khi đặt hợp đồng không chứng minh đây cũng là đơn vị của sổ lệnh. Giữ nguyên khối lượng gốc; không đổi sang BTC, không suy ra quy mô lệnh có thể khớp và không tạo giao dịch mô phỏng từ mẫu này.
+
+[Cách bộ đọc kiểm tuổi dữ liệu](https://github.com/PhiHungVo00/trading-bot/blob/e4f0b8baee0bcb1a45e307b0d53950ba9e2c7b65/docs/TOOBIT_PUBLIC_OBSERVATION.md) · [Đối chiếu đơn vị sổ lệnh #93](https://github.com/PhiHungVo00/trading-bot/pull/93)
+
+## Chạy hai ví dụ định lượng, không cần mạng
+
+Mỗi lệnh sau dùng gói đã cài từ chính nhánh ghi bên cạnh, không giả định rằng mọi lệnh đều có trong bản chính. Cả hai chỉ làm việc với dữ liệu mẫu; không có lệnh gửi lên sàn.
+
+### Áp lực bên mua và bán ở giá tốt nhất (#89)
+
+```sh
+python -m tradebot.l1_microstructure
+```
+
+Trong ví dụ có giá mua 99 và giá bán 101, trung điểm có trọng số là 100,5. Đây là chỉ dấu về tương quan khối lượng, không phải giá có thể bán. Hai ảnh chụp nối tiếp cũng không chứng minh biết mọi sự kiện đặt, sửa, hủy lệnh giữa hai ảnh.
+
+### Ghi trước cách tính, rồi mới nhận dữ liệu (#90)
+
+```sh
+python -m tradebot.forward_l1
+```
+
+Giao thức khóa nguồn, thị trường, cửa sổ, chi phí và chiến lược trước khi đọc ảnh chụp đầu tiên. Với 5 ảnh tổng hợp, kịch bản minh họa đóng một vị thế lỗ: 100 đơn vị vốn còn 98,80417; nếu gấp đôi phí và trượt giá còn 98,77601. Mục đích là kiểm phép tính và cách ghi nhận lỗ, không phải đo hiệu quả trên thị trường.
+
+[Bài thực hành dữ liệu L1](https://github.com/PhiHungVo00/trading-bot/blob/f969470d239f63b66f1e022b5b171f42962bbaf6/docs/QUANT_L1_FEATURES.md) · [Cách đọc sổ mô phỏng](https://github.com/PhiHungVo00/trading-bot/blob/58c4eb77141cb2cb0158a00dbf75ef37fc8ac63f/docs/FORWARD_L1.md)
+
+### Ngoài BTC và một lượt thử
+
+Đề cương #91 dự kiến so sánh rổ spot với rổ chia đều và giữ tiền mặt trong 52 tuần; chưa có kết quả. Bộ kiểm #92 giữ riêng mẫu định trước ít nhất 30 ngày, 100 vị thế tự đóng và độ phủ phơi nhiễm từ 10%. Phải tính lỗ, hòa, phí, trượt giá, funding và vị thế mở. 0/0 không có tỷ lệ; 1/1 không đủ. Kể cả quan sát 100/100 cũng không bảo đảm lần tiếp theo.
+
+[Thiết kế kiểm rổ spot](https://github.com/PhiHungVo00/trading-bot/pull/91) · [Điều kiện báo cáo, không tự bật chiến lược](https://github.com/PhiHungVo00/trading-bot/blob/e61d42d451d50a97d07709a1be409d8f571b24e3/docs/OBSERVED_PERFECT_PAPER.md)
+
+## Phân biệt bản chạy thử, video và kiểm tra tự động
+
+Lab ở #85 cho chạy hai ví dụ trong ứng dụng đã ghép nối. Bản cài kiểm cục bộ qua 851 ca và 441 ca con; thử thật 12 tổ hợp kích thước, ngôn ngữ và giao diện. Video #86 quay thao tác trên web. Windows và giả lập Android là hai phép kiểm khác nhau; không suy từ video hay E2E web sang Android thật.
+
+[Xem thao tác trong Lab (76 giây)](https://github.com/PhiHungVo00/trading-bot/blob/458ae6099806e8a29040926df6fc0488fdb40f1a/docs/qa/offline-workbench-video-2912/Suong-Mai-thu-kich-ban-Lab.mp4) · [Kiểm thử bản Android trước bị đỏ](https://github.com/PhiHungVo00/trading-bot/actions/runs/52460004001)
+
+Ảnh chụp CI lúc 15:10 giờ Việt Nam, 29/12/2026. Các PR dưới đây đều là bản nháp tại mốc này. Mã ngắn liên kết tới đúng phiên bản; cột cuối đếm workflow, không đếm lần thắng hoặc số giao dịch.
+
+| Đầu việc | Phiên bản | Kiểm tra GitHub |
+|---|---|---|
+| #85  Lab trong ứng dụng | [9ed3ac7c](https://github.com/PhiHungVo00/trading-bot/commit/9ed3ac7c752ae52e51ce1386a42dc3013ca61f17) | 1/4 đạt; 3 chưa xong |
+| #86  Video Lab | [458ae609](https://github.com/PhiHungVo00/trading-bot/commit/458ae6099806e8a29040926df6fc0488fdb40f1a) | 2/2 đạt |
+| #87  Demo trên web sàn | [3db39eb2](https://github.com/PhiHungVo00/trading-bot/commit/3db39eb2620a111339a6de7b03adf80da9de6630) | 2/2 đạt |
+| #88  Đọc dữ liệu công khai | [e4f0b8ba](https://github.com/PhiHungVo00/trading-bot/commit/e4f0b8baee0bcb1a45e307b0d53950ba9e2c7b65) | 0/3 đạt; 3 chưa xong |
+| #89  Chỉ báo L1 | [f969470d](https://github.com/PhiHungVo00/trading-bot/commit/f969470d239f63b66f1e022b5b171f42962bbaf6) | 3/3 đạt |
+| #90  Sổ mô phỏng tiến tới | [58c4eb77](https://github.com/PhiHungVo00/trading-bot/commit/58c4eb77141cb2cb0158a00dbf75ef37fc8ac63f) | 3/3 đạt |
+| #91  Đề cương rổ spot | [2677ead4](https://github.com/PhiHungVo00/trading-bot/commit/2677ead461410bed6249adabc894e6482cd932de) | 2/2 đạt |
+| #92  Kiểm mẫu toàn thắng | [e61d42d4](https://github.com/PhiHungVo00/trading-bot/commit/e61d42d451d50a97d07709a1be409d8f571b24e3) | 2/3 đạt; 1 chưa xong |
+| #93  Đơn vị khối lượng | [770ba9d9](https://github.com/PhiHungVo00/trading-bot/commit/770ba9d9a556cf91f8206f59d4e6ab2955578c1a) | 2/2 đạt |
+
+Chưa có mẫu độc lập xác nhận tỷ lệ thắng của bot trên Toobit. CI đạt chứng minh phần mềm qua đúng bộ kiểm ở phiên bản đã ghi, không chứng minh có lãi.
