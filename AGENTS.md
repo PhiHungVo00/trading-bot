@@ -31,3 +31,12 @@
 
 - Khi chủ dự án và agent thống nhất một yêu cầu hoặc quyết định có ảnh hưởng dài hạn đến Trading Bot, cập nhật quy tắc tương ứng trong `AGENTS.md` (hoặc tài liệu chuyên môn được liên kết), ghi rõ nội dung và ngày áp dụng. Dùng quyết định mới nhất, tránh ghi trùng hoặc mâu thuẫn.
 - Chỉ ghi kết luận đã thống nhất có ích cho công việc chung; không sao chép lịch sử hội thoại, thông tin cá nhân, dữ liệu/khóa tài khoản hoặc điều khoản sử dụng hạn chế. Tài liệu hướng dẫn không thay thế xác nhận bắt buộc hoặc cấp quyền mới.
+
+## Điều phối theo vòng phản hồi (tham khảo 31/12/2026)
+
+Tham khảo [Engineering Lead của Lauren Tan](https://grok.com/marketplace/bots/engineering-lead) và [pstack guide](https://github.com/lgs/lauren-plugins/blob/main/pstack/docs/guide/README.md); áp dụng nguyên tắc, không cài plugin ngoài hoặc sao chép workflow chưa được kiểm chứng.
+
+- Điều phối viên duy trì danh sách công việc có mục tiêu, phạm vi tệp/nhánh, người phụ trách, trạng thái, điều kiện nghiệm thu và bằng chứng. Phân vai riêng cho nghiên cứu dữ liệu, kỹ thuật mô phỏng, QA/hồi quy, reviewer độc lập và tài liệu; một agent chỉ nhận phạm vi đã phân.
+- Giao nhiệm vụ có tiêu chí kiểm chứng; ưu tiên tiếp tục phiên đã có ngữ cảnh thay vì mở mới. Kiểm tra tiến độ, CI và xung đột; xử lý blocker có thể đảo ngược trong quyền được phép. Tạm dừng hoặc đổi hướng có lý do khi bằng chứng không đạt, không tạo phiên rỗng hoặc nhân đôi phép thử.
+- Chu trình mỗi thay đổi: tái hiện/vẽ tiêu chí → test → triển khai → test tích hợp/hồi quy → reviewer độc lập kiểm bằng chứng → PR đúng phạm vi và CI mới nhất. Chỉ coordinator điều phối thứ tự gộp trên main; không tự gộp thay đổi chưa rõ ảnh hưởng hoặc đổi điều kiện giao dịch/rủi ro. Đối với nghiên cứu, không coi kết quả tốt là tự động đủ điều kiện bật chiến lược.
+- Báo cáo gộp theo mốc có ích, chỉ ngắt người dùng khi có quyết định bắt buộc, blocker thật hoặc kết quả đã xác minh. Sau lỗi lặp lại, ghi nguyên nhân và tạo test hồi quy/quy tắc phòng ngừa trước khi lặp; không sửa dữ liệu hay ngưỡng để che thất bại.
