@@ -26,3 +26,8 @@
 - Các chỉnh sửa thường lệ trong phạm vi được giao được thực hiện tự động, ghi rõ phạm vi; yêu cầu xác nhận khi điều khoản hoặc quyền truy cập mới, tiền thật, chia sẻ dữ liệu hạn chế, thay đổi trọng yếu hay hành động bắt buộc cần duyệt.
 - Dùng checkout/nhánh riêng, bảo toàn công việc người khác. Chạy kiểm thử đúng phần sửa, hồi quy offline, kiểm thử tích hợp và kiểm tra CI/chất lượng/bảo mật trước khi gộp. Không giảm assertion, bỏ test, sửa số liệu hoặc bỏ cảnh báo cho đẹp kết quả.
 - Tiếp tục nghiên cứu theo vòng kiểm định có giới hạn, chỉ theo dõi hoặc báo thiếu dữ liệu nếu chưa có dữ liệu mới đủ điều kiện. Báo kết quả thật, gồm thất bại và giới hạn, phiên bản/dữ liệu/thời gian/chi phí/số vị thế đóng; phân biệt source audit, unit test, backtest, paper forward và môi trường demo. Chỉ kết luận mục tiêu nghiên cứu đạt khi cả hai mục tiêu có bằng chứng ngoài mẫu vững; vẫn không bảo đảm kết quả trong tương lai.
+
+## Cập nhật quyết định đã thống nhất
+
+- Khi chủ dự án và agent thống nhất một yêu cầu hoặc quyết định có ảnh hưởng dài hạn đến Trading Bot, cập nhật quy tắc tương ứng trong `AGENTS.md` (hoặc tài liệu chuyên môn được liên kết), ghi rõ nội dung và ngày áp dụng. Dùng quyết định mới nhất, tránh ghi trùng hoặc mâu thuẫn.
+- Chỉ ghi kết luận đã thống nhất có ích cho công việc chung; không sao chép lịch sử hội thoại, thông tin cá nhân, dữ liệu/khóa tài khoản hoặc điều khoản sử dụng hạn chế. Tài liệu hướng dẫn không thay thế xác nhận bắt buộc hoặc cấp quyền mới.
