@@ -66,7 +66,11 @@ def test_invalid_spec_fails_closed_without_dumping_input(tmp_path, capsys, secti
     assert logs.out == "" and "must-not-appear" not in logs.err
 
 
-@pytest.mark.parametrize("raw", [b"x"*65537, b"\xff", b'{"version":1,"version":2}',b"{}"])
+@pytest.mark.parametrize(
+    "raw",
+    [b"x"*65537, b"\xff", b'{"version":1,"version":2}',b"{}"],
+    ids=["oversized", "invalid-utf8", "duplicate-version", "empty-object"],
+)
 def test_rejects_parser_edge_cases(tmp_path, raw):
     path = tmp_path / "cfg"
     path.write_bytes(raw)
