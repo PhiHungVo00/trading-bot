@@ -1,0 +1,78 @@
+{
+  "mode": "historical_summary_audit",
+  "passed": 0,
+  "blocked": 234,
+  "reports": [
+    {
+      "source_mode": "paper-exploratory-exit-policy",
+      "input_file_sha256": "9441e8b56d3d64778d987b54a491e9013b92b475766c420a60b3c55521a44dce",
+      "passed": 0,
+      "blocked": 8,
+      "reason_counts": {
+        "previously_inspected_or_unverified": 8,
+        "no_prospective_registration": 8,
+        "raw_settled_ledger_and_matched_cost_replay_not_verified": 8,
+        "observed_win_rate_below_target": 8,
+        "nonpositive_return_or_expectancy": 7
+      }
+    },
+    {
+      "source_mode": "paper-exploratory-exit-policy",
+      "input_file_sha256": "27131c6ef9c9ba3b507d71d582b040603eb13eaef4031587ba3792f6ab6cdf0d",
+      "passed": 0,
+      "blocked": 8,
+      "reason_counts": {
+        "previously_inspected_or_unverified": 8,
+        "no_prospective_registration": 8,
+        "raw_settled_ledger_and_matched_cost_replay_not_verified": 8,
+        "insufficient_total_closed_even_before_nonterminal_check": 8,
+        "observed_win_rate_below_target": 8,
+        "nonpositive_return_or_expectancy": 8
+      }
+    },
+    {
+      "source_mode": "paper_entry_filter_study",
+      "input_file_sha256": "59008ea2bd0eec0fe6dc1f8912b17d6f4087221f55099327f525b6efa41fc860",
+      "passed": 0,
+      "blocked": 20,
+      "reason_counts": {
+        "previously_inspected_or_unverified": 20,
+        "no_prospective_registration": 20,
+        "raw_settled_ledger_and_matched_cost_replay_not_verified": 20,
+        "observed_win_rate_below_target": 20,
+        "insufficient_total_closed_even_before_nonterminal_check": 15,
+        "nonpositive_return_or_expectancy": 12
+      }
+    },
+    {
+      "source_mode": "historical_paper_diagnostics_only",
+      "input_file_sha256": "3b7cb44c01c3b897d5ed9a307d8a92882026057fcf8f4d3d5907748d77ec525e",
+      "passed": 0,
+      "blocked": 99,
+      "reason_counts": {
+        "previously_inspected_or_unverified": 99,
+        "no_prospective_registration": 99,
+        "raw_settled_ledger_and_matched_cost_replay_not_verified": 99,
+        "observed_win_rate_below_target": 99,
+        "nonpositive_return_or_expectancy": 82,
+        "risk_liquidation_halt_or_drawdown": 61,
+        "insufficient_total_closed_even_before_nonterminal_check": 67
+      }
+    },
+    {
+      "source_mode": "historical_paper_diagnostics_only",
+      "input_file_sha256": "91ec13323937b44afb2bf362494a3d694fb3fd03ea8d9d9989df6c8b7ed1d124",
+      "passed": 0,
+      "blocked": 99,
+      "reason_counts": {
+        "previously_inspected_or_unverified": 99,
+        "no_prospective_registration": 99,
+        "raw_settled_ledger_and_matched_cost_replay_not_verified": 99,
+        "insufficient_total_closed_even_before_nonterminal_check": 99,
+        "observed_win_rate_below_target": 97,
+        "nonpositive_return_or_expectancy": 97,
+        "risk_liquidation_halt_or_drawdown": 30
+      }
+    }
+  ]
+}
