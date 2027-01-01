@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -142,13 +143,13 @@ class PaperTest(unittest.TestCase):
         with self.assertRaises(sqlite3.OperationalError):
             paper_status(self.db)
         self.assertFalse(self.db.exists())
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.execute("CREATE TABLE unrelated(i INTEGER)")
         with self.assertRaisesRegex(ValueError, "unrelated"):
             run_paper(self.bars, BuyAndHold(), self.db)
         with self.assertRaisesRegex(ValueError, "supported"):
             set_kill_switch(self.db)
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             self.assertEqual(conn.execute("SELECT name FROM sqlite_master").fetchall(), [("unrelated",)])
 
     def test_validation_no_unsafe_numbers(self):
