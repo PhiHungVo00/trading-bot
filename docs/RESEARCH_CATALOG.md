@@ -62,3 +62,5 @@ these bytes against the pinned revision when changing the manifest. Links are
 reference metadata. Serving the catalog does not follow them or consult the
 network. New qualifying research requires a separately reviewed archive and
 an explicit update to the packaged status.
+
+See also: [Why the best backtest can mislead: offline trial inventory](DEVELOPMENT_TRIAL_INVENTORY.md).
