@@ -1,0 +1,272 @@
+{
+  "gate": {
+    "status": "no_approved_candidate",
+    "win_rate_target": 0.9,
+    "paper_only": true,
+    "auto_promotion": false,
+    "exchange_orders": false,
+    "independent_review_required": true,
+    "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/b7dbf58268f60e92a372750c94a718135654c5b0/docs/WINRATE_90_GATE.md",
+    "threshold_source_url": "https://github.com/PhiHungVo00/trading-bot/blob/b7dbf58268f60e92a372750c94a718135654c5b0/tradebot/winrate90_gate.py",
+    "legacy_gate_source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/CANDIDATE_GATE.md",
+    "historical_audit_report_id": "prospective-audit",
+    "thresholds": {
+      "schema": "paper-winrate90-v1",
+      "observed_target_both_costs": 0.9,
+      "min_nonterminal_closed_both_costs": 100,
+      "wilson_one_sided_iid_reference": 0.95,
+      "wilson_reference_floor": 0.85,
+      "moving_block_lengths": [
+        5,
+        10
+      ],
+      "moving_block_repetitions": 1000,
+      "moving_block_seed": 90,
+      "moving_block_win_p05_floor": 0.8,
+      "moving_block_mean_p05_strictly_positive": true,
+      "max_sampled_drawdown": 0.1,
+      "leverage": 1,
+      "max_entry_allocation": 0.1,
+      "max_sampled_gross_mark_equity_proxy": 0.2,
+      "min_bar_exposure_coverage": 0.1,
+      "minimum_days": 30,
+      "warmup_bars": 30,
+      "fee_and_slippage_bps_minimum_each_side": 5,
+      "cost_multipliers": [
+        1,
+        2
+      ],
+      "allowlisted_strategies": [
+        "sma-8-24",
+        "trend-8",
+        "trend-20",
+        "reversal-5"
+      ],
+      "forced_terminal_close_included": true,
+      "terminal_closes_excluded_from_minimum": true,
+      "liquidations_allowed": 0,
+      "risk_halts_allowed": 0,
+      "automatic_activation": false,
+      "strictly_positive_total_return_both_costs": true,
+      "strictly_positive_net_expectancy_both_costs": true
+    }
+  },
+  "data_availability": {
+    "scope": "packaged_repository_evidence",
+    "archived_reports_available": true,
+    "archived_historical_holdout_available": true,
+    "prospective_data_available": false,
+    "prospective_evaluation_status": "not_archived",
+    "prospective_data_requirement": "A preregistered future window with compatible trade, mark and funding data and independently reviewed provenance."
+  },
+  "reports": [
+    {
+      "id": "stability",
+      "title": "Futures sensitivity screen",
+      "pr": 31,
+      "revision": "a9c6cf63e72df6ef74e437a287b467f876c72ad5",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/STRATEGY_STABILITY.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/STRATEGY_STABILITY.md",
+      "status": "historical_diagnostic",
+      "summary": "180 parameter, leverage and cost cases across two overlapping BTC samples.",
+      "artifacts": [
+        {
+          "id": "btc-100d-1h-cases",
+          "path": "docs/research/stability/btc-100d-1h-cases.csv",
+          "format": "csv",
+          "sha256": "a494c618eaf84226d76f9f5183e8374b2e62335ef4cf4599955c06bc00dee989",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/research/stability/btc-100d-1h-cases.csv"
+        },
+        {
+          "id": "btc-100d-1h-summary",
+          "path": "docs/research/stability/btc-100d-1h-summary.json",
+          "format": "json",
+          "sha256": "e3f88905b613803735a54efcd1e21aec26c57635dbb39d5a6977161e735b4212",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/research/stability/btc-100d-1h-summary.json"
+        },
+        {
+          "id": "btc-dec-4h-cases",
+          "path": "docs/research/stability/btc-dec-4h-cases.csv",
+          "format": "csv",
+          "sha256": "3ab651db85831ade9fce3575755d5e878aa3aafb58ddff739c79da7d5e7a3770",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/research/stability/btc-dec-4h-cases.csv"
+        },
+        {
+          "id": "btc-dec-4h-summary",
+          "path": "docs/research/stability/btc-dec-4h-summary.json",
+          "format": "json",
+          "sha256": "e6e28142dd6c3f83488fa5999e1c1ca53790225c1b40efa340b65dddd813dac7",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/research/stability/btc-dec-4h-summary.json"
+        }
+      ]
+    },
+    {
+      "id": "holdout-2026",
+      "title": "Frozen BTC and ETH historical evaluation",
+      "pr": null,
+      "revision": "a9c6cf63e72df6ef74e437a287b467f876c72ad5",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/research/2026/README.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/RESEARCH_2026_PROTOCOL.md",
+      "status": "cash_selected",
+      "summary": "The frozen historical evaluation selected cash; both markets had zero trades and undefined win rates.",
+      "artifacts": [
+        {
+          "id": "result",
+          "path": "docs/research/2026/RESULT.json",
+          "format": "json",
+          "sha256": "2ac62475fc00276eda5b7d952867cee217c1d8c5d0e65e0db6798fcf8c773cd8",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/a9c6cf63e72df6ef74e437a287b467f876c72ad5/docs/research/2026/RESULT.json"
+        }
+      ]
+    },
+    {
+      "id": "exit-policy",
+      "title": "Fixed exit policies",
+      "pr": 55,
+      "revision": "d9b02f979caafb2dd3296493495dc71173f5ba76",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/d9b02f979caafb2dd3296493495dc71173f5ba76/docs/WINRATE_EXIT_RESEARCH.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/d9b02f979caafb2dd3296493495dc71173f5ba76/docs/WINRATE_EXIT_RESEARCH_PROTOCOL.md",
+      "status": "no_candidate_selected",
+      "summary": "All 16 BTC cases, including the baseline and four-hour small samples, are archived.",
+      "artifacts": [
+        {
+          "id": "btc-100d-1h",
+          "path": "docs/research/exit-policy/btc-100d-1h.json",
+          "format": "json",
+          "sha256": "9441e8b56d3d64778d987b54a491e9013b92b475766c420a60b3c55521a44dce",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/d9b02f979caafb2dd3296493495dc71173f5ba76/docs/research/exit-policy/btc-100d-1h.json"
+        },
+        {
+          "id": "btc-dec-4h",
+          "path": "docs/research/exit-policy/btc-dec-4h.json",
+          "format": "json",
+          "sha256": "27131c6ef9c9ba3b507d71d582b040603eb13eaef4031587ba3792f6ab6cdf0d",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/d9b02f979caafb2dd3296493495dc71173f5ba76/docs/research/exit-policy/btc-dec-4h.json"
+        },
+        {
+          "id": "summary",
+          "path": "docs/research/exit-policy/summary.csv",
+          "format": "csv",
+          "sha256": "617921f6c0c3bc79047878a7c75540b6e4316487578d459636332eafd1ea5997",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/d9b02f979caafb2dd3296493495dc71173f5ba76/docs/research/exit-policy/summary.csv"
+        }
+      ]
+    },
+    {
+      "id": "entry-filter",
+      "title": "Momentum and friction entry filters",
+      "pr": 56,
+      "revision": "26f68150006c679520d5a87d22f24288bedf0c32",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/26f68150006c679520d5a87d22f24288bedf0c32/docs/WINRATE_ENTRY_RESEARCH.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/26f68150006c679520d5a87d22f24288bedf0c32/docs/WINRATE_ENTRY_PROTOCOL.md",
+      "status": "failed_screen",
+      "summary": "Every candidate failed the frozen all-cell development gate. All 20 cases are archived.",
+      "artifacts": [
+        {
+          "id": "entry-filter-development-20261228",
+          "path": "docs/research/entry-filter-development-20261228.json",
+          "format": "json",
+          "sha256": "59008ea2bd0eec0fe6dc1f8912b17d6f4087221f55099327f525b6efa41fc860",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/26f68150006c679520d5a87d22f24288bedf0c32/docs/research/entry-filter-development-20261228.json"
+        }
+      ]
+    },
+    {
+      "id": "winrate-validation",
+      "title": "Win rate, payoff and cost diagnostics",
+      "pr": 58,
+      "revision": "42396c1714af3a3011632f6c9b4ec92758cdb314",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/42396c1714af3a3011632f6c9b4ec92758cdb314/docs/WINRATE_VALIDATION.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/42396c1714af3a3011632f6c9b4ec92758cdb314/docs/WINRATE_VALIDATION.md",
+      "status": "failed_screen",
+      "summary": "All 90 matched cost screens were blocked. The two tables include 198 rows with benchmarks and cash controls.",
+      "artifacts": [
+        {
+          "id": "btc-100d-1h-diagnostics",
+          "path": "docs/research/winrate/btc-100d-1h-diagnostics.csv",
+          "format": "csv",
+          "sha256": "ac904d0ba9f05e6254b1a3eb83f42aa4b23894158896bf0ad1153d85c3d3d5ac",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/42396c1714af3a3011632f6c9b4ec92758cdb314/docs/research/winrate/btc-100d-1h-diagnostics.csv"
+        },
+        {
+          "id": "btc-dec-4h-diagnostics",
+          "path": "docs/research/winrate/btc-dec-4h-diagnostics.csv",
+          "format": "csv",
+          "sha256": "63fd5e7a565dce52cb59009354503655ed6c4ea33ae88641d949920d790e048a",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/42396c1714af3a3011632f6c9b4ec92758cdb314/docs/research/winrate/btc-dec-4h-diagnostics.csv"
+        }
+      ]
+    },
+    {
+      "id": "selective-confidence",
+      "title": "Selective confidence and abstention",
+      "pr": 60,
+      "revision": "c2da0f9d529bba66caf0e15e6bea95f708f1c58c",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/c2da0f9d529bba66caf0e15e6bea95f708f1c58c/docs/SELECTIVE_CONFIDENCE_RESEARCH.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/c2da0f9d529bba66caf0e15e6bea95f708f1c58c/docs/SELECTIVE_CONFIDENCE_PROTOCOL.md",
+      "status": "failed_screen",
+      "summary": "All four selective rules abstained on the test folds. Their win rates are undefined.",
+      "artifacts": [
+        {
+          "id": "selective-confidence-development-20261228",
+          "path": "docs/research/selective-confidence-development-20261228.json",
+          "format": "json",
+          "sha256": "f1aca967ab3d0e3d9f10dc13b2a34530d122718bb193b88695612197676d40b4",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/c2da0f9d529bba66caf0e15e6bea95f708f1c58c/docs/research/selective-confidence-development-20261228.json"
+        }
+      ]
+    },
+    {
+      "id": "regime-ensemble",
+      "title": "Regime and ensemble screen",
+      "pr": 61,
+      "revision": "2902e83e52fea98efeae5d4e9bec1ba2b667cd5b",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/2902e83e52fea98efeae5d4e9bec1ba2b667cd5b/docs/WINRATE_REGIME_ENSEMBLE.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/2902e83e52fea98efeae5d4e9bec1ba2b667cd5b/docs/WINRATE_REGIME_ENSEMBLE_PROTOCOL.md",
+      "status": "failed_screen",
+      "summary": "Zero of 20 cases cleared the screen. One-trade 100% results failed the sample and coverage gates.",
+      "artifacts": [
+        {
+          "id": "development-20261228",
+          "path": "docs/research/regime-ensemble/development-20261228.json",
+          "format": "json",
+          "sha256": "d1465707e8357358bad16b704711900eb4f977523bd6cb97cda5bd20a4b72b50",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/2902e83e52fea98efeae5d4e9bec1ba2b667cd5b/docs/research/regime-ensemble/development-20261228.json"
+        },
+        {
+          "id": "summary",
+          "path": "docs/research/regime-ensemble/summary.csv",
+          "format": "csv",
+          "sha256": "502206c3fbc7610d9418d82731c1768388e34e280739eda3e3a9f3c2cf9eb6b0",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/2902e83e52fea98efeae5d4e9bec1ba2b667cd5b/docs/research/regime-ensemble/summary.csv"
+        }
+      ]
+    },
+    {
+      "id": "prospective-audit",
+      "title": "Prospective 90% gate and historical audit",
+      "pr": 62,
+      "revision": "b7dbf58268f60e92a372750c94a718135654c5b0",
+      "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/b7dbf58268f60e92a372750c94a718135654c5b0/docs/WINRATE_90_GATE.md",
+      "protocol_url": "https://github.com/PhiHungVo00/trading-bot/blob/b7dbf58268f60e92a372750c94a718135654c5b0/docs/WINRATE_90_GATE.md",
+      "status": "historical_audit_blocked",
+      "summary": "All 234 historical audit rows were blocked. No eligible prospective evaluation is archived.",
+      "artifacts": [
+        {
+          "id": "historical-audit-summary",
+          "path": "docs/research/winrate90/historical-audit-summary.json",
+          "format": "json",
+          "sha256": "6e6a9bfd9c347184ad39458760322cc0ff57cf2ad304d0ae71f442c67c0aa3d4",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/b7dbf58268f60e92a372750c94a718135654c5b0/docs/research/winrate90/historical-audit-summary.json"
+        },
+        {
+          "id": "historical-audit",
+          "path": "docs/research/winrate90/historical-audit.csv",
+          "format": "csv",
+          "sha256": "3374264a3b2e4bb88abd820e112f5bf26f07d1d7182516d0f9f291a4807f2a89",
+          "source_url": "https://github.com/PhiHungVo00/trading-bot/blob/b7dbf58268f60e92a372750c94a718135654c5b0/docs/research/winrate90/historical-audit.csv"
+        }
+      ]
+    }
+  ]
+}

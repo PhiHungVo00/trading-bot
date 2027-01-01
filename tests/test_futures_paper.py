@@ -1,6 +1,7 @@
 import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -191,12 +192,12 @@ class FuturesPaperTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs),self.assertRaises(ValueError):
                 self.poll(sample(0,2),**kwargs)
         unrelated=Path(self.temp.name)/"other.db"
-        with sqlite3.connect(unrelated) as conn:
+        with closing(sqlite3.connect(unrelated)) as conn, conn:
             conn.execute("CREATE TABLE keep(secret TEXT)")
         with self.assertRaisesRegex(ValueError,"unrelated"):
             run_futures_paper(sample(0,2),lambda _:1,unrelated,config=CFG,
                               strategy_id="v1",as_of=T+3*H)
-        with sqlite3.connect(unrelated) as conn:
+        with closing(sqlite3.connect(unrelated)) as conn, conn:
             self.assertEqual(conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall(),
                              [("keep",)])
 

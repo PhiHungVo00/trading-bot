@@ -1,0 +1,7 @@
+Exact local corrected freeze: 2c9db3555097f9cb2411b14689eab6477d51e14a
+Tree: 5381b1038bde17cf78b9e9ece87545307c68857f
+Wheel was built, installed into a separate venv, then tested via the revision-matched W3C browser script. Actual observed output:
+PASS 320px: paired real host, configured, ran, paused, read ledger, ran paired Lab, filtered stale News, changed preferences, revoked session
+PASS 390px: paired real host, configured, ran, paused, read ledger, ran paired Lab, filtered stale News, changed preferences, revoked session
+PASS 1280px: paired real host, configured, ran, paused, read ledger, ran paired Lab, filtered stale News, changed preferences, revoked session
+Exit 0. Independent manifest/asset decode proof in pwa-installability-local.json. This is local product proof only; not a hosted exact commit run, Windows runtime, Android device, or installed OS PWA.

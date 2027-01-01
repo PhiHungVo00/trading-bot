@@ -1,0 +1,31 @@
+{
+  "status": "local_preflight_only_hosted_run_blocked",
+  "revision": "2c9db3555097f9cb2411b14689eab6477d51e14a",
+  "tree": "5381b1038bde17cf78b9e9ece87545307c68857f",
+  "wheel_sha256": "ab604e10c3489697bfbf1742cadf4812a765519dd71cda1ca2aa5a6d9fb02ecb",
+  "local_portable_sha256": "808936546929b95e22755a9e4c193cff190d19084ee91d19ecb0a387459d7d63",
+  "windows_archive_inspection": {
+    "runtime": "embedded-windows-x64",
+    "paper_only": true,
+    "default_news_collection": false,
+    "opt_in_news_launcher": true,
+    "pwa_manifest": {
+      "name": "Vua Cờ Bạc",
+      "short_name": "Vua Cờ Bạc",
+      "scope": "/",
+      "display": "standalone",
+      "icons": [
+        192,
+        512
+      ]
+    },
+    "artwork_sha256": {
+      "suong-mai-hero.webp": "7cf3f7ce45c1f393bed170cce45247626cbd2db6fca2bed6d43d539e6615aa66",
+      "suong-mai-avatar.webp": "8875bf7662112cf1597e19fa673286cd0b7487af879832d5d0ff1bf47967c6c8"
+    }
+  },
+  "hosted_native_verified": false,
+  "windows_runtime_verified": false,
+  "pwa_os_install_verified": false,
+  "release_published": false
+}

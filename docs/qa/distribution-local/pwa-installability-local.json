@@ -1,0 +1,92 @@
+{
+  "local_composed_commit": "2c9db3555097f9cb2411b14689eab6477d51e14a",
+  "local_tree": "5381b1038bde17cf78b9e9ece87545307c68857f",
+  "os_install_verified": false,
+  "hosted_ci": "blocked",
+  "results": [
+    {
+      "width": 320,
+      "manifest_errors": [],
+      "installability_errors": [],
+      "decoded": [
+        [
+          "/icon192.png",
+          192,
+          192
+        ],
+        [
+          "/icon512.png",
+          512,
+          512
+        ],
+        [
+          "/art/suong-mai-hero.webp",
+          447,
+          720
+        ],
+        [
+          "/art/suong-mai-avatar.webp",
+          192,
+          192
+        ]
+      ],
+      "visible_hero": true
+    },
+    {
+      "width": 390,
+      "manifest_errors": [],
+      "installability_errors": [],
+      "decoded": [
+        [
+          "/icon192.png",
+          192,
+          192
+        ],
+        [
+          "/icon512.png",
+          512,
+          512
+        ],
+        [
+          "/art/suong-mai-hero.webp",
+          447,
+          720
+        ],
+        [
+          "/art/suong-mai-avatar.webp",
+          192,
+          192
+        ]
+      ],
+      "visible_hero": true
+    },
+    {
+      "width": 1280,
+      "manifest_errors": [],
+      "installability_errors": [],
+      "decoded": [
+        [
+          "/icon192.png",
+          192,
+          192
+        ],
+        [
+          "/icon512.png",
+          512,
+          512
+        ],
+        [
+          "/art/suong-mai-hero.webp",
+          447,
+          720
+        ],
+        [
+          "/art/suong-mai-avatar.webp",
+          192,
+          192
+        ]
+      ],
+      "visible_hero": true
+    }
+  ]
+}
