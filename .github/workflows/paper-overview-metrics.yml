@@ -1,0 +1,28 @@
+name: paper-overview-metrics
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['tradebot/**','tests/browser_paper_control.py','tests/browser_paper_control_metrics.py','pyproject.toml','.github/workflows/paper-overview-metrics.yml']
+  push:
+    branches: [main]
+    paths: ['tradebot/**','tests/browser_paper_control.py','tests/browser_paper_control_metrics.py','pyproject.toml','.github/workflows/paper-overview-metrics.yml']
+permissions:
+  contents: read
+jobs:
+  bot-overview-metrics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: {persist-credentials: false}
+      - name: Verify selected simulated ledgers and failure states in Chrome
+        run: |
+          set -euo pipefail
+          export PATH="${CHROMEWEBDRIVER:-/usr/local/bin}:$PATH"
+          chromedriver --version
+          google-chrome --version
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/overview-wheel" .
+          python -m venv "$RUNNER_TEMP/overview-env"
+          "$RUNNER_TEMP/overview-env/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/overview-wheel/*.whl
+          cd "$RUNNER_TEMP"
+          PAPER_QA_INSTALLED=1 "$RUNNER_TEMP/overview-env/bin/python" "$GITHUB_WORKSPACE/tests/browser_paper_control_metrics.py"
