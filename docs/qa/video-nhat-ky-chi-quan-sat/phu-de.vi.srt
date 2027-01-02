@@ -1,0 +1,50 @@
+1
+00:00:00,400 --> 00:00:03,418
+Mình thử xem Sương Mai có tự ý lấy dữ
+liệu hay không nhé.
+
+2
+00:00:03,718 --> 00:00:07,711
+Chưa cho phép: chương trình dừng, không
+tạo sổ và không gọi sàn.
+
+3
+00:00:09,567 --> 00:00:14,094
+Trên web Toobit: một giao dịch ảo bằng
+tay, đóng lại với khoản lỗ nhỏ sau phí.
+
+4
+00:00:14,394 --> 00:00:19,745
+Windows đã nhận sổ lệnh. Dấu giờ của
+sàn đi trước máy 169 ms.
+
+5
+00:00:21,650 --> 00:00:26,711
+Phát lại bằng dữ liệu kiểm thử, không gọi
+lại sàn hay dùng máy của anh.
+
+6
+00:00:27,011 --> 00:00:32,258
+Chưa rõ đồng hồ nào lệch, chương trình từ
+chối mẫu thay vì tự sửa giờ.
+
+7
+00:00:34,150 --> 00:00:40,001
+Ba lượt hợp lệ từ phản hồi tổng hợp. Sổ
+ghi riêng giờ sự kiện và giờ nhận.
+
+8
+00:00:40,300 --> 00:00:46,975
+Không có giao dịch nào đã đóng. Tỷ lệ
+thắng chưa xác định, không phải 100%.
+
+9
+00:00:48,900 --> 00:00:55,296
+38 bài kiểm liên quan đều đạt. Đây là kết
+quả phần mềm, không phải kết quả đầu
+tư.
+
+10
+00:00:57,150 --> 00:01:03,651
+Bộ kiểm báo cáo đã qua Android giả lập.
+Sổ tay mới có 51 trang. Chưa phát hành.
