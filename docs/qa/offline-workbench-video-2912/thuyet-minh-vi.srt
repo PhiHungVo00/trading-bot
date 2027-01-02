@@ -1,0 +1,87 @@
+1
+00:00:00,100 --> 00:00:03,025
+Em đang chạy thử bản mới của Sương Mai ngay trên giao diện thật.
+
+2
+00:00:03,025 --> 00:00:04,649
+Cả năm tab vẫn còn nguyên.
+
+3
+00:00:04,649 --> 00:00:08,400
+Vào Lab để kiểm tra chiến lược ở môi trường mô phỏng.
+
+4
+00:00:08,500 --> 00:00:12,505
+Trong mục thử nghiệm ngoại tuyến, em chọn mô hình khớp lệnh chờ, rồi bấm chạy.
+
+5
+00:00:12,505 --> 00:00:16,405
+Ở giả lập cơ sở, khớp một phẩy năm, còn lại một phẩy năm bị hủy.
+
+6
+00:00:16,405 --> 00:00:19,100
+Lỗ gần chín.
+
+7
+00:00:19,200 --> 00:00:21,057
+Chuyển sang tình huống phí cao hơn.
+
+8
+00:00:21,057 --> 00:00:24,469
+Với chính bộ dữ liệu này, phần lỗ tăng lên chín phẩy không bảy năm.
+
+9
+00:00:24,469 --> 00:00:26,800
+Đây không phải tiền thật.
+
+10
+00:00:26,900 --> 00:00:30,707
+Nếu phải đứng sau nhiều lệnh hơn trong hàng chờ, mô hình không khớp được gì cả.
+
+11
+00:00:30,707 --> 00:00:34,500
+Không có giao dịch thì không có tỷ lệ thắng.
+
+12
+00:00:34,600 --> 00:00:37,444
+Bây giờ em chọn phép thử đổi vòng qua ba tài sản.
+
+13
+00:00:37,444 --> 00:00:39,741
+Mô phỏng danh nghĩa có lãi hai phẩy bốn tám.
+
+14
+00:00:39,741 --> 00:00:46,500
+Nhưng khi phí và điều kiện khớp xấu đi, kết quả lại lỗ sáu phẩy bốn tám.
+
+15
+00:00:46,600 --> 00:00:49,676
+Nếu chặng thứ hai không khớp, tài sản vẫn còn ở chặng trước.
+
+16
+00:00:49,676 --> 00:00:55,600
+Mở từng chi tiết để xem số dư bị giữ lại, thay vì giả định rằng cả vòng sẽ luôn thành công.
+
+17
+00:00:55,700 --> 00:00:57,905
+Đây là cùng ứng dụng trên khung máy tính.
+
+18
+00:00:57,905 --> 00:01:01,352
+Có thể mở rộng nghiên cứu mà không làm mất Lab và các tab cũ.
+
+19
+00:01:01,352 --> 00:01:08,000
+Hai kết quả luôn có nhãn giả lập, và chưa chứng minh tỷ lệ thắng chín mươi phần trăm.
+
+20
+00:01:08,100 --> 00:01:11,164
+Em đã kiểm tra trực tiếp bản cài thử này trên máy hiện tại.
+
+21
+00:01:11,164 --> 00:01:12,359
+Nhánh vẫn chưa gộp.
+
+22
+00:01:12,359 --> 00:01:16,000
+Anh duyệt giao diện trước, rồi mới tính đến phát hành.
