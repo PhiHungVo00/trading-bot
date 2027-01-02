@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from tradebot.backtest import run_backtest
 from tradebot.models import Candle
@@ -223,6 +224,186 @@ class PaperTest(unittest.TestCase):
         self.assertIsNone(empty["activation_time"])
         recovered = run_paper(self.bars[:4], always_buy, self.db, as_of=self.bars[4].timestamp, **cfg)
         self.assertEqual(recovered["warmup_bars"], 4)
+
+    def test_forward_late_batch_cannot_fill_before_receipt_but_queues_future_open(self):
+        cfg = dict(interval_seconds=3600, warmup=True, fee_bps=0, slippage_bps=0)
+        late = timedelta(minutes=30)
+        run_paper(self.bars[:2], BuyAndHold(), self.db,
+                  as_of=self.bars[2].timestamp + late, **cfg)
+        caught_up = run_paper(self.bars[2:5], BuyAndHold(), self.db,
+                              as_of=self.bars[5].timestamp + late, **cfg)
+        self.assertEqual(caught_up["trade_count"], 0)
+        next_poll = run_paper(self.bars[5:6], BuyAndHold(), self.db,
+                              as_of=self.bars[6].timestamp + late, **cfg)
+        self.assertEqual(next_poll["trade_count"], 0)
+        active = run_paper(self.bars[6:7], BuyAndHold(), self.db,
+                           as_of=self.bars[7].timestamp + late, **cfg)
+        self.assertEqual(active["trade_count"], 1)
+        trade = active["trades"][0]
+        self.assertEqual(datetime.fromisoformat(trade["signal_timestamp"]), self.bars[4].timestamp)
+        self.assertEqual(datetime.fromisoformat(trade["timestamp"]), self.bars[6].timestamp)
+        self.assertEqual(trade["price"], self.bars[6].open)
+        self.assertEqual(datetime.fromisoformat(trade["signal_received_at"]), self.bars[5].timestamp + late)
+        self.assertEqual(active["forward_receipt_model"], "scheduled_open")
+        duplicate = run_paper(self.bars[2:7], BuyAndHold(), self.db,
+                              as_of=self.bars[7].timestamp + late, **cfg)
+        self.assertEqual(duplicate["trades"], active["trades"])
+        self.assertEqual(duplicate["processed_bars"], 0)
+
+    def test_forward_catchup_executes_only_earlier_scheduled_intent_and_then_later_exit(self):
+        cfg = dict(interval_seconds=3600, warmup=True, fee_bps=0, slippage_bps=0)
+        def signal(history):
+            return 1 if len(history) == 2 else (-1 if len(history) in (3, 5) else 0)
+        run_paper(self.bars[:2], signal, self.db, as_of=self.bars[2].timestamp, **cfg)
+        late = timedelta(minutes=30)
+        observed = run_paper(self.bars[2:5], signal, self.db,
+                             as_of=self.bars[5].timestamp + late, **cfg)
+        self.assertEqual([(t["side"], t["price"]) for t in observed["trades"]],
+                         [("buy", self.bars[2].open)])
+        final = run_paper(self.bars[5:7], signal, self.db,
+                          as_of=self.bars[7].timestamp + late, **cfg)
+        self.assertEqual([(t["side"], t["price"]) for t in final["trades"]],
+                         [("buy", self.bars[2].open), ("sell", self.bars[6].open)])
+
+    def test_forward_risk_exit_cannot_use_open_before_observed_drawdown(self):
+        market = [candle(0), candle(1, 100, 80), candle(2, 70, 60),
+                  candle(3, 50, 40), candle(4, 35, 30)]
+        cfg = dict(interval_seconds=3600, warmup=True, allocation=1.0,
+                   max_drawdown=0.05, fee_bps=0, slippage_bps=0)
+        run_paper(market[:1], always_buy, self.db, as_of=market[1].timestamp, **cfg)
+        observed = run_paper(market[1:3], always_buy, self.db,
+                             as_of=market[3].timestamp + timedelta(minutes=30), **cfg)
+        self.assertTrue(observed["risk_halted"])
+        self.assertEqual([t["side"] for t in observed["trades"]], ["buy"])
+        final = run_paper(market[3:], always_buy, self.db,
+                          as_of=market[4].timestamp + timedelta(hours=1), **cfg)
+        self.assertEqual([(t["side"], t["price"]) for t in final["trades"]],
+                         [("buy", 100), ("sell", 35)])
+        self.assertEqual(final["quantity"], 0)
+
+    def test_forward_duplicate_receipt_clock_and_older_poll_rejected(self):
+        cfg = dict(interval_seconds=3600, warmup=True)
+        run_paper(self.bars[:2], always_buy, self.db, as_of=self.bars[2].timestamp, **cfg)
+        run_paper(self.bars[:2], always_buy, self.db, as_of=self.bars[4].timestamp, **cfg)
+        before = paper_status(self.db)
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            run_paper(self.bars[2:3], always_buy, self.db,
+                      as_of=self.bars[3].timestamp, **cfg)
+        self.assertEqual(paper_status(self.db), before)
+
+    def test_legacy_forward_ledger_preserved_but_missing_receipts_cannot_advance(self):
+        cfg = dict(interval_seconds=3600, warmup=True)
+        run_paper(self.bars[:2], always_buy, self.db, as_of=self.bars[2].timestamp, **cfg)
+        # Downgrade only this synthetic ledger to the pre-receipt schema.
+        with closing(sqlite3.connect(self.db)) as conn, conn:
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            if version == 2:
+                conn.execute("DROP TABLE paper_forward_receipts")
+                conn.execute("ALTER TABLE paper_account DROP COLUMN last_receipt")
+                conn.execute("ALTER TABLE paper_account DROP COLUMN manual_intervention_at")
+                conn.execute("PRAGMA user_version=1")
+        before = paper_status(self.db)
+        self.assertEqual(before["forward_receipt_model"], "legacy_unverified")
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            run_paper(self.bars[2:3], always_buy, self.db,
+                      as_of=self.bars[3].timestamp, **cfg)
+        self.assertEqual(paper_status(self.db), before)
+        self.assertTrue(set_kill_switch(self.db)["halted"])
+
+    def test_forward_missing_receipt_row_cannot_silently_advance(self):
+        cfg = dict(interval_seconds=3600, warmup=True)
+        run_paper(self.bars[:2], always_buy, self.db, as_of=self.bars[2].timestamp, **cfg)
+        with closing(sqlite3.connect(self.db)) as conn, conn:
+            exists = conn.execute("SELECT 1 FROM sqlite_master WHERE name='paper_forward_receipts'").fetchone()
+            if exists:
+                conn.execute("DELETE FROM paper_forward_receipts WHERE ts=(SELECT MAX(ts) FROM paper_bars)")
+        before = paper_status(self.db)
+        self.assertEqual(before["forward_receipt_model"], "receipt_incomplete")
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            run_paper(self.bars[2:3], always_buy, self.db,
+                      as_of=self.bars[3].timestamp, **cfg)
+        self.assertEqual(paper_status(self.db), before)
+
+    def test_forward_manual_halt_cancels_delayed_entry_without_rearming_on_overlap(self):
+        cfg = dict(interval_seconds=3600, warmup=True)
+        late = timedelta(minutes=10)
+        run_paper(self.bars[:2], BuyAndHold(), self.db,
+                  as_of=self.bars[2].timestamp + late, **cfg)
+        run_paper(self.bars[2:3], BuyAndHold(), self.db,
+                  as_of=self.bars[3].timestamp + late, **cfg)
+        self.assertTrue(set_kill_switch(self.db)["halted"])
+        self.assertFalse(set_kill_switch(self.db, False)["halted"])
+        result = run_paper(self.bars[2:6], BuyAndHold(), self.db,
+                           as_of=self.bars[6].timestamp + late, **cfg)
+        self.assertEqual(result["trade_count"], 0)
+
+    def test_forward_neutral_receipt_does_not_erase_earlier_nonzero_event_due_same_open(self):
+        cfg = dict(interval_seconds=3600, warmup=True, fee_bps=0, slippage_bps=0)
+        signal = lambda history: 1 if len(history) == 2 else 0
+        run_paper(self.bars[:1], signal, self.db, as_of=self.bars[1].timestamp, **cfg)
+        run_paper(self.bars[1:2], signal, self.db,
+                  as_of=self.bars[3].timestamp + timedelta(minutes=10), **cfg)
+        run_paper(self.bars[2:3], signal, self.db,
+                  as_of=self.bars[3].timestamp + timedelta(minutes=20), **cfg)
+        final = run_paper(self.bars[3:5], signal, self.db, as_of=self.bars[5].timestamp, **cfg)
+        self.assertEqual(final["trade_count"], 1)
+        self.assertEqual(datetime.fromisoformat(final["trades"][0]["signal_timestamp"]),
+                         self.bars[1].timestamp)
+        self.assertEqual(datetime.fromisoformat(final["trades"][0]["timestamp"]),
+                         self.bars[4].timestamp)
+
+    def test_forward_manual_intervention_before_or_after_unobserved_due_open_disqualifies(self):
+        cfg = dict(interval_seconds=3600, warmup=True)
+        late = timedelta(minutes=10)
+        for control_time in (self.bars[4].timestamp - late, self.bars[4].timestamp + late):
+            with self.subTest(control_time=control_time):
+                db = Path(self.dir.name) / f"{control_time.hour}-{control_time.minute}.sqlite"
+                run_paper(self.bars[:2], BuyAndHold(), db, as_of=self.bars[2].timestamp + late, **cfg)
+                run_paper(self.bars[2:3], BuyAndHold(), db, as_of=self.bars[3].timestamp + late, **cfg)
+                with patch("tradebot.paper.datetime", wraps=datetime) as clock:
+                    clock.now.return_value = control_time
+                    set_kill_switch(db)
+                    clock.now.return_value = control_time + timedelta(minutes=1)
+                    set_kill_switch(db, False)
+                # Conservatively cancel any not-yet-recorded entry, even if
+                # its hypothetical open elapsed during stale/unavailable data.
+                final = run_paper(self.bars[3:5], BuyAndHold(), db,
+                                  as_of=self.bars[5].timestamp + late, **cfg)
+                self.assertEqual(final["trade_count"], 0)
+                self.assertEqual(final["forward_evidence_status"], "manual_intervention_unqualified")
+                self.assertEqual(datetime.fromisoformat(final["manual_intervention_at"]), control_time)
+                self.assertEqual(final["total_bars"], 5)
+
+    def test_forward_manual_intervention_does_not_erase_already_recorded_trade(self):
+        cfg = dict(interval_seconds=3600, warmup=True)
+        run_paper(self.bars[:2], BuyAndHold(), self.db, as_of=self.bars[2].timestamp, **cfg)
+        booked = run_paper(self.bars[2:3], BuyAndHold(), self.db,
+                           as_of=self.bars[3].timestamp, **cfg)
+        self.assertEqual(booked["trade_count"], 1)
+        with patch("tradebot.paper.datetime", wraps=datetime) as clock:
+            clock.now.return_value = self.bars[3].timestamp + timedelta(minutes=10)
+            set_kill_switch(self.db)
+            set_kill_switch(self.db, False)
+        final = run_paper(self.bars[3:4], BuyAndHold(), self.db,
+                          as_of=self.bars[4].timestamp, **cfg)
+        self.assertEqual(final["trades"], booked["trades"])
+        self.assertEqual(final["forward_evidence_status"], "manual_intervention_unqualified")
+
+    def test_forward_forced_risk_exit_does_not_call_failed_strategy_after_risk_halt(self):
+        market = [candle(0), candle(1, 100, 80), candle(2, 70, 60)]
+        cfg = dict(interval_seconds=3600, warmup=True, allocation=1.0,
+                   max_drawdown=0.05, fee_bps=0, slippage_bps=0)
+        def signal(history):
+            if len(history) > 1:
+                raise RuntimeError("strategy cannot evaluate")
+            return 1
+        run_paper(market[:1], signal, self.db, as_of=market[1].timestamp, **cfg)
+        observed = run_paper(market[1:2], signal, self.db, as_of=market[2].timestamp, **cfg)
+        self.assertTrue(observed["risk_halted"])
+        final = run_paper(market[2:], signal, self.db,
+                          as_of=market[2].timestamp + timedelta(hours=1), **cfg)
+        self.assertEqual([(t["side"], t["price"]) for t in final["trades"]],
+                         [("buy", 100), ("sell", 70)])
 
     def test_extreme_percentage_is_rejected_before_fill_or_bar_persists(self):
         config = dict(initial_cash=1.0, fee_bps=0.0, slippage_bps=0.0, allocation=1.0)
