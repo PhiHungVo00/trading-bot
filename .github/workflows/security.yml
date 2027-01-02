@@ -86,7 +86,7 @@ jobs:
           "$RUNNER_TEMP/audit-tools/bin/pip-audit" --strict --disable-pip --require-hashes --progress-spinner=off --requirement requirements/security.lock.txt --format cyclonedx-json --output "$RUNNER_TEMP/security-lock.cdx.json"
       - name: Retain dependency inventory for 7 days
         if: ${{ !cancelled() && steps.advisories.outcome != 'skipped' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: security-dependency-inventory
           path: |
