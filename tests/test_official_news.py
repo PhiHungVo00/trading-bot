@@ -83,6 +83,9 @@ def test_bad_no_guess_or_markup():
     b"<rss><channel>" + b"<item/>"*501+b"</channel></rss>",
     b"<rss><channel>" + b"<n/>"*30001+b"</channel></rss>",
     b"x"*(news.MAX_FEED+1),
+], ids=[
+    "internal-dtd", "external-dtd", "html", "truncated-xml", "empty-rss",
+    "excessive-depth", "excessive-items", "excessive-nodes", "oversized-feed",
 ])
 def test_reject_xml(raw):
     with pytest.raises(ValueError):
