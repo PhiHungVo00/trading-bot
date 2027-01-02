@@ -1,0 +1,60 @@
+{
+  "adapter": "tradebot.news-context.v1",
+  "as_of": "2026-12-28T08:00:00+00:00",
+  "context_state": "informational_only",
+  "events": [
+    {
+      "item_id": "76653060d52d2b7295a62278166c58e07d5dcd18dd084bf991daf75c22b3ef4d",
+      "reason": "informational_headline_only",
+      "risk_level": "unknown",
+      "score": null,
+      "status": "refused"
+    }
+  ],
+  "execution_authorized": false,
+  "informational_context": {
+    "by_category": {
+      "macro": 1
+    },
+    "by_scope": {
+      "broad_market": 1
+    },
+    "count": 1,
+    "fresh": 1,
+    "items": [
+      {
+        "category": "macro",
+        "freshness": "fresh",
+        "item_id": "76653060d52d2b7295a62278166c58e07d5dcd18dd084bf991daf75c22b3ef4d",
+        "observation_age_seconds": 0.0,
+        "observed_at": "2026-12-28T08:00:00+00:00",
+        "published_at": "2026-12-28T07:00:00+00:00",
+        "publisher_host": "www.federalreserve.gov",
+        "risk_level": "unknown",
+        "scope": "broad_market",
+        "status": "informational_only"
+      }
+    ],
+    "stale": 0
+  },
+  "input_sha256": "3089f1c36bbd99af9793c874ee7e8b9de9075884aa63d7944693a595544be833",
+  "is_synthetic": true,
+  "paper_only": true,
+  "policy": {
+    "max_observation_age_seconds": 86400,
+    "max_snapshot_age_seconds": 900,
+    "pause_score": 4,
+    "reduce_score": 2,
+    "scheduled_lead_seconds": 1800,
+    "schema_version": 1
+  },
+  "recommendation": "abstain",
+  "schema_version": 1,
+  "snapshot_generated_at": "2026-12-28T08:00:00+00:00",
+  "source_status": "ok",
+  "symbol": "BTCUSDT",
+  "venue": "binance",
+  "warnings": [
+    "informational_headlines_not_scored"
+  ]
+}

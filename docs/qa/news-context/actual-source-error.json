@@ -1,0 +1,35 @@
+{
+  "adapter": "tradebot.news-context.v1",
+  "as_of": "2026-12-28T09:39:00+00:00",
+  "context_state": "unknown",
+  "events": [],
+  "execution_authorized": false,
+  "informational_context": {
+    "by_category": {},
+    "by_scope": {},
+    "count": 0,
+    "fresh": 0,
+    "items": [],
+    "stale": 0
+  },
+  "input_sha256": "bb6f6da7456b44a71665766749bfe5509d0f41894f722fb727b367ad05fc29b9",
+  "is_synthetic": false,
+  "paper_only": true,
+  "policy": {
+    "max_observation_age_seconds": 86400,
+    "max_snapshot_age_seconds": 900,
+    "pause_score": 4,
+    "reduce_score": 2,
+    "scheduled_lead_seconds": 1800,
+    "schema_version": 1
+  },
+  "recommendation": "abstain",
+  "schema_version": 1,
+  "snapshot_generated_at": "2026-12-28T09:38:06.251225+00:00",
+  "source_status": "error",
+  "symbol": "BTCUSDT",
+  "venue": "binance",
+  "warnings": [
+    "source_unavailable_or_incomplete"
+  ]
+}
