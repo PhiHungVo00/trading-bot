@@ -1,0 +1,65 @@
+{
+  "input_sha256": {
+    "calibration-1h.json": "3b7cb44c01c3b897d5ed9a307d8a92882026057fcf8f4d3d5907748d77ec525e",
+    "calibration-4h.json": "91ec13323937b44afb2bf362494a3d694fb3fd03ea8d9d9989df6c8b7ed1d124",
+    "entry.json": "59008ea2bd0eec0fe6dc1f8912b17d6f4087221f55099327f525b6efa41fc860",
+    "exit-1h.json": "9441e8b56d3d64778d987b54a491e9013b92b475766c420a60b3c55521a44dce",
+    "exit-4h.json": "27131c6ef9c9ba3b507d71d582b040603eb13eaef4031587ba3792f6ab6cdf0d"
+  },
+  "captures": [
+    {
+      "scene": "scope",
+      "command": "python report_view.py --sources sources --scene scope",
+      "exit_code": 0,
+      "stdout": "mode: PAPER SIMULATION / no exchange orders\nAll datasets: previously inspected, NOT fresh holdout\nBTCUSDT 1h | 2400 closed candles | 300 funding\n  UTC 2026-09-19 to 2026-12-28\n  dataset SHA-256 309de060cab3086c1e1bf5c4...\nBTCUSDT 4h | 156 closed candles | 78 funding\n  UTC 2026-12-01 to 2026-12-26\n  dataset SHA-256 df77d5429242f5c24b4e300c...\nThree studies use identical dataset hashes.\nselection_allowed = false\n"
+    },
+    {
+      "scene": "baseline",
+      "command": "python report_view.py --sources sources --scene baseline",
+      "exit_code": 0,
+      "stdout": "BTC 1h | trend 8/24 | leverage 1x | cost 1x\nclosed=115   wins=35   losses=80   win rate=30.43%\nmean winner: +27.78 USDT   mean loser: -10.73 USDT\nbreak-even fraction (observed payoff): 27.86%\nmean net P&L/trade: +0.99   PF: 1.133\nnet return: +1.14%   max sampled DD: 4.11%\nWilson 95% (IID illustration): 22.77% .. 39.36%\n"
+    },
+    {
+      "scene": "entry1",
+      "command": "python report_view.py --sources sources --scene entry1",
+      "exit_code": 0,
+      "stdout": "BTC 1h | all entry candidates (cost 1x and 2x)\npolicy                  N/win@1x      net1x    DD1x  N/win@2x      net2x\ntrend8-24               115/ 30.43%   +1.14%   4.11% 115/ 25.22%   -1.15%\nmomentum-z05-cost1      103/ 31.07%   +1.78%   3.66% 100/ 28.00%   -0.07%\nmomentum-z05-cost2      100/ 32.00%   +1.94%   3.51%  86/ 27.91%   +0.52%\nmomentum-z10-cost1       89/ 32.58%   +2.35%   2.92%  88/ 27.27%   +0.60%\nmomentum-z10-cost2       88/ 32.95%   +2.38%   2.89%  79/ 29.11%   +1.36%\n1h favorable cells alone do NOT pass all-cell screening.\n"
+    },
+    {
+      "scene": "entry4",
+      "command": "python report_view.py --sources sources --scene entry4",
+      "exit_code": 0,
+      "stdout": "BTC 4h | all entry candidates (cost 1x and 2x)\npolicy                  N/win@1x      net1x    DD1x  N/win@2x      net2x\ntrend8-24                 8/ 37.50%   -1.40%   2.24%   8/ 37.50%   -1.55%\nmomentum-z05-cost1        7/ 28.57%   -1.48%   2.24%   7/ 28.57%   -1.62%\nmomentum-z05-cost2        7/ 28.57%   -1.48%   2.24%   7/ 28.57%   -1.62%\nmomentum-z10-cost1        7/ 14.29%   -1.90%   2.18%   7/ 14.29%   -2.03%\nmomentum-z10-cost2        7/ 14.29%   -1.90%   2.18%   7/ 14.29%   -2.03%\nALL-CELL DEVELOPMENT SCREEN: 0/4 pass\n"
+    },
+    {
+      "scene": "exit1",
+      "command": "python report_view.py --sources sources --scene exit1",
+      "exit_code": 0,
+      "stdout": "BTC 1h | all exit policies (same trend 8/24, strict next open)\npolicy                  cost   N    win%    EV USDT     PF   net return\nsignal-only               1x 115  30.43%      +0.99   1.133     +1.14%\nsignal-only               2x 115  25.22%      -1.00   0.886     -1.15%\natr-small-target          1x 115  41.74%      -1.82   0.620     -2.09%\natr-small-target          2x 115  29.57%      -3.63   0.388     -4.17%\natr-balanced-time         1x 115  40.00%      -2.27   0.594     -2.61%\natr-balanced-time         2x 115  29.57%      -4.29   0.393     -4.93%\natr-trailing-time         1x 115  37.39%      -0.68   0.881     -0.79%\natr-trailing-time         2x 115  30.43%      -2.73   0.612     -3.14%\nno winner selected; previously inspected data\n"
+    },
+    {
+      "scene": "exit4",
+      "command": "python report_view.py --sources sources --scene exit4",
+      "exit_code": 0,
+      "stdout": "BTC 4h | all exit policies (same trend 8/24, strict next open)\npolicy                  cost   N    win%    EV USDT     PF   net return\nsignal-only               1x   8  37.50%     -17.45   0.332     -1.40%\nsignal-only               2x   8  37.50%     -19.43   0.290     -1.55%\natr-small-target          1x   8  50.00%      -4.01   0.796     -0.32%\natr-small-target          2x   8  37.50%      -9.23   0.609     -0.74%\natr-balanced-time         1x   8  37.50%      -1.92   0.914     -0.15%\natr-balanced-time         2x   8  37.50%      -3.97   0.831     -0.32%\natr-trailing-time         1x   8  37.50%     -13.75   0.375     -1.10%\natr-trailing-time         2x   8  25.00%     -15.75   0.326     -1.26%\nno winner selected; previously inspected data\n"
+    },
+    {
+      "scene": "stress",
+      "command": "python report_view.py --sources sources --scene stress",
+      "exit_code": 0,
+      "stdout": "BTC 1h: 90 parameter/cost rows; stress losses 45/45\nBTC 4h: 90 parameter/cost rows; stress losses 45/45\n1h no-independent-validation, bootstrap lower scenarios:\n  block 3 trades: q2.5 = -4.40 USDT/trade\n  block 6 trades: q2.5 = -4.27 USDT/trade\n1h three consecutive return slices: -1.41% / -1.02% / +3.64%\nstress, dependence and time variation are not a prediction\n"
+    },
+    {
+      "scene": "benchmarks",
+      "command": "python report_view.py --sources sources --scene benchmarks",
+      "exit_code": 0,
+      "stdout": "BTC 4h | all secondary benchmark controls, normal cost\nbenchmark            wins/closed   win rate     net return\ntrend-8                  6/17      35.29%        -1.26%\ntrend-20                 9/18      50.00%        -0.64%\nreversal-5              14/25      56.00%        -1.75%\nlong-perpetual           1/1      100.00%        +1.13%\n4h scenario counts: 90\nbelow 30 closed trades: 90/90\nA single winning position is not reliable evidence.\n"
+    },
+    {
+      "scene": "decision",
+      "command": "python report_view.py --sources sources --scene decision",
+      "exit_code": 0,
+      "stdout": "Entry #56: candidates passing frozen screen 0/4\nExit #55: 16 scenarios; selection_allowed = false\nCalibration #58 1h: 45/45 screens block selection\nCalibration #58 4h: 45/45 screens block selection\nindependent_validation = false\nexchange_orders = false\nNO strategy promoted. Next step: separately frozen unseen data.\n"
+    }
+  ]
+}
