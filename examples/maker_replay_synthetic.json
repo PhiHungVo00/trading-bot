@@ -1,0 +1,244 @@
+{
+  "schema": "tradebot.synthetic-maker.v1",
+  "market": "SYNTHETIC",
+  "max_gap_ms": 20,
+  "max_lag_ms": 10,
+  "submit_latency_ms": 10,
+  "cancel_latency_ms": 15,
+  "maker_fee_bps": "-1",
+  "stress_fee_bps": "5",
+  "stress_queue": "2",
+  "order": {
+    "side": "buy",
+    "price": "100",
+    "quantity": "3",
+    "submit_ms": 1000,
+    "cancel_ms": 1050
+  },
+  "frames": [
+    {
+      "sequence": 1,
+      "event_ms": 1000,
+      "received_ms": 1000,
+      "bids": [
+        [
+          "100",
+          "3"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "102",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": null
+    },
+    {
+      "sequence": 2,
+      "event_ms": 1010,
+      "received_ms": 1010,
+      "bids": [
+        [
+          "100",
+          "3"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "102",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": {
+        "aggressor": "sell",
+        "price": "100",
+        "quantity": "1"
+      }
+    },
+    {
+      "sequence": 3,
+      "event_ms": 1020,
+      "received_ms": 1020,
+      "bids": [
+        [
+          "100",
+          "1"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "102",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": {
+        "aggressor": "sell",
+        "price": "100",
+        "quantity": "2"
+      }
+    },
+    {
+      "sequence": 4,
+      "event_ms": 1030,
+      "received_ms": 1030,
+      "bids": [
+        [
+          "100",
+          "1"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "102",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": null
+    },
+    {
+      "sequence": 5,
+      "event_ms": 1040,
+      "received_ms": 1040,
+      "bids": [
+        [
+          "100",
+          "0.5"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "102",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": {
+        "aggressor": "sell",
+        "price": "100",
+        "quantity": "2.5"
+      }
+    },
+    {
+      "sequence": 6,
+      "event_ms": 1050,
+      "received_ms": 1050,
+      "bids": [
+        [
+          "99",
+          "3"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "101",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": null
+    },
+    {
+      "sequence": 7,
+      "event_ms": 1060,
+      "received_ms": 1060,
+      "bids": [
+        [
+          "98",
+          "2"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "101",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": {
+        "aggressor": "sell",
+        "price": "99",
+        "quantity": "1"
+      }
+    },
+    {
+      "sequence": 8,
+      "event_ms": 1070,
+      "received_ms": 1070,
+      "bids": [
+        [
+          "94",
+          "2"
+        ],
+        [
+          "90",
+          "4"
+        ]
+      ],
+      "asks": [
+        [
+          "97",
+          "5"
+        ],
+        [
+          "110",
+          "5"
+        ]
+      ],
+      "trade": null
+    }
+  ]
+}
