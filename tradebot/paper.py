@@ -41,6 +41,12 @@ _SCHEMA = (
         price REAL NOT NULL, quantity REAL NOT NULL, fee REAL NOT NULL, cash_after REAL NOT NULL
     )""",
 )
+_FORWARD_RECEIPTS = """CREATE TABLE paper_forward_receipts(
+    ts TEXT PRIMARY KEY REFERENCES paper_bars(ts), received_at TEXT NOT NULL,
+    eligible_open TEXT, pending INTEGER NOT NULL CHECK(pending IN(-1,0,1)),
+    CHECK(eligible_open IS NOT NULL OR pending=0),
+    CHECK(eligible_open IS NULL OR eligible_open>=received_at)
+)"""
 
 
 def _stamp(when: datetime) -> str:
@@ -75,11 +81,11 @@ def _tx(conn, *, write=True):
 
 def _check_schema(conn):
     if (conn.execute("PRAGMA application_id").fetchone()[0] != _APP_ID or
-            conn.execute("PRAGMA user_version").fetchone()[0] != 1):
+            conn.execute("PRAGMA user_version").fetchone()[0] not in (1, 2)):
         raise ValueError("not a supported paper trading database")
 
 
-def _init(conn, config):
+def _init(conn, config, *, forward=False):
     with _tx(conn):
         if conn.execute("PRAGMA application_id").fetchone()[0] == 0:
             if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table'").fetchone():
@@ -87,11 +93,48 @@ def _init(conn, config):
             for sql in _SCHEMA:
                 conn.execute(sql)
             conn.execute(f"PRAGMA application_id={_APP_ID:d}")
-            conn.execute("PRAGMA user_version=1")
+            if forward:
+                conn.execute("ALTER TABLE paper_account ADD COLUMN last_receipt TEXT")
+                conn.execute("ALTER TABLE paper_account ADD COLUMN manual_intervention_at TEXT")
+                conn.execute(_FORWARD_RECEIPTS)
+                conn.execute("CREATE INDEX paper_forward_eligible ON paper_forward_receipts(eligible_open,ts)")
+            conn.execute(f"PRAGMA user_version={2 if forward else 1:d}")
             conn.execute("INSERT INTO paper_account(id, config) VALUES(1, ?)", (config,))
         _check_schema(conn)
         if conn.execute("SELECT config FROM paper_account WHERE id=1").fetchone()[0] != config:
             raise ValueError("different symbol, strategy or risk configuration; use a new paper database")
+        if forward and conn.execute("PRAGMA user_version").fetchone()[0] != 2:
+            raise ValueError("legacy forward ledger has no receipt timestamps; preserve it and use a new paper database")
+
+
+def _missing_receipt(conn):
+    return conn.execute("SELECT 1 FROM paper_bars b LEFT JOIN paper_forward_receipts r "
+                        "ON b.ts=r.ts WHERE r.ts IS NULL LIMIT 1").fetchone() is not None
+
+
+def _receipt_check(conn, as_of, *, scan=True):
+    state = conn.execute("SELECT activation_ts,last_receipt FROM paper_account").fetchone()
+    if state["activation_ts"] is not None and state["last_receipt"] is None:
+        raise ValueError("missing forward receipt clock; preserve ledger and use a new paper database")
+    if state["last_receipt"] is not None and _stamp(as_of) < state["last_receipt"]:
+        raise ValueError("poll receipt precedes previous receipt")
+    if scan and _missing_receipt(conn):
+        raise ValueError("missing forward candle receipt; preserve ledger and use a new paper database")
+
+
+def _record_receipt(conn, bar, as_of, delta, pending=0, *, actionable=False):
+    # Exact boundary is an explicit zero simulated latency assumption. A delayed
+    # receipt waits for the next cadence open, not an already-past bar's open.
+    eligible = None
+    # A neutral signal is an event no-op, not a replacement/cancellation.
+    # Only actual nonzero intents contend for a given scheduled open.
+    if actionable and pending != 0:
+        close = bar.timestamp + delta
+        steps, rest = divmod(as_of - close, delta)
+        eligible = _stamp(close + delta * (steps + bool(rest)))
+    conn.execute("INSERT INTO paper_forward_receipts VALUES(?,?,?,?)",
+                 (_stamp(bar.timestamp), _stamp(as_of), eligible, pending))
+    conn.execute("UPDATE paper_account SET last_receipt=? WHERE id=1", (_stamp(as_of),))
 
 
 def _strategy_key(strategy, explicit):
@@ -142,7 +185,26 @@ def _status(conn, processed=0, skipped=0):
             "fee, cash_after FROM paper_fills ORDER BY ts")]
         total_return, return_pct = _returns(equity, cfg["initial_cash"])
         risk_locked = _risk_locked(cfg, dd)
-        return {"mode": "paper", "symbol": cfg["symbol"], "strategy": cfg["strategy"],
+        receipt_metadata = {}
+        if cfg["forward_only"]:
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            receipt_metadata = {"forward_receipt_model": "legacy_unverified",
+                                "forward_evidence_status": "legacy_unverified"}
+            if version == 2:
+                incomplete = (_missing_receipt(conn) or
+                              (state["activation_ts"] is not None and state["last_receipt"] is None))
+                evidence_status = ("receipt_incomplete" if incomplete else
+                                   "manual_intervention_unqualified" if state["manual_intervention_at"] is not None else
+                                   "operational_simulation_only")
+                receipt_metadata = {"forward_receipt_model": ("receipt_incomplete" if incomplete else "scheduled_open"),
+                                    "forward_evidence_status": evidence_status,
+                                    "manual_intervention_at": state["manual_intervention_at"],
+                                    "last_receipt": state["last_receipt"]}
+                for trade in fills:
+                    row = conn.execute("SELECT received_at FROM paper_forward_receipts "
+                                       "WHERE ts=?", (trade["signal_timestamp"],)).fetchone()
+                    trade["signal_received_at"] = row["received_at"] if row else None
+        return {**receipt_metadata, "mode": "paper", "symbol": cfg["symbol"], "strategy": cfg["strategy"],
                 "interval_seconds": state["cadence"] or cfg["interval_seconds"],
                 "forward_only": cfg["forward_only"], "activation_time": state["activation_ts"],
                 "warmup_bars": state["warmup_bars"],
@@ -176,9 +238,22 @@ def run_paper(candles: Iterable[Candle], strategy, db_path, *, initial_cash=10_0
     feeds, pass interval_seconds to reject missing bars before filling a pending
     signal. Otherwise the first two bars set the expected cadence; a gap before
     cadence is known cannot be detected. With warmup=True initial observations
-    only warm the strategy; entries whose open precedes activation are never
-    booked. Use the same warmup mode across restarts. as_of is the poll cutoff
-    in UTC; forward mode requires a known interval to verify bars have closed.
+    only warm the strategy. The newest observation can schedule an intent at
+    the first cadence open at or after its actual poll receipt (exact equality
+    assumes zero simulated latency); a catch-up batch cannot invent intermediate
+    decisions or price fills before their intent's receipt. A preceding poll's
+    already scheduled intent can be estimated from a subsequently observed bar.
+    A neutral event does not cancel a pending nonzero event; if multiple nonzero
+    events schedule the same open, the most recent signal wins. Risk exits also
+    wait for an eligible open after observation, independently of strategy errors.
+    This remains a candle-open simulation, not a matched exchange order or
+    qualifying prospective evidence. Any manual intervention permanently marks
+    the forward ledger unqualified (unprocessed entries may be conservatively
+    canceled even if their hypothetical open elapsed before the halt).
+    as_of is the UTC poll receipt, must be monotonic across restarts, and forward
+    mode requires a fixed interval to verify bars have closed. Legacy forward
+    ledgers lacking receipt timestamps cannot be resumed; preserve them and
+    explicitly choose a new database. Historical replay stays on schema v1.
     """
     cfg = BacktestConfig(initial_cash, fee_bps, slippage_bps, allocation, min_notional)
     if not isinstance(symbol, str) or not symbol.strip():
@@ -204,7 +279,7 @@ def run_paper(candles: Iterable[Candle], strategy, db_path, *, initial_cash=10_0
     encoded = json.dumps(spec, allow_nan=False, sort_keys=True)
     with closing(sqlite3.connect(db_path, timeout=15, isolation_level=None)) as conn:
         _setup(conn)
-        _init(conn, encoded)
+        _init(conn, encoded, forward=warmup)
         processed = skipped = 0
         history = []
         if warmup:
@@ -216,6 +291,7 @@ def run_paper(candles: Iterable[Candle], strategy, db_path, *, initial_cash=10_0
                 raise ValueError("watch requires completed candles")
             # A crash cannot leave part of the historical seed looking like forward trading.
             with _tx(conn):
+                _receipt_check(conn, as_of)
                 account = conn.execute("SELECT activation_ts,manual_stop FROM paper_account").fetchone()
                 if account["activation_ts"] is None:
                     if any(right.timestamp - left.timestamp != delta for left, right in zip(candles, candles[1:])):
@@ -232,6 +308,8 @@ def run_paper(candles: Iterable[Candle], strategy, db_path, *, initial_cash=10_0
                         conn.execute("INSERT INTO paper_bars VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                                      (_stamp(bar.timestamp), *_values(bar), sig, cfg.initial_cash, 0.0,
                                       cfg.initial_cash, cfg.initial_cash, 0.0))
+                        _record_receipt(conn, bar, as_of, delta, sig,
+                                        actionable=active_now and i == len(candles) - 1)
                     conn.execute("UPDATE paper_account SET activation_ts=?,warmup_bars=?,"
                                  "activated=?,cadence=? WHERE id=1",
                                  (_stamp(as_of), len(candles), int(active_now), interval_seconds))
@@ -249,6 +327,10 @@ def run_paper(candles: Iterable[Candle], strategy, db_path, *, initial_cash=10_0
             last_input = bar.timestamp
             ts = _stamp(bar.timestamp)
             with _tx(conn):
+                if warmup:
+                    # Full receipt coverage is checked at poll start/end. The
+                    # clock is rechecked every transaction for concurrent polls.
+                    _receipt_check(conn, as_of, scan=False)
                 old = conn.execute("SELECT open,high,low,close,volume FROM paper_bars WHERE ts=?",
                                    (ts,)).fetchone()
                 if old is not None:
@@ -282,36 +364,65 @@ def run_paper(candles: Iterable[Candle], strategy, db_path, *, initial_cash=10_0
                 peak, dd = (prior["peak"], prior["max_dd"]) if prior else (cash, 0.0)
                 fill = None
                 if prior:
-                    pending = prior["signal"]
-                    if warmup and ts < control["activation_ts"]:
-                        pending = 0
-                    elif _risk_locked(spec, dd):
-                        pending = -1
-                    elif pending == 1 and (control["manual_stop"] or prior["ts"] <= control["canceled_through"]):
-                        pending = 0
-                    cash, qty, fill = simulate_fill(bar, history[-1].timestamp, pending, cash, qty, cfg)
+                    if warmup:
+                        # Only intents actually observed before this open are
+                        # eligible, even when the current poll supplies many bars.
+                        intent = conn.execute(
+                            "SELECT * FROM paper_forward_receipts WHERE eligible_open=? "
+                            "ORDER BY ts DESC LIMIT 1", (ts,)).fetchone()
+                        pending = intent["pending"] if intent else 0
+                        if intent is not None:
+                            if intent["received_at"] > ts or intent["ts"] >= ts:
+                                raise ValueError("forward receipt is later than its scheduled open")
+                            if pending == 1 and (control["manual_stop"] or
+                                                 intent["ts"] <= control["canceled_through"]):
+                                pending = 0
+                            cash, qty, fill = simulate_fill(
+                                bar, datetime.fromisoformat(intent["ts"]), pending, cash, qty, cfg)
+                    else:
+                        pending = prior["signal"]
+                        if _risk_locked(spec, dd):
+                            pending = -1
+                        elif pending == 1 and (control["manual_stop"] or prior["ts"] <= control["canceled_through"]):
+                            pending = 0
+                        cash, qty, fill = simulate_fill(bar, history[-1].timestamp, pending, cash, qty, cfg)
                 equity = finite_number("equity", cash + qty * bar.close)
                 _returns(equity, cfg.initial_cash)  # validate JSON-safe metrics before committing
                 peak = max(peak, equity)
                 dd = max(dd, (peak - equity) / peak)
                 history.append(bar)
                 signal_fn = decide
-                if warmup and not control["activated"]:
-                    if _stamp(bar.timestamp + delta) < control["activation_ts"]:
+                if warmup:
+                    if bar.timestamp != candles[-1].timestamp:
                         signal_fn = None
-                    else:
-                        signal_fn = getattr(strategy, "activation_signal", decide)
-                        conn.execute("UPDATE paper_account SET activated=1 WHERE id=1")
-                sig = _valid_signal(signal_fn, tuple(history)) if signal_fn is not None else 0
+                    elif not control["activated"]:
+                        if _stamp(bar.timestamp + delta) < control["activation_ts"]:
+                            signal_fn = None
+                        else:
+                            signal_fn = getattr(strategy, "activation_signal", decide)
+                            conn.execute("UPDATE paper_account SET activated=1 WHERE id=1")
+                # A latched forward risk exit is a control, not a strategy
+                # opinion. Do not let a broken callback prevent its scheduling.
+                force_exit = warmup and signal_fn is not None and _risk_locked(spec, dd)
+                sig = (-1 if force_exit else
+                       _valid_signal(signal_fn, tuple(history)) if signal_fn is not None else 0)
                 if sig == 1 and (control["manual_stop"] or _risk_locked(spec, dd)):
                     sig = 0
                 conn.execute("INSERT INTO paper_bars VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                              (ts, *_values(bar), sig, cash, qty, equity, peak, dd))
+                if warmup:
+                    _record_receipt(conn, bar, as_of, delta, sig, actionable=signal_fn is not None)
                 if fill is not None:
                     conn.execute("INSERT INTO paper_fills VALUES(?,?,?,?,?,?,?)",
                                  (ts, _stamp(fill.signal_timestamp), fill.side, fill.price,
                                   fill.quantity, fill.fee, cash))
             processed += 1
+        if warmup:
+            with _tx(conn):
+                _receipt_check(conn, as_of)
+                # An overlap-only poll records its receipt without rearming
+                # a signal or moving its originally scheduled open.
+                conn.execute("UPDATE paper_account SET last_receipt=? WHERE id=1", (_stamp(as_of),))
         return _status(conn, processed, skipped)
 
 
@@ -324,13 +435,23 @@ def paper_status(db_path) -> dict:
 
 
 def set_kill_switch(db_path, enabled=True) -> dict:
-    """Persistently block simulated entries and cancel the last unfilled entry."""
+    """Block simulated entries and cancel queued, not-yet-recorded entries.
+
+    A forward ledger marks its first manual intervention permanently. Since a
+    stale poll may not have recorded an earlier scheduled open, conservative
+    cancellation cannot establish an uninterrupted natural prospective cohort.
+    Already committed fills remain intact; this is operational simulation only.
+    """
     if type(enabled) is not bool:
         raise ValueError("enabled must be a boolean")
     with closing(_existing_connection(db_path)) as conn:
         _setup(conn)
         with _tx(conn):
             _check_schema(conn)
+            if conn.execute("PRAGMA user_version").fetchone()[0] == 2:
+                conn.execute("UPDATE paper_account SET manual_intervention_at="
+                             "COALESCE(manual_intervention_at,?) WHERE id=1",
+                             (_stamp(datetime.now(timezone.utc)),))
             if enabled:
                 conn.execute("UPDATE paper_account SET manual_stop=1, "
                              "canceled_through=COALESCE((SELECT MAX(ts) FROM paper_bars), '') WHERE id=1")
