@@ -8,6 +8,7 @@ import math
 import sqlite3
 import sys
 import time
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -99,6 +100,28 @@ def _report(result, emit_json):
         print(f"{key:22} {value}")
 
 
+def _reject_legacy_forward_ledger(path):
+    # Inspect only the existing ledger's metadata before a watch fetch. A
+    # forward v1 account has no trustworthy receipt times to migrate; do not
+    # read its fills, reset the file, or fetch data that cannot be recorded.
+    if not path.is_file():
+        return
+    from .paper import _APP_ID
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=15)) as db:
+        db.execute("BEGIN")
+        if (db.execute("PRAGMA application_id").fetchone()[0] != _APP_ID or
+                db.execute("PRAGMA user_version").fetchone()[0] != 1):
+            return
+        row = db.execute("SELECT config FROM paper_account WHERE id=1").fetchone()
+        if row is None:
+            raise ValueError("missing local paper ledger configuration")
+        config = json.loads(row[0])
+        if not isinstance(config, dict):
+            raise ValueError("invalid local paper ledger configuration")
+        if config.get("forward_only") is True:
+            raise ValueError("legacy forward ledger has no receipt timestamps; preserve it and use a new paper database")
+
+
 def _execute(a):
     if a.cmd == "research-catalog":
         from .research_catalog import read_research_catalog
@@ -157,6 +180,8 @@ def _execute(a):
             raise ValueError("unsupported interval; use " + ", ".join(INTERVALS))
         iteration = 0
         while True:
+            if a.cmd == "watch":
+                _reject_legacy_forward_ledger(a.db)
             candles = (fetch_candles(symbol, a.interval, a.limit) if a.cmd == "watch"
                        else (load_csv(a.csv, interval_seconds=a.interval_seconds) if a.csv else load_demo()))
             as_of = datetime.now(timezone.utc)  # first completed observation arrived

@@ -47,6 +47,18 @@ docker run --rm --init --read-only \
   --limit 100 --every 60 --cycles 2 --db /state/btc-watch.sqlite
 ~~~
 
+**Nâng cấp sổ Spot watch:** bản sổ receipt v2 không ghi tiếp vào forward v1
+thiếu thời điểm nhận tín hiệu; lệnh watch báo lỗi tại máy trước khi lấy dữ liệu.
+Không để container cũ và mới cùng ghi sổ; dừng tiến trình ghi và giữ nguyên
+tệp SQLite cũ cùng bản sao lưu nhất quán. Có thể dùng `status --db /state/btc-watch.sqlite --json`
+để xem dữ liệu cũ (`legacy_unverified`) và `halt --db /state/btc-watch.sqlite`
+để lưu cờ tạm dừng; `resume` không làm v1 ghi tiếp được. Các lệnh này cần chỉ
+định chính xác sổ, với tệp cục bộ mở được theo quyền thông thường.
+Chỉ chọn một sổ mới riêng như `--db /state/btc-watch-v2.sqlite` khi có chủ ý
+bắt đầu phiên mới và quyền sử dụng nguồn dữ liệu đã xác minh. Không xóa,
+đổi schema hoặc nhập lại dữ liệu cũ làm bằng chứng mới. Không hạ chương trình
+về bản chỉ hỗ trợ v1 để đọc sổ v2. Sổ replay lịch sử vẫn là v1.
+
 ## Xem dashboard trên máy chạy bot
 
 Chạy dashboard trực tiếp trên máy có Python 3.11 trở lên để trình duyệt truy cập được địa chỉ loopback của ứng dụng.

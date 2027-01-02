@@ -1,4 +1,6 @@
 import json
+import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 
@@ -80,3 +82,77 @@ def test_csv_report_labels_supplied_data_not_live(tmp_path, capsys):
     assert cli.main(["backtest", "--csv", str(sample), "--json"]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["mode"] == "backtest" and report["data_source"] == "user_csv"
+
+
+def test_legacy_forward_watch_preflight_preserves_booked_data_and_never_fetches(tmp_path, monkeypatch, capsys):
+    from tradebot import data
+    from tradebot.paper import run_paper
+    from tradebot.strategy import BuyAndHold
+
+    ledger = tmp_path / "legacy.sqlite"
+    bars = data.load_demo()[:3]
+    identity = json.dumps({"name": "buy-and-hold", "params": {}, "feed": "public:1h"},
+                          sort_keys=True, separators=(",", ":"))
+    options = dict(symbol="BTCUSDT", strategy_id=identity, interval_seconds=3600, warmup=True)
+    run_paper(bars[:1], BuyAndHold(), ledger, as_of=bars[1].timestamp, **options)
+    booked = run_paper(bars[1:2], BuyAndHold(), ledger, as_of=bars[2].timestamp, **options)
+    assert booked["trade_count"] == 1
+    # Exact old v1 table layout, with a deliberately retained synthetic fill.
+    with closing(sqlite3.connect(ledger)) as conn, conn:
+        conn.execute("DROP TABLE paper_forward_receipts")
+        conn.execute("ALTER TABLE paper_account DROP COLUMN last_receipt")
+        conn.execute("ALTER TABLE paper_account DROP COLUMN manual_intervention_at")
+        conn.execute("PRAGMA user_version=1")
+    calls = []
+    def forbidden_fetch(*args):
+        calls.append(args)
+        raise RuntimeError("fixture provider must not be called")
+    monkeypatch.setattr(data, "fetch_candles", forbidden_fetch)
+
+    def read(*args):
+        assert cli.main([*args, "--db", str(ledger), "--json"]) == 0
+        return json.loads(capsys.readouterr().out)
+    def reject_without_fetch():
+        original_bytes = ledger.read_bytes()
+        assert cli.main(["watch", "--strategy", "buy-and-hold", "--cycles", "1",
+                         "--db", str(ledger), "--json"]) == 2
+        output = capsys.readouterr()
+        assert not calls
+        assert "legacy forward ledger has no receipt timestamps" in output.err
+        assert "preserve it" in output.err and "new paper database" in output.err
+        assert not output.out
+        assert ledger.read_bytes() == original_bytes
+
+    before = read("status")
+    assert before["forward_evidence_status"] == "legacy_unverified"
+    assert before["trade_count"] == 1
+    reject_without_fetch()
+    assert read("status") == before
+    assert read("halt")["kill_switch"] is True
+    resumed = read("resume")
+    assert resumed["kill_switch"] is False
+    assert resumed["forward_evidence_status"] == "legacy_unverified"
+    assert resumed["trades"] == before["trades"]
+    reject_without_fetch()
+    assert read("status") == resumed
+
+
+def test_watch_preflight_allows_existing_v2_ledger_with_injected_feed_only(tmp_path, monkeypatch, capsys):
+    from tradebot import data
+    ledger = tmp_path / "forward-v2.sqlite"
+    calls = []
+    bars = data.load_demo()[:3]
+    def synthetic_fetch(*args):
+        calls.append(args)
+        return bars
+    monkeypatch.setattr(data, "fetch_candles", synthetic_fetch)
+    args = ["watch", "--cycles", "1", "--db", str(ledger), "--json"]
+    assert cli.main(args) == 0
+    first = json.loads(capsys.readouterr().out)
+    assert first["forward_receipt_model"] == "scheduled_open"
+    assert cli.main(args) == 0
+    second = json.loads(capsys.readouterr().out)
+    assert len(calls) == 2
+    assert second["activation_time"] == first["activation_time"]
+    assert second["processed_bars"] == 0
+    assert second["trades"] == first["trades"]

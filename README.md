@@ -54,7 +54,29 @@ python -m tradebot fetch --symbol BTCUSDT --interval 1h --limit 100 --out run/bt
 python -m tradebot watch --symbol BTCUSDT --interval 1h --limit 100 --every 60 --cycles 2 --db run/btc-watch.sqlite
 ```
 
-`watch` chỉ gọi API **dữ liệu** và cập nhật sổ **ảo cục bộ**. Lần đầu chỉ nạp nến cũ để khởi động chỉ báo: vốn giữ nguyên và không ghi lệnh cho quá khứ. Sau đó sổ dùng nến mới nối tiếp để mô phỏng; nếu đứt quãng, bot dừng thay vì khớp qua khoảng trống. Đây là mô phỏng theo giá mở nến, không phải khớp lệnh thời gian thực. Những lần tiếp theo có thể không có nến mới; đây là hành vi bình thường. Bỏ `--cycles` để theo dõi đến khi Ctrl+C. Lỗi mạng/dữ liệu sẽ dừng với mã lỗi; chạy lại với cùng DB sau khi mạng phục hồi. Khoảng lấy tối đa 1.000 nến/lần, không tự phân trang, không khả dụng cho mọi tài sản hay khu vực. Nếu mạng/chính sách dịch vụ không cho tải thì dùng CSV hợp lệ, không cần nhập key hay tìm cách lách chặn. Không cài cron, dịch vụ nền hoặc tự triển khai khi khởi chạy một lệnh khác.
+`watch` chỉ gọi API **dữ liệu** và cập nhật sổ **ảo cục bộ**. Lần đầu chỉ nạp nến cũ để khởi động chỉ báo: vốn giữ nguyên và không ghi lệnh cho quá khứ. Sau đó sổ dùng nến mới nối tiếp để mô phỏng; nếu đứt quãng, bot dừng thay vì khớp qua khoảng trống. Đây là mô phỏng theo giá mở nến, không phải khớp lệnh thời gian thực. Những lần tiếp theo có thể không có nến mới; đây là hành vi bình thường. Bỏ `--cycles` để theo dõi đến khi Ctrl+C. Lỗi mạng/dữ liệu sẽ dừng với mã lỗi; chạy lại với cùng DB tương thích sau khi mạng phục hồi (xem lưu ý sổ cũ dưới đây). Khoảng lấy tối đa 1.000 nến/lần, không tự phân trang, không khả dụng cho mọi tài sản hay khu vực. Nếu mạng/chính sách dịch vụ không cho tải thì dùng CSV hợp lệ, không cần nhập key hay tìm cách lách chặn. Không cài cron, dịch vụ nền hoặc tự triển khai khi khởi chạy một lệnh khác.
+
+
+**Sổ Spot watch cũ (forward schema v1):** không có thời điểm nhận tín hiệu,
+nên bản hỗ trợ receipt (schema v2) không tiếp tục ghi vào đó. Lệnh `watch`
+từ chối sổ v1 ngay tại máy, trước khi lấy dữ liệu; lỗi ghi rõ cần giữ sổ cũ
+và chọn sổ mới, không tự chuyển đổi, xóa hoặc làm lại kết quả. Dừng tiến trình
+watch cũ; giữ nguyên file và sao lưu nhất quán khi SQLite không còn tiến trình
+ghi. Có thể xem sổ cũ bằng `python -m tradebot status --db run/btc-watch.sqlite --json`
+(`forward_evidence_status=legacy_unverified`) hoặc tạm dừng bằng
+`python -m tradebot halt --db run/btc-watch.sqlite`. Chỉ định đúng đường dẫn:
+mặc định của status/halt là sổ paper, không phải watch. `resume` chỉ đổi cờ
+tạm dừng, không làm sổ v1 đủ điều kiện ghi tiếp. Status đọc snapshot nhưng
+cần file cục bộ mở được theo quyền đọc/ghi thông thường; với bản lưu trữ
+chỉ đọc, dùng bản sao riêng ở thư mục phù hợp, không sửa bản gốc.
+
+Chỉ khi nguồn và quyền sử dụng dữ liệu ở khu vực của mình đã được xác minh,
+và muốn chủ động bắt đầu một phiên riêng, chọn một đường dẫn mới chưa dùng
+(ví dụ `--db run/btc-watch-v2.sqlite`). Dữ liệu và tiền ảo của sổ trước
+không được chuyển sang phiên mới; không coi đây là tiếp nối bằng chứng.
+Bản chương trình cũ chỉ đọc schema v1, không đọc được sổ v2; giữ bản có
+hỗ trợ v2 và không hạ schema bằng tay. Sổ replay lịch sử (`paper`) vẫn dùng
+schema v1 và không bị thay đổi.
 
 ## Mô hình tính toán
 
