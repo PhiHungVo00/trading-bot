@@ -15,6 +15,7 @@ from typing import Protocol
 
 from .backtest import EquityPoint, Strategy, _History
 from .models import Candle, finite_number
+from .futures_lot import SyntheticContract
 
 
 def _utc(ts, label):
@@ -121,18 +122,24 @@ class FuturesResult:
     equity_curve: tuple[EquityPoint, ...]
     observation_lag_seconds: float | None = None
     observation_start: datetime | None = None
+    synthetic_contract: SyntheticContract | None = None
+    entry_rejections: tuple[dict, ...] = ()
 
     def to_dict(self):
         def rows(items):
             return [{**asdict(item), "timestamp": item.timestamp.isoformat()} for item in items]
         result = {**{k: getattr(self, k) for k in self.__dataclass_fields__
-                     if k not in ("trades", "equity_curve", "observation_lag_seconds", "observation_start")},
+                     if k not in ("trades", "equity_curve", "observation_lag_seconds", "observation_start",
+                                  "synthetic_contract", "entry_rejections")},
                   "trades": rows(self.trades), "equity_curve": rows(self.equity_curve)}
         if self.observation_lag_seconds is not None:
             result.update(execution_policy="observed-lag-strict-next-open",
                           observation_lag_seconds=self.observation_lag_seconds,
                           observation_start=(self.observation_start.isoformat()
                                              if self.observation_start is not None else None))
+        if self.synthetic_contract is not None:
+            result.update(synthetic_contract=self.synthetic_contract.to_dict(),
+                          entry_rejections=list(self.entry_rejections))
         return result
 
 
@@ -149,8 +156,10 @@ class _Position:
 
 
 class _Account:
-    def __init__(self, cfg: FuturesConfig):
+    def __init__(self, cfg: FuturesConfig, contract=None):
         self.cfg = cfg
+        self.contract = contract
+        self.entry_rejections = []
         self.cash = cfg.initial_cash
         self.peak = cfg.initial_cash
         self.drawdown = self.fees = self.funding_net = 0.
@@ -159,7 +168,7 @@ class _Account:
         self.pos: _Position | None = None
         self.fills: list[FuturesFill] = []
 
-    def enter(self, when, px, side):
+    def enter(self, when, px, side, mark):
         c = self.cfg
         budget = self.cash * c.allocation
         fee_rate = c.fee_bps / 10_000
@@ -168,6 +177,16 @@ class _Account:
         notional = _amount(budget / (1 / c.leverage + fee_rate))
         fee = notional * fee_rate
         size = _amount(notional / price)
+        if self.contract is not None:
+            size = self.contract.quantity(size, mark)
+            notional = size * price
+            fee = notional * fee_rate
+            used = notional / c.leverage + fee
+            if size <= 0 or used > budget:
+                self.entry_rejections.append({"timestamp": when.isoformat(),
+                                              "reason": "synthetic-lot-or-notional"})
+                return
+            budget = used  # do not reserve unused margin after rounding down
         if size <= 0:
             raise ValueError("entry quantity out of numeric range")
         self.cash = _amount(self.cash - budget)
@@ -258,6 +277,8 @@ def run_futures(
     marks: Iterable[Candle] | None = None, trade_start: datetime | None = None,
     settle_at_end: bool = False, observation_lag: timedelta | None = None,
     observation_start: datetime | None = None,
+    synthetic_contract: SyntheticContract | None = None,
+    synthetic_entry_opens: Iterable[datetime] | None = None,
 ) -> FuturesResult:
     """Simulate signed target directions (+1 long, 0 flat, -1 short), no pyramids.
 
@@ -319,7 +340,12 @@ def run_futures(
     elif observe_from is not None:
         raise ValueError("observation_start requires observation_lag")
     scheduled: dict[datetime, int] = {}
-    account = _Account(cfg)
+    if synthetic_contract is not None and type(synthetic_contract) is not SyntheticContract:
+        raise ValueError("explicit synthetic contract fixture required")
+    if synthetic_entry_opens is not None and synthetic_contract is None:
+        raise ValueError("entry-open guard requires a synthetic contract fixture")
+    entry_opens = None if synthetic_entry_opens is None else set(synthetic_entry_opens)
+    account = _Account(cfg, synthetic_contract)
     curve: list[EquityPoint] = []
     history: list[Candle] = []
     target = 0
@@ -338,8 +364,9 @@ def run_futures(
             wanted = 0 if account.halt else target
             if account.pos and account.pos.side != wanted:
                 account.close(t, b.open, account.halt or "signal")
-            if not account.halt and account.pos is None and wanted:
-                account.enter(t, b.open, wanted)
+            if (not account.halt and account.pos is None and wanted
+                    and (entry_opens is None or t in entry_opens)):
+                account.enter(t, b.open, wanted, m.open)
             account.check_liquidation(t, m.open)
         p = account.pos
         if p:
@@ -390,4 +417,4 @@ def run_futures(
                          "trade-price proxy" if marks is None else "mark-price candles",
                          account.nfund, tuple(account.fills), tuple(curve),
                          observation_lag.total_seconds() if observation_lag is not None else None,
-                         observe_from)
+                         observe_from, synthetic_contract, tuple(account.entry_rejections))

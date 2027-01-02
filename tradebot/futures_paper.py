@@ -24,6 +24,7 @@ import json
 import sqlite3
 
 from .futures import FuturesConfig, next_open_after, run_futures
+from .futures_lot import SyntheticContract
 from .futures_data import FuturesDataset, FundingEvent, _step
 from .models import Candle
 from .paper import _existing_connection, _setup, _stamp, _strategy_key, _tx, _valid_signal
@@ -154,7 +155,7 @@ def _intent(conn, eligible, stamp, direction, source=None, *, reason="signal"):
         " VALUES(?,?,?,?,?)", (_stamp(eligible), stamp, source, direction, reason))
 
 
-def _replay(conn, dataset, cfg, step, old):
+def _replay(conn, dataset, cfg, step, old, contract=None):
     intents = _intents(conn)
     keys = [datetime.fromisoformat(i["eligible_open"]) for i in intents]
 
@@ -163,12 +164,16 @@ def _replay(conn, dataset, cfg, step, old):
         i = bisect_right(keys, next_time) - 1
         return intents[i]["direction"] if i >= 0 else 0
 
-    result = run_futures(dataset.trades, target, cfg, funding=dataset.funding, marks=dataset.marks)
+    result = run_futures(dataset.trades, target, cfg, funding=dataset.funding, marks=dataset.marks,
+                         synthetic_contract=contract,
+                         synthetic_entry_opens=keys if contract is not None else None)
     report = result.to_dict()
     # Detect simulation changes before any state can be rewritten by a new run.
     old_curve = old.get("equity_curve", [])
     if report["equity_curve"][:len(old_curve)] != old_curve:
         raise ValueError("replay changed previously recorded equity; investigate before continuing")
+    if report.get("entry_rejections", [])[:len(old.get("entry_rejections", []))] != old.get("entry_rejections", []):
+        raise ValueError("replay changed previously recorded rejected entries")
     if old_curve:
         oldest_recorded_boundary = old_curve[-1]["timestamp"]
         prior_fills = [f for f in report["trades"] if f["timestamp"] <= oldest_recorded_boundary]
@@ -208,7 +213,8 @@ def _status(conn, processed=0, skipped=0):
 def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
                       config: FuturesConfig | None = None, strategy_id: str | None = None,
                       as_of: datetime | None = None,
-                      require_overlap: bool = False) -> dict:
+                      require_overlap: bool = False,
+                      synthetic_contract: SyntheticContract | None = None) -> dict:
     """Consume a validated completed observation, persist/replay atomically.
 
     First poll seeds indicators and cannot fill. An intent is emitted from a
@@ -226,6 +232,10 @@ def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
     """
     if not isinstance(dataset, FuturesDataset):
         raise ValueError("expected validated futures dataset")
+    if synthetic_contract is not None and (
+            type(synthetic_contract) is not SyntheticContract
+            or dataset.venue != "synthetic" or dataset.symbol != synthetic_contract.symbol):
+        raise ValueError("synthetic lot model cannot be used for real or mismatched market data")
     if str(db_path) == ":memory:":
         raise ValueError("persistent futures paper ledger needs an on-disk path")
     cfg = FuturesConfig() if config is None else config
@@ -241,8 +251,11 @@ def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
     step = timedelta(milliseconds=_step(dataset.interval))
     if dataset.trades[-1].timestamp + step > when:
         raise ValueError("paper watch accepts only candles closed by observation cutoff")
-    spec = _json({"symbol": dataset.symbol, "interval": dataset.interval, "venue": dataset.venue,
-                  "config": asdict(cfg), "strategy": _strategy_key(strategy, strategy_id)})
+    spec_data = {"symbol": dataset.symbol, "interval": dataset.interval, "venue": dataset.venue,
+                 "config": asdict(cfg), "strategy": _strategy_key(strategy, strategy_id)}
+    if synthetic_contract is not None:
+        spec_data["synthetic_contract"] = synthetic_contract.to_dict()
+    spec = _json(spec_data)
     with closing(sqlite3.connect(db_path, timeout=15, isolation_level=None)) as conn:
         _setup(conn)
         with _tx(conn):
@@ -282,7 +295,7 @@ def run_futures_paper(dataset: FuturesDataset, strategy, db_path, *,
             report = json.loads(state["report"])
             if processed:
                 full = _history(conn, state)
-                report = _replay(conn, full, cfg, step, report)
+                report = _replay(conn, full, cfg, step, report, synthetic_contract)
                 fresh = full.trades[-1].timestamp + step == _floor(when, step)
                 if fresh and not state["manual_halted"] and not report["halted"]:
                     target = _valid_signal(decide, full.trades)
