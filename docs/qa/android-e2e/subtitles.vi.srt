@@ -1,0 +1,35 @@
+1
+00:00:00,200 --> 00:00:02,700
+Vua Cờ Bạc trên máy giả lập Android 15.
+
+2
+00:00:02,700 --> 00:00:05,300
+Giao diện cũ đang được thiết kế lại.
+
+3
+00:00:06,300 --> 00:00:08,700
+Sau khi ghép nối, em bấm
+“Bắt đầu quan sát”.
+
+4
+00:00:08,700 --> 00:00:11,800
+Trạng thái chuyển sang
+“Đã yêu cầu chạy”.
+
+5
+00:00:12,900 --> 00:00:14,700
+Em bấm “Tạm dừng”.
+
+6
+00:00:14,700 --> 00:00:16,900
+Nút “Bắt đầu quan sát” xuất hiện trở lại.
+
+7
+00:00:18,300 --> 00:00:20,900
+Máy chủ ghi nhận đúng cả hai thao tác.
+
+8
+00:00:20,900 --> 00:00:24,500
+Đây là tiền mô phỏng.
+Không có lệnh nào gửi lên sàn.
+
