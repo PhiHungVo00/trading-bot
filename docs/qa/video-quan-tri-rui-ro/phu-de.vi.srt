@@ -1,0 +1,57 @@
+1
+00:00:00,400 --> 00:00:06,111
+Binance: lần đọc đầu tiên hết thời gian
+chờ, chưa có dữ liệu.
+
+2
+00:00:06,411 --> 00:00:12,389
+Kraken: một nến thật để làm nóng; lần kế
+tiếp hết thời gian chờ. Không phát sinh
+giao dịch.
+
+3
+00:00:14,317 --> 00:00:20,655
+Dữ liệu tổng hợp. Trần đòn bẩy kiểm thử
+cấu hình từ 1 đến 10 lần.
+
+4
+00:00:20,955 --> 00:00:26,724
+Khi biến động tăng: 6× → 3×, quy mô
+giảm. Cả hai cách thắng 2/5 = 40%.
+
+5
+00:00:28,650 --> 00:00:34,547
+Giữ tín hiệu mạnh, đổi kết quả thành lỗ
+trong phản chứng tổng hợp.
+
+6
+00:00:34,847 --> 00:00:39,664
+Cách thích nghi lỗ nhiều hơn. Đây không
+phải điều kiện để bật bot giao dịch.
+
+7
+00:00:41,567 --> 00:00:47,591
+Vốn 10 triệu đồng theo tỷ suất giả lập,
+không đổi ngoại tệ hay nạp tiền.
+
+8
+00:00:47,891 --> 00:00:53,103
+Ca kiểm thử 2×: cả ba kết quả đều lỗ; giá
+đánh dấu giảm sốc mô phỏng 1 lần thanh
+lý.
+
+9
+00:00:53,403 --> 00:00:57,315
+0 lệnh trên sàn. Không phải khuyến nghị
+dùng đòn bẩy.
+
+10
+00:00:59,233 --> 00:01:02,692
+29/29 bài kiểm mô hình rủi ro đạt trên mã
+nguồn đã đối chiếu.
+
+11
+00:01:06,317 --> 00:01:12,341
+6/6 bài kiểm sổ hợp đồng đạt. Hai PR vẫn
+nháp; chưa chứng minh lợi nhuận thị
+trường.
