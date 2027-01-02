@@ -1,0 +1,384 @@
+{
+  "automatic_promotion": false,
+  "cases": [
+    {
+      "hypothetical_entry_notional_quote": 200000,
+      "isolated_collateral_quote": 10000,
+      "leverage": 20,
+      "liquidation_outcome_known": false,
+      "realized_net_quote": null,
+      "records": [
+        {
+          "closing_cost_reserve_quote": 300,
+          "entry_cost_quote": 300,
+          "excess_over_maintenance_and_close_reserve_quote": 8400,
+          "funding_debit_quote": 0,
+          "maintenance_bps": 50,
+          "maintenance_quote": 1000,
+          "margin_insolvency_warning": false,
+          "mark_bps": 10000,
+          "mark_notional_quote": 200000,
+          "marked_collateral_after_entry_and_funding_quote": 9700,
+          "reason": null,
+          "sample": 0,
+          "status": "healthy-at-sample-only",
+          "time_ms": 10000,
+          "unrealized_mark_pnl_quote": 0
+        },
+        {
+          "closing_cost_reserve_quote": 300,
+          "entry_cost_quote": 300,
+          "excess_over_maintenance_and_close_reserve_quote": 7982,
+          "funding_debit_quote": 20,
+          "maintenance_bps": 50,
+          "maintenance_quote": 998,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9980,
+          "mark_notional_quote": 199600,
+          "marked_collateral_after_entry_and_funding_quote": 9280,
+          "reason": null,
+          "sample": 1,
+          "status": "healthy-at-sample-only",
+          "time_ms": 11000,
+          "unrealized_mark_pnl_quote": -400
+        },
+        {
+          "closing_cost_reserve_quote": 299,
+          "entry_cost_quote": 300,
+          "excess_over_maintenance_and_close_reserve_quote": 7366,
+          "funding_debit_quote": 40,
+          "maintenance_bps": 50,
+          "maintenance_quote": 995,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9950,
+          "mark_notional_quote": 199000,
+          "marked_collateral_after_entry_and_funding_quote": 8660,
+          "reason": null,
+          "sample": 2,
+          "status": "healthy-at-sample-only",
+          "time_ms": 12000,
+          "unrealized_mark_pnl_quote": -1000
+        },
+        {
+          "closing_cost_reserve_quote": 297,
+          "entry_cost_quote": 300,
+          "excess_over_maintenance_and_close_reserve_quote": 6353,
+          "funding_debit_quote": 60,
+          "maintenance_bps": 50,
+          "maintenance_quote": 990,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9900,
+          "mark_notional_quote": 198000,
+          "marked_collateral_after_entry_and_funding_quote": 7640,
+          "reason": null,
+          "sample": 3,
+          "status": "healthy-at-sample-only",
+          "time_ms": 13000,
+          "unrealized_mark_pnl_quote": -2000
+        },
+        {
+          "closing_cost_reserve_quote": 291,
+          "entry_cost_quote": 300,
+          "excess_over_maintenance_and_close_reserve_quote": 2359,
+          "funding_debit_quote": 80,
+          "maintenance_bps": 50,
+          "maintenance_quote": 970,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9700,
+          "mark_notional_quote": 194000,
+          "marked_collateral_after_entry_and_funding_quote": 3620,
+          "reason": null,
+          "sample": 4,
+          "status": "healthy-at-sample-only",
+          "time_ms": 14000,
+          "unrealized_mark_pnl_quote": -6000
+        },
+        {
+          "closing_cost_reserve_quote": 285,
+          "entry_cost_quote": 300,
+          "excess_over_maintenance_and_close_reserve_quote": -1635,
+          "funding_debit_quote": 100,
+          "maintenance_bps": 50,
+          "maintenance_quote": 950,
+          "margin_insolvency_warning": true,
+          "mark_bps": 9500,
+          "mark_notional_quote": 190000,
+          "marked_collateral_after_entry_and_funding_quote": -400,
+          "reason": "insolvent-at-mark",
+          "sample": 5,
+          "status": "possible-liquidation",
+          "time_ms": 15000,
+          "unrealized_mark_pnl_quote": -10000
+        },
+        {
+          "reason": "insolvent-at-mark",
+          "sample": 6,
+          "status": "not-assessed",
+          "time_ms": 16000
+        }
+      ],
+      "status": "outcome-unknown",
+      "stop_reason": "insolvent-at-mark",
+      "win_rate": null
+    },
+    {
+      "hypothetical_entry_notional_quote": 300000,
+      "isolated_collateral_quote": 10000,
+      "leverage": 30,
+      "liquidation_outcome_known": false,
+      "realized_net_quote": null,
+      "records": [
+        {
+          "closing_cost_reserve_quote": 450,
+          "entry_cost_quote": 450,
+          "excess_over_maintenance_and_close_reserve_quote": 7600,
+          "funding_debit_quote": 0,
+          "maintenance_bps": 50,
+          "maintenance_quote": 1500,
+          "margin_insolvency_warning": false,
+          "mark_bps": 10000,
+          "mark_notional_quote": 300000,
+          "marked_collateral_after_entry_and_funding_quote": 9550,
+          "reason": null,
+          "sample": 0,
+          "status": "healthy-at-sample-only",
+          "time_ms": 10000,
+          "unrealized_mark_pnl_quote": 0
+        },
+        {
+          "closing_cost_reserve_quote": 450,
+          "entry_cost_quote": 450,
+          "excess_over_maintenance_and_close_reserve_quote": 6983,
+          "funding_debit_quote": 20,
+          "maintenance_bps": 50,
+          "maintenance_quote": 1497,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9980,
+          "mark_notional_quote": 299400,
+          "marked_collateral_after_entry_and_funding_quote": 8930,
+          "reason": null,
+          "sample": 1,
+          "status": "healthy-at-sample-only",
+          "time_ms": 11000,
+          "unrealized_mark_pnl_quote": -600
+        },
+        {
+          "closing_cost_reserve_quote": 448,
+          "entry_cost_quote": 450,
+          "excess_over_maintenance_and_close_reserve_quote": 6069,
+          "funding_debit_quote": 40,
+          "maintenance_bps": 50,
+          "maintenance_quote": 1493,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9950,
+          "mark_notional_quote": 298500,
+          "marked_collateral_after_entry_and_funding_quote": 8010,
+          "reason": null,
+          "sample": 2,
+          "status": "healthy-at-sample-only",
+          "time_ms": 12000,
+          "unrealized_mark_pnl_quote": -1500
+        },
+        {
+          "closing_cost_reserve_quote": 446,
+          "entry_cost_quote": 450,
+          "excess_over_maintenance_and_close_reserve_quote": 4559,
+          "funding_debit_quote": 60,
+          "maintenance_bps": 50,
+          "maintenance_quote": 1485,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9900,
+          "mark_notional_quote": 297000,
+          "marked_collateral_after_entry_and_funding_quote": 6490,
+          "reason": null,
+          "sample": 3,
+          "status": "healthy-at-sample-only",
+          "time_ms": 13000,
+          "unrealized_mark_pnl_quote": -3000
+        },
+        {
+          "closing_cost_reserve_quote": 437,
+          "entry_cost_quote": 450,
+          "excess_over_maintenance_and_close_reserve_quote": -1422,
+          "funding_debit_quote": 80,
+          "maintenance_bps": 50,
+          "maintenance_quote": 1455,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9700,
+          "mark_notional_quote": 291000,
+          "marked_collateral_after_entry_and_funding_quote": 470,
+          "reason": "margin-screen-breach",
+          "sample": 4,
+          "status": "possible-liquidation",
+          "time_ms": 14000,
+          "unrealized_mark_pnl_quote": -9000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 5,
+          "status": "not-assessed",
+          "time_ms": 15000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 6,
+          "status": "not-assessed",
+          "time_ms": 16000
+        }
+      ],
+      "status": "outcome-unknown",
+      "stop_reason": "margin-screen-breach",
+      "win_rate": null
+    },
+    {
+      "hypothetical_entry_notional_quote": 1000000,
+      "isolated_collateral_quote": 10000,
+      "leverage": 100,
+      "liquidation_outcome_known": false,
+      "realized_net_quote": null,
+      "records": [
+        {
+          "closing_cost_reserve_quote": 1500,
+          "entry_cost_quote": 1500,
+          "excess_over_maintenance_and_close_reserve_quote": 2000,
+          "funding_debit_quote": 0,
+          "maintenance_bps": 50,
+          "maintenance_quote": 5000,
+          "margin_insolvency_warning": false,
+          "mark_bps": 10000,
+          "mark_notional_quote": 1000000,
+          "marked_collateral_after_entry_and_funding_quote": 8500,
+          "reason": null,
+          "sample": 0,
+          "status": "healthy-at-sample-only",
+          "time_ms": 10000,
+          "unrealized_mark_pnl_quote": 0
+        },
+        {
+          "closing_cost_reserve_quote": 1497,
+          "entry_cost_quote": 1500,
+          "excess_over_maintenance_and_close_reserve_quote": -7,
+          "funding_debit_quote": 20,
+          "maintenance_bps": 50,
+          "maintenance_quote": 4990,
+          "margin_insolvency_warning": false,
+          "mark_bps": 9980,
+          "mark_notional_quote": 998000,
+          "marked_collateral_after_entry_and_funding_quote": 6480,
+          "reason": "margin-screen-breach",
+          "sample": 1,
+          "status": "possible-liquidation",
+          "time_ms": 11000,
+          "unrealized_mark_pnl_quote": -2000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 2,
+          "status": "not-assessed",
+          "time_ms": 12000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 3,
+          "status": "not-assessed",
+          "time_ms": 13000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 4,
+          "status": "not-assessed",
+          "time_ms": 14000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 5,
+          "status": "not-assessed",
+          "time_ms": 15000
+        },
+        {
+          "reason": "margin-screen-breach",
+          "sample": 6,
+          "status": "not-assessed",
+          "time_ms": 16000
+        }
+      ],
+      "status": "outcome-unknown",
+      "stop_reason": "margin-screen-breach",
+      "win_rate": null
+    },
+    {
+      "hypothetical_entry_notional_quote": 2000000,
+      "isolated_collateral_quote": 10000,
+      "leverage": 200,
+      "liquidation_outcome_known": false,
+      "realized_net_quote": null,
+      "records": [
+        {
+          "closing_cost_reserve_quote": 3000,
+          "entry_cost_quote": 3000,
+          "excess_over_maintenance_and_close_reserve_quote": -6000,
+          "funding_debit_quote": 0,
+          "maintenance_bps": 50,
+          "maintenance_quote": 10000,
+          "margin_insolvency_warning": false,
+          "mark_bps": 10000,
+          "mark_notional_quote": 2000000,
+          "marked_collateral_after_entry_and_funding_quote": 7000,
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 0,
+          "status": "rejected",
+          "time_ms": 10000,
+          "unrealized_mark_pnl_quote": 0
+        },
+        {
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 1,
+          "status": "not-assessed",
+          "time_ms": 11000
+        },
+        {
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 2,
+          "status": "not-assessed",
+          "time_ms": 12000
+        },
+        {
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 3,
+          "status": "not-assessed",
+          "time_ms": 13000
+        },
+        {
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 4,
+          "status": "not-assessed",
+          "time_ms": 14000
+        },
+        {
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 5,
+          "status": "not-assessed",
+          "time_ms": 15000
+        },
+        {
+          "reason": "maintenance-and-cost-exceed-initial-margin",
+          "sample": 6,
+          "status": "not-assessed",
+          "time_ms": 16000
+        }
+      ],
+      "status": "entry-rejected",
+      "stop_reason": "maintenance-and-cost-exceed-initial-margin",
+      "win_rate": null
+    }
+  ],
+  "currency": "normalized-fictional-units",
+  "explicit_hypothetical_terms": true,
+  "kind": "synthetic",
+  "measured_market_performance": false,
+  "realized_net_quote": null,
+  "schema": "high-leverage-stress/1",
+  "side": "long",
+  "venue_orders": 0,
+  "win_rate": null
+}
