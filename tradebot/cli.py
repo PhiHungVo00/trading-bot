@@ -74,6 +74,7 @@ def parser():
         q = cmd.add_parser(name, help=desc)
         _db_arg(q)
         _json_arg(q)
+    cmd.add_parser("doctor", help="check local Paper Lab installation and support status")
     q = cmd.add_parser("research-catalog", help="read archived paper research or the prospective gate")
     q.add_argument("--report", metavar="ID", help="show all archived data for a catalog report ID")
     from .experiment_runner import register as register_experiment
@@ -201,6 +202,10 @@ def _execute(a):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "doctor":
+        from .diagnostics import main as diagnose
+        return diagnose(argv[1:], prog="tradebot doctor")
     args = parser().parse_args(argv)
     try:
         _execute(args)

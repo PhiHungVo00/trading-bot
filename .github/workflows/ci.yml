@@ -75,6 +75,19 @@ jobs:
           ./smoke/bin/tradebot paper --db ledger.sqlite --json > paper-report.json
           ./smoke/bin/tradebot status --db ledger.sqlite --json
           ./smoke/bin/tradebot futures demo --json > futures-demo-report.json
+          ./smoke/bin/tradebot doctor --root "missing practice data" --json > doctor-report.json
+          ./smoke/bin/python - <<'PY'
+          import json
+          from importlib.metadata import version
+          from pathlib import Path
+          text = Path("doctor-report.json").read_text()
+          report = json.loads(text)
+          assert "missing practice data" not in text
+          assert report["package_version"] == version("paper-spot-tradebot") != "unknown"
+          assert report["control_sqlite"] == "missing"
+          assert report["pwa_assets"] == "present"
+          assert report["external_network"] == "unknown (unchecked)"
+          PY
   container-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

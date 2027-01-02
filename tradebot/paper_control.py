@@ -25,6 +25,13 @@ from .market_news_ui import read_news
 from .news_polling import NewsPolling, unprovisioned_status
 from .research_catalog import CATALOG_PATH, ResearchArchiveError, research_payload
 
+DEFAULT_PORT = 8770
+
+
+def default_root():
+    return Path.home() / ".paper-lab" / "practice"
+
+
 SAFE_MARKET = re.compile(r"[A-Z0-9]{1,24}USDT")
 FORM = {"markets", "strategy", "interval", "initial_cash", "allocation", "max_drawdown", "leverage"}
 # Static route map only: the browser cannot request an arbitrary upstream URL
@@ -113,7 +120,7 @@ def market_doc():
     return mount_doc(home_link(raw, "bot"), "watch", {"/api/result": "./result"}, market=True)
 
 
-def create_control(root, *, supervisor, port=8770, public_origin=None, announce=print,
+def create_control(root, *, supervisor, port=DEFAULT_PORT, public_origin=None, announce=print,
                    lab_catalog=None, news_file=None, news_events=None, news_stale_after=600, news_poller=None):
     external = checked_origin(public_origin)
     # Paths/catalog are selected by the local process owner, never clients.
@@ -304,8 +311,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
 def main(argv=None):
     from . import paper_supervisor as supervisor
     p = argparse.ArgumentParser(description="Paired local controller. Paper only; no real orders.")
-    p.add_argument("--root", type=Path, default=Path.home() / ".paper-lab" / "practice")
-    p.add_argument("--port", type=int, default=8770)
+    p.add_argument("--root", type=Path, default=default_root())
+    p.add_argument("--port", type=int, default=DEFAULT_PORT)
     p.add_argument("--private-https-origin", help="exact origin behind your private TLS proxy, not a public listener")
     p.add_argument("--lab-spot-csv", type=Path)
     p.add_argument("--lab-spot-symbol")
