@@ -1,0 +1,362 @@
+[
+  {
+    "page": "lab",
+    "w": 320,
+    "h": 640,
+    "theme": "light",
+    "setup_axe_vi": [],
+    "setup_axe_en": [],
+    "overflow": 0,
+    "quick_error": {
+      "y": 720.6875,
+      "bottom": 740.1875,
+      "w": 266,
+      "h": 19.5,
+      "viewport": 640,
+      "active": "quickRun",
+      "covered": true
+    },
+    "quick_error_text": "Select at least one strategy.",
+    "result_focus": "BODY",
+    "result_status": {
+      "y": 0,
+      "bottom": 0,
+      "w": 0,
+      "h": 0,
+      "viewport": 640,
+      "active": "BODY",
+      "covered": true
+    },
+    "result_axe_en": []
+  },
+  {
+    "page": "news",
+    "w": 320,
+    "h": 640,
+    "theme": "light",
+    "error_state": "Không đọc được nguồn",
+    "items": 0,
+    "axe": [],
+    "overflow": 0,
+    "source_before": {
+      "y": 578.875,
+      "bottom": 622.875,
+      "w": 248,
+      "h": 44,
+      "viewport": 640,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_after": {
+      "y": 578.875,
+      "bottom": 622.875,
+      "w": 248,
+      "h": 44,
+      "viewport": 640,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_open_preserved": true,
+    "axe_other_language": []
+  },
+  {
+    "page": "lab",
+    "w": 320,
+    "h": 640,
+    "theme": "dark",
+    "setup_axe_vi": [],
+    "setup_axe_en": [],
+    "overflow": 0,
+    "quick_error": {
+      "y": 720.6875,
+      "bottom": 740.1875,
+      "w": 266,
+      "h": 19.5,
+      "viewport": 640,
+      "active": "quickRun",
+      "covered": true
+    },
+    "quick_error_text": "Select at least one strategy.",
+    "result_focus": "BODY",
+    "result_status": {
+      "y": 0,
+      "bottom": 0,
+      "w": 0,
+      "h": 0,
+      "viewport": 640,
+      "active": "BODY",
+      "covered": true
+    },
+    "result_axe_en": []
+  },
+  {
+    "page": "news",
+    "w": 320,
+    "h": 640,
+    "theme": "dark",
+    "error_state": "Không đọc được nguồn",
+    "items": 0,
+    "axe": [],
+    "overflow": 0,
+    "source_before": {
+      "y": 578.875,
+      "bottom": 622.875,
+      "w": 248,
+      "h": 44,
+      "viewport": 640,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_after": {
+      "y": 578.875,
+      "bottom": 622.875,
+      "w": 248,
+      "h": 44,
+      "viewport": 640,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_open_preserved": true,
+    "axe_other_language": []
+  },
+  {
+    "page": "lab",
+    "w": 390,
+    "h": 844,
+    "theme": "light",
+    "setup_axe_vi": [],
+    "setup_axe_en": [],
+    "overflow": 0,
+    "quick_error": {
+      "y": 803.6875,
+      "bottom": 823.1875,
+      "w": 336,
+      "h": 19.5,
+      "viewport": 844,
+      "active": "quickRun",
+      "covered": true
+    },
+    "quick_error_text": "Select at least one strategy.",
+    "result_focus": "BODY",
+    "result_status": {
+      "y": 0,
+      "bottom": 0,
+      "w": 0,
+      "h": 0,
+      "viewport": 844,
+      "active": "BODY",
+      "covered": true
+    },
+    "result_axe_en": []
+  },
+  {
+    "page": "news",
+    "w": 390,
+    "h": 844,
+    "theme": "light",
+    "error_state": "Không đọc được nguồn",
+    "items": 0,
+    "axe": [],
+    "overflow": 0,
+    "source_before": {
+      "y": 559.375,
+      "bottom": 603.375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 844,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_after": {
+      "y": 559.375,
+      "bottom": 603.375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 844,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_open_preserved": true,
+    "axe_other_language": []
+  },
+  {
+    "page": "lab",
+    "w": 390,
+    "h": 844,
+    "theme": "dark",
+    "setup_axe_vi": [],
+    "setup_axe_en": [],
+    "overflow": 0,
+    "quick_error": {
+      "y": 803.6875,
+      "bottom": 823.1875,
+      "w": 336,
+      "h": 19.5,
+      "viewport": 844,
+      "active": "quickRun",
+      "covered": true
+    },
+    "quick_error_text": "Select at least one strategy.",
+    "result_focus": "BODY",
+    "result_status": {
+      "y": 0,
+      "bottom": 0,
+      "w": 0,
+      "h": 0,
+      "viewport": 844,
+      "active": "BODY",
+      "covered": true
+    },
+    "result_axe_en": []
+  },
+  {
+    "page": "news",
+    "w": 390,
+    "h": 844,
+    "theme": "dark",
+    "error_state": "Không đọc được nguồn",
+    "items": 0,
+    "axe": [],
+    "overflow": 0,
+    "source_before": {
+      "y": 559.375,
+      "bottom": 603.375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 844,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_after": {
+      "y": 559.375,
+      "bottom": 603.375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 844,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_open_preserved": true,
+    "axe_other_language": []
+  },
+  {
+    "page": "lab",
+    "w": 1280,
+    "h": 800,
+    "theme": "light",
+    "setup_axe_vi": [],
+    "setup_axe_en": [],
+    "overflow": 0,
+    "quick_error": {
+      "y": 801.890625,
+      "bottom": 821.390625,
+      "w": 352,
+      "h": 19.5,
+      "viewport": 800,
+      "active": "quickRun",
+      "covered": true
+    },
+    "quick_error_text": "Select at least one strategy.",
+    "result_focus": "BODY",
+    "result_status": {
+      "y": 1000.890625,
+      "bottom": 1020.390625,
+      "w": 352,
+      "h": 19.5,
+      "viewport": 800,
+      "active": "BODY",
+      "covered": true
+    },
+    "result_axe_en": []
+  },
+  {
+    "page": "news",
+    "w": 1280,
+    "h": 800,
+    "theme": "light",
+    "error_state": "Không đọc được nguồn",
+    "items": 0,
+    "axe": [],
+    "overflow": 0,
+    "source_before": {
+      "y": 416.484375,
+      "bottom": 460.484375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 800,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_after": {
+      "y": 416.484375,
+      "bottom": 460.484375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 800,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_open_preserved": true,
+    "axe_other_language": []
+  },
+  {
+    "page": "lab",
+    "w": 1280,
+    "h": 800,
+    "theme": "dark",
+    "setup_axe_vi": [],
+    "setup_axe_en": [],
+    "overflow": 0,
+    "quick_error": {
+      "y": 801.890625,
+      "bottom": 821.390625,
+      "w": 352,
+      "h": 19.5,
+      "viewport": 800,
+      "active": "quickRun",
+      "covered": true
+    },
+    "quick_error_text": "Select at least one strategy.",
+    "result_focus": "BODY",
+    "result_status": {
+      "y": 1000.890625,
+      "bottom": 1020.390625,
+      "w": 352,
+      "h": 19.5,
+      "viewport": 800,
+      "active": "BODY",
+      "covered": true
+    },
+    "result_axe_en": []
+  },
+  {
+    "page": "news",
+    "w": 1280,
+    "h": 800,
+    "theme": "dark",
+    "error_state": "Không đọc được nguồn",
+    "items": 0,
+    "axe": [],
+    "overflow": 0,
+    "source_before": {
+      "y": 416.484375,
+      "bottom": 460.484375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 800,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_after": {
+      "y": 416.484375,
+      "bottom": 460.484375,
+      "w": 282.484375,
+      "h": 44,
+      "viewport": 800,
+      "active": "SUMMARY",
+      "covered": false
+    },
+    "source_open_preserved": true,
+    "axe_other_language": []
+  }
+]
