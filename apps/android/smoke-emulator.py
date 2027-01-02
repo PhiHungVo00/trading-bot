@@ -1,5 +1,6 @@
 """Runner-only UI smoke on an Android emulator: source has no keys or exchange calls."""
 from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import re
@@ -7,6 +8,7 @@ import select
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -91,6 +93,51 @@ def shot(path):
         subprocess.run(["adb","exec-out","screencap","-p"],stdout=output,check=True)
 
 
+class RedirectHost(BaseHTTPRequestHandler):
+    """A same-origin redirect fixture; no market or pairing data."""
+
+    def respond(self, status, body=b"", location=None):
+        self.send_response(status)
+        self.send_header("Cache-Control","no-store")
+        self.send_header("Content-Length",str(len(body)))
+        if location is not None:
+            self.send_header("Location",location)
+        if body:
+            self.send_header("Content-Type","text/html; charset=utf-8")
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path=="/":
+            with self.server.lock:
+                self.server.root_requests+=1
+            self.respond(302,location="/native-recovery")
+        elif self.path=="/native-recovery":
+            with self.server.lock:
+                self.server.target_requests+=1
+            if not self.server.recover:
+                self.respond(503)
+            else:
+                # Hold the redirected response while checking that repeated
+                # taps cannot start another top-level load.
+                self.server.entered.set()
+                if not self.server.release.wait(30):
+                    self.respond(503)
+                    return
+                self.respond(200,b"""<html><body><h1>Synthetic host redirect QA only</h1>
+<p id="fragment-status">QA fragment not selected</p><a href="#details">Open QA fragment</a>
+<p id="details">Fragment details</p><script>
+window.addEventListener('hashchange',()=>{document.getElementById('fragment-status').textContent=
+location.hash==='#details'?'QA fragment selected':'QA fragment not selected';});
+</script></body></html>""")
+        else:
+            self.respond(404)
+
+    def log_message(self, *args):
+        pass
+
+
 def run():
     with tempfile.TemporaryDirectory() as d:
         fixture=Path(d)
@@ -111,13 +158,121 @@ def run():
                 assert line.startswith("Pairing code")
                 code=line.split(": ",1)[1]
                 assert p.stdout.readline().startswith("Paper Lab:")
-                subprocess.run(["adb","reverse","tcp:8770","tcp:8770"],check=True)
+                # The fresh CI emulator has no host path until the test explicitly
+                # creates it. Exercise a real unreachable-host error, then recover
+                # through the same native Reload control, not an API or fake event.
+                subprocess.run(["adb","reverse","--remove","tcp:8770"],capture_output=True,check=False)
                 adb("am","start","-n","dev.paperlab.control/.MainActivity")
                 node(r"^\s*Vua Cờ Bạc\s*$")
+                node(r"^\s*(địa chỉ máy chủ|host address)\s*$")
                 opening=node(r"open control center|mở trạm điều khiển")
                 shot(target.with_name("android-host-launcher.png"))
                 tap(opening)
+                failure=r"không kết nối được với máy chủ|cannot reach the host"
+                node(failure,klass="android.widget.TextView")
+                # A toast cannot satisfy a persistent, accessible recovery message.
+                time.sleep(4)
+                node(failure,klass="android.widget.TextView",tries=3)
+                node(r"^\s*(máy chủ|host)\s*$",klass="android.widget.Button",enabled=True)
+                reload_label=r"^\s*(tải lại|reload)\s*$"
+                # Keep the Android-visible origin exactly the USB endpoint.
+                # The server redirects from / to /native-recovery; the first
+                # final response is an actual HTTP 503, not a synthetic callback.
+                with ThreadingHTTPServer(("127.0.0.1",0),RedirectHost) as redirect_host:
+                    redirect_host.lock=threading.Lock()
+                    redirect_host.root_requests=redirect_host.target_requests=0
+                    redirect_host.recover=False
+                    redirect_host.entered=threading.Event()
+                    redirect_host.release=threading.Event()
+                    worker=threading.Thread(target=redirect_host.serve_forever,daemon=True)
+                    worker.start()
+                    try:
+                        subprocess.run(["adb","reverse","tcp:8770",f"tcp:{redirect_host.server_port}"],check=True)
+                        tap(node(reload_label,klass="android.widget.Button",enabled=True))
+                        http_error=r"máy chủ trả lỗi HTTP 503|the host returned HTTP error 503"
+                        node(http_error,klass="android.widget.TextView")
+                        node(reload_label,klass="android.widget.Button",enabled=True)
+                        # Keep the same native WebView: Retry must recover the
+                        # final same-origin URL, rather than discarding its view.
+                        with redirect_host.lock:
+                            assert (redirect_host.root_requests,redirect_host.target_requests)==(1,1)
+                        redirect_host.recover=True
+                        redirect_host.release.set()
+                        tap(node(reload_label,klass="android.widget.Button",enabled=True))
+                        marker=r"synthetic host redirect QA only"
+                        node(marker)
+                        node(reload_label,klass="android.widget.Button",enabled=True)
+                        with redirect_host.lock:
+                            assert (redirect_host.root_requests,redirect_host.target_requests)==(1,2)
+                        tree=adb("cat","/sdcard/paper-ui.xml")
+                        assert not re.search(failure+r"|"+http_error,tree,re.I)
+                        # Now fail a native Reload of that previously visible
+                        # document; the old marker must no longer be accessible.
+                        redirect_host.recover=False
+                        tap(node(reload_label,klass="android.widget.Button",enabled=True))
+                        node(http_error,klass="android.widget.TextView")
+                        node(reload_label,klass="android.widget.Button",enabled=True)
+                        tree=adb("cat","/sdcard/paper-ui.xml")
+                        assert not re.search(marker,tree,re.I), "Stale WebView remained visible after HTTP failure"
+                        with redirect_host.lock:
+                            assert (redirect_host.root_requests,redirect_host.target_requests)==(1,3)
+                        # A fresh Host open tests a successful same-origin
+                        # redirect while its actual final response is held.
+                        host_label=r"^\s*(máy chủ|host)\s*$"
+                        tap(node(host_label,klass="android.widget.Button",enabled=True))
+                        node(r"^\s*Vua Cờ Bạc\s*$")
+                        redirect_host.recover=True
+                        redirect_host.entered.clear()
+                        redirect_host.release.clear()
+                        tap(node(r"open control center|mở trạm điều khiển"))
+                        assert redirect_host.entered.wait(10), "Delayed redirect target was not reached"
+                        node(r"đang mở trang máy chủ|opening the host page",klass="android.widget.TextView")
+                        disabled_reload=node(reload_label,klass="android.widget.Button")
+                        assert disabled_reload.get("enabled")=="false", "Reload was tappable during pending navigation"
+                        # Tap the actual disabled native button twice; neither
+                        # tap is allowed to submit another root or target GET.
+                        tap(disabled_reload)
+                        disabled_reload=node(reload_label,klass="android.widget.Button")
+                        assert disabled_reload.get("enabled")=="false"
+                        tap(disabled_reload)
+                        time.sleep(1)
+                        with redirect_host.lock:
+                            assert (redirect_host.root_requests,redirect_host.target_requests)==(2,4)
+                        redirect_host.release.set()
+                        node(r"synthetic host redirect QA only")
+                        node(reload_label,klass="android.widget.Button",enabled=True)
+                        tree=adb("cat","/sdcard/paper-ui.xml")
+                        assert not re.search(failure+r"|"+http_error,tree,re.I)
+                        with redirect_host.lock:
+                            assert (redirect_host.root_requests,redirect_host.target_requests)==(2,4)
+                        # Same-document fragment navigation does not fire the
+                        # main-frame start callback; it must not hide the page
+                        # or initiate a network reload.
+                        node(r"qa fragment not selected")
+                        tap(node(r"open qa fragment"))
+                        node(r"qa fragment selected")
+                        node(marker)
+                        node(reload_label,klass="android.widget.Button",enabled=True)
+                        with redirect_host.lock:
+                            assert (redirect_host.root_requests,redirect_host.target_requests)==(2,4)
+                        tap(node(host_label,klass="android.widget.Button",enabled=True))
+                        node(r"^\s*Vua Cờ Bạc\s*$")
+                    finally:
+                        redirect_host.release.set()
+                        redirect_host.shutdown()
+                        worker.join(timeout=5)
+                # Return to the isolated real Paper Lab host using native Retry.
+                subprocess.run(["adb","reverse","--remove","tcp:8770"],check=True)
+                tap(node(r"open control center|mở trạm điều khiển"))
+                node(failure,klass="android.widget.TextView")
+                node(reload_label,klass="android.widget.Button",enabled=True)
+                subprocess.run(["adb","reverse","tcp:8770","tcp:8770"],check=True)
+                tap(node(reload_label,klass="android.widget.Button",enabled=True))
                 node(r"ghép nối máy chạy bot|pair your bot host")
+                # Pairing is visible again and no error banner survived the retry.
+                tree=adb("cat","/sdcard/paper-ui.xml")
+                assert not re.search(failure+r"|máy chủ trả lỗi HTTP 503|the host returned HTTP error 503",tree,re.I)
+                assert status(root)["enabled"] is False
                 target=Path(sys.argv[1])
                 shot(target)
                 # No code is printed, written to artifacts, or present when screenshots are captured.
