@@ -2,6 +2,7 @@ package dev.paperlab.control;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -26,6 +27,15 @@ public final class MainActivity extends Activity {
     private String origin;
     private WebView page;
     private LinearLayout root;
+    private TextView connectionStatus;
+    private Button refreshButton;
+    private String lastMainUrl;
+    private String committedUrl;
+    private String finishedUrl;
+    private boolean loading;
+    private boolean mainFrameFailed;
+    private boolean visualPending;
+    private long loadGeneration;
     private boolean vi;
     private String t(String a,String b){ return vi?a:b; }
     static String endpoint(String input){
@@ -52,6 +62,7 @@ public final class MainActivity extends Activity {
     }
     private void connect(){
         if(page!=null){root.removeView(page);page.destroy();page=null;}
+        connectionStatus=null;refreshButton=null;lastMainUrl=null;origin=null;loading=false;mainFrameFailed=false;
         int pad=(int)(16*getResources().getDisplayMetrics().density);
         root.removeAllViews();
         ScrollView scroll=new ScrollView(this);root.addView(scroll);LinearLayout box=new LinearLayout(this);
@@ -59,21 +70,89 @@ public final class MainActivity extends Activity {
         ImageView emblem=new ImageView(this);emblem.setImageResource(getApplicationInfo().icon);emblem.setContentDescription(null);
         box.addView(emblem,new LinearLayout.LayoutParams(pad*5,pad*5));
         TextView h=new TextView(this);h.setText("Vua Cờ Bạc");h.setTextSize(30);h.setTextColor(INK);h.setTypeface(null,android.graphics.Typeface.BOLD);box.addView(h);
-        TextView p=new TextView(this);p.setPadding(0,pad/2,0,pad);p.setText(t("Giao dịch mô phỏng. Ghép với máy đang chạy bot để xem sổ và điều khiển. Không nhập khóa sàn.","Paper trading. Pair the host that runs the bot to view ledgers and manage your session. No exchange keys."));p.setTextColor(MUTED);p.setTextSize(16);box.addView(p);
-        EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        e.setHint(t("Địa chỉ máy chủ","Host address"));e.setText(getPreferences(MODE_PRIVATE).getString("host",LOCAL));box.addView(e);
-        Button open=new Button(this);open.setText(t("Mở trạm điều khiển","Open control center"));open.setAllCaps(false);open.setTextColor(Color.WHITE);open.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));box.addView(open);open.setOnClickListener(v->{
+        TextView p=new TextView(this);p.setPadding(0,pad/2,0,pad);
+        p.setText(t("Chỉ giao dịch mô phỏng. Mở trạm điều khiển rồi nhập mã ghép nối hiện trên máy chạy bot. Không nhập khóa sàn.",
+            "Paper trading only. Open the control center, then enter the pairing code shown on the bot host. No exchange keys."));
+        p.setTextColor(MUTED);p.setTextSize(16);box.addView(p);
+        EditText e=new EditText(this);e.setId(View.generateViewId());e.setSingleLine(true);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        TextView hostLabel=new TextView(this);hostLabel.setLabelFor(e.getId());hostLabel.setText(t("Địa chỉ máy chủ","Host address"));
+        hostLabel.setTextSize(16);hostLabel.setTextColor(INK);box.addView(hostLabel);
+        e.setHint(LOCAL);e.setText(getPreferences(MODE_PRIVATE).getString("host",LOCAL));box.addView(e);
+        Button open=new Button(this);open.setMinHeight(pad*3);open.setText(t("Mở trạm điều khiển","Open control center"));open.setAllCaps(false);open.setTextColor(Color.WHITE);open.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));box.addView(open);open.setOnClickListener(v->{
             String url=endpoint(e.getText().toString());if(url==null){e.setError(t("Dùng HTTPS riêng hoặc đúng địa chỉ USB mặc định.","Use a private HTTPS origin or the default USB endpoint."));return;}
             if(!url.equals(LOCAL))new AlertDialog.Builder(this).setMessage(t("Chỉ ghép nối máy chủ riêng bạn tin cậy: ","Only pair with a private host you trust: ")+url)
                 .setPositiveButton(t("Kết nối","Connect"),(dialog,n)->open(url)).setNegativeButton(android.R.string.cancel,null).show();else open(url);
         });
-        TextView tip=new TextView(this);tip.setPadding(pad,pad,pad,pad);tip.setText(t("USB: nối điện thoại với máy chạy bot, cho phép gỡ lỗi USB và chạy adb reverse tcp:8770 tcp:8770 trên máy. Không dây: dùng HTTPS trong VPN riêng do bạn cấu hình. Máy chạy bot phải luôn bật.","USB: connect to the bot host, allow USB debugging, then run adb reverse tcp:8770 tcp:8770 on that host. Wireless: use HTTPS on your own private VPN. The host must stay on."));tip.setTextColor(MUTED);box.addView(tip);
+        TextView tip=new TextView(this);tip.setPadding(0,pad,0,pad);
+        tip.setText(t("USB (mặc định): mở máy chạy bot, nối điện thoại, cho phép gỡ lỗi USB và chạy adb reverse tcp:8770 tcp:8770 trên máy.\n\nKhông dây: nhập địa chỉ HTTPS của VPN riêng bạn đã cấu hình.\n\nMáy chạy bot phải luôn bật. Điện thoại không tự chạy bot.",
+            "USB (default): start the bot host, connect the phone, allow USB debugging and run adb reverse tcp:8770 tcp:8770 on the host.\n\nWireless: enter the HTTPS origin of your own configured private VPN.\n\nThe host must stay on. The phone does not run the bot."));
+        tip.setTextSize(14);tip.setTextColor(MUTED);box.addView(tip);
+    }
+    private boolean currentDocument(WebView w,String url){
+        return w==page && url!=null && allowed(Uri.parse(url)) && url.equals(w.getUrl());
+    }
+    private void connecting(WebView w,String url){
+        if(w!=page)return;
+        loadGeneration++;
+        lastMainUrl=url;committedUrl=null;finishedUrl=null;
+        loading=true;mainFrameFailed=false;visualPending=false;
+        refreshButton.setEnabled(false);
+        connectionStatus.setText(t("Đang mở trang máy chủ… Nếu cần hủy, dùng nút Máy chủ.",
+            "Opening the host page… Use Host to cancel if needed."));
+        connectionStatus.setVisibility(View.VISIBLE);
+        // The previous document is not evidence that the host is reachable now.
+        w.setVisibility(View.INVISIBLE);
+    }
+    private void connectionError(WebView w,String url,String message){
+        if(w!=page || !allowed(Uri.parse(url)))return;
+        if(!loading){
+            if(mainFrameFailed)return;
+            connecting(w,url);
+        }
+        lastMainUrl=url;mainFrameFailed=true;committedUrl=null;finishedUrl=null;
+        connectionStatus.setText(message);
+        connectionStatus.setVisibility(View.VISIBLE);
+        w.setVisibility(View.INVISIBLE);
+        // Stay serialized until the failed main-frame finish. Chromium can
+        // still deliver a synthetic start/finish after an HTTP/main error.
+    }
+    private void showDocumentWhenReady(WebView w){
+        if(w!=page || !loading || mainFrameFailed || visualPending || finishedUrl==null ||
+            !finishedUrl.equals(committedUrl) || !currentDocument(w,finishedUrl))return;
+        final String url=finishedUrl;
+        visualPending=true;
+        w.postVisualStateCallback(loadGeneration,new WebView.VisualStateCallback(){
+            @Override public void onComplete(long generation){
+                if(w!=page || generation!=loadGeneration || !loading || mainFrameFailed)return;
+                visualPending=false;
+                if(!currentDocument(w,url) || !url.equals(finishedUrl) || !url.equals(committedUrl))return;
+                loading=false;lastMainUrl=url;
+                connectionStatus.setVisibility(View.GONE);
+                w.setVisibility(View.VISIBLE);
+                refreshButton.setEnabled(true);
+            }
+        });
     }
     private void open(String selected){
-        origin=selected;getPreferences(MODE_PRIVATE).edit().putString("host",selected).apply();
+        origin=selected;lastMainUrl=selected+"/";getPreferences(MODE_PRIVATE).edit().putString("host",selected).apply();
+        int pad=(int)(16*getResources().getDisplayMetrics().density);
         root.removeAllViews();LinearLayout bar=new LinearLayout(this);root.addView(bar);
         Button back=new Button(this);back.setText(t("Máy chủ","Host"));Button refresh=new Button(this);refresh.setText(t("Tải lại","Reload"));
-        back.setAllCaps(false);refresh.setAllCaps(false);bar.setPadding(4,2,4,2);bar.addView(back);bar.addView(refresh);back.setOnClickListener(v->connect());refresh.setOnClickListener(v->page.reload());
+        back.setAllCaps(false);refresh.setAllCaps(false);back.setMinHeight(pad*3);refresh.setMinHeight(pad*3);
+        bar.setPadding(4,2,4,2);bar.addView(back);bar.addView(refresh);back.setOnClickListener(v->connect());
+        refreshButton=refresh;
+        refresh.setOnClickListener(v->{
+            if(loading)return;
+            boolean failed=mainFrameFailed;
+            String url=failed?lastMainUrl:page.getUrl();
+            if(url==null || !allowed(Uri.parse(url)))url=origin+"/";
+            connecting(page,url); // Disable synchronously, before a second tap or callback.
+            if(failed)page.loadUrl(url);else page.reload();
+        });
+        connectionStatus=new TextView(this);connectionStatus.setTextSize(16);connectionStatus.setTextColor(INK);
+        connectionStatus.setPadding(pad,pad,pad,pad);
+        connectionStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);root.addView(connectionStatus);
         page=new WebView(this);root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
         WebSettings s=page.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setJavaScriptCanOpenWindowsAutomatically(false);
@@ -83,11 +162,49 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
                 return allowed(r.getUrl())?null:new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),null);
             }
-            @Override public void onReceivedError(WebView w,WebResourceRequest r,android.webkit.WebResourceError err){
-                if(r.isForMainFrame())runOnUiThread(()->Toast.makeText(MainActivity.this,t("Không kết nối được. Kiểm tra máy chủ, USB hoặc VPN.","Cannot reach host. Check the server, USB or VPN."),Toast.LENGTH_LONG).show());
+            @Override public void onPageStarted(WebView w,String url,Bitmap icon){
+                if(w!=page || !allowed(Uri.parse(url)))return;
+                // Ordinary WebView route navigation keeps its existing UI
+                // behavior. Only the native host-open/reload starts a pending
+                // overlay; a main-frame error can start a recovery overlay.
+                // Never clear a failed attempt on a synthetic/redirect start.
+                if(!mainFrameFailed)lastMainUrl=url;
             }
-        });page.loadUrl(selected+"/");
+            @Override public void onPageCommitVisible(WebView w,String url){
+                if(!loading || mainFrameFailed || !currentDocument(w,url))return;
+                committedUrl=url;
+                showDocumentWhenReady(w);
+            }
+            @Override public void onPageFinished(WebView w,String url){
+                if(w!=page || !loading || !allowed(Uri.parse(url)))return;
+                if(mainFrameFailed){
+                    if(url.equals(lastMainUrl) || currentDocument(w,url)){
+                        loading=false;
+                        refreshButton.setEnabled(true);
+                    }
+                    return;
+                }
+                // The final URL after a same-origin redirect may differ from
+                // onPageStarted. Only use the document actually on this view.
+                if(!currentDocument(w,url))return;
+                finishedUrl=url;
+                showDocumentWhenReady(w);
+            }
+            @Override public void onReceivedError(WebView w,WebResourceRequest r,android.webkit.WebResourceError err){
+                if(r.isForMainFrame())runOnUiThread(()->connectionError(w,r.getUrl().toString(),
+                    t("Không kết nối được với máy chủ. Kiểm tra máy chạy bot, USB hoặc VPN rồi bấm Tải lại. Bạn cũng có thể đổi địa chỉ bằng nút Máy chủ.",
+                      "Cannot reach the host. Check the bot host, USB or VPN, then tap Reload. Use Host to change the address.")));
+            }
+            @Override public void onReceivedHttpError(WebView w,WebResourceRequest r,WebResourceResponse response){
+                if(r.isForMainFrame())runOnUiThread(()->connectionError(w,r.getUrl().toString(),
+                    t("Máy chủ trả lỗi HTTP ","The host returned HTTP error ")+response.getStatusCode()+
+                    t(". Kiểm tra máy chủ rồi bấm Tải lại.",". Check the host, then tap Reload.")));
+            }
+        });connecting(page,lastMainUrl);page.loadUrl(lastMainUrl);
     }
-    @Override public void onBackPressed(){if(page!=null && page.canGoBack())page.goBack();else if(page!=null)connect();else super.onBackPressed();}
+    @Override public void onBackPressed(){
+        if(page!=null && (loading || mainFrameFailed))connect();
+        else if(page!=null && page.canGoBack())page.goBack();else if(page!=null)connect();else super.onBackPressed();
+    }
     @Override protected void onDestroy(){if(page!=null){root.removeView(page);page.destroy();}super.onDestroy();}
 }
