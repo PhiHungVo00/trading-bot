@@ -26,7 +26,7 @@ def adb(*args):
     return subprocess.check_output(["adb","shell",*args], text=True, timeout=15)
 
 
-def node(pattern, *, klass=None, tries=16, bottom=False, enabled=False):
+def node(pattern, *, klass=None, tries=16, bottom=False, enabled=False, clickable=False):
     nav_floor=int(re.findall(r"(?:size: )\d+x(\d+)", adb("wm","size"))[-1]) - 138 if bottom else None
     for _ in range(tries):
         try:
@@ -35,6 +35,8 @@ def node(pattern, *, klass=None, tries=16, bottom=False, enabled=False):
             for item in root.iter("node"):
                 titles=(item.get("text",""), item.get("content-desc",""))
                 if not visible(item) or (enabled and item.get("enabled") != "true"):
+                    continue
+                if clickable and item.get("clickable") != "true":
                     continue
                 if nav_floor is not None and list(map(int,re.findall(r"\d+",item.get("bounds",""))))[1] < nav_floor:
                     continue
@@ -53,7 +55,7 @@ def visible(item):
     return len(coords)==4 and coords[2]>coords[0] and coords[3]>coords[1]
 
 
-def seek(pattern, *, klass=None, action=False, bottom_limit=640):
+def seek(pattern, *, klass=None, action=False, bottom_limit=640, clickable=False):
     # Touch-scroll through the actual WebView in both directions. Results may
     # auto-scroll to a panel under a sticky header; look above as well as below.
     # For buttons, only try an enabled, fully reachable control away from the
@@ -61,15 +63,22 @@ def seek(pattern, *, klass=None, action=False, bottom_limit=640):
     for direction, count in ((-1, 4),(1, 8)):
         for _ in range(count):
             try:
-                found=node(pattern, klass=klass, tries=2, enabled=action)
+                found=node(pattern, klass=klass, tries=2, enabled=action, clickable=clickable)
                 coords=list(map(int, re.findall(r"\d+", found.get("bounds",""))))
-                if not action or (160 <= (coords[1]+coords[3])//2 <= bottom_limit):
+                center=(coords[1]+coords[3])//2
+                if not action or 160 <= center <= bottom_limit:
                     return found
-                way=1 if (coords[1]+coords[3])//2>bottom_limit else -1
+                # Once the target is located, don't page/fling past it. Move
+                # it away from the sticky bars by a short slow touch drag,
+                # then re-read the native bounds before permitting any tap.
+                goal=240 if center<160 else bottom_limit-80
+                start=420
+                end=start+max(-200,min(200,goal-center))
+                duration=850
             except AssertionError:
-                way=direction
-            start,end=(640,260) if way>0 else (260,640)
-            adb("input","swipe","195",str(start),"195",str(end),"350")
+                start,end=(640,260) if direction>0 else (260,640)
+                duration=350
+            adb("input","swipe","195",str(start),"195",str(end),str(duration))
             time.sleep(.25)
     raise AssertionError(f"Cannot find a reachable Android control: {pattern}")
 
@@ -189,6 +198,30 @@ def run():
                 node(r"^\s*(kết quả|results)\s*$", klass="android.widget.Button",enabled=True,tries=20)
                 seek(r"(?:warmup|khởi động).*(?:dữ liệu giả|dữ liệu tổng hợp|synthetic)")
                 shot(target.with_name("android-lab.png"))
+                # The WebView must execute the two real paired localhost examples.
+                # Use accessible, touch-reachable labels, not DOM clicks or a mocked API.
+                tap(seek(r"thử kịch bản|try a scenario",action=True))
+                tap(seek(r"chạy kịch bản|run scenario",klass="android.widget.Button",action=True))
+                seek(r"[−-]8[,.]985")
+                shot(target.with_name("android-workbench-maker.png"))
+                # aria-pressed causes WebView to expose case buttons as toggles.
+                # Match the exact accessible name; the changed result below, not
+                # a platform-specific widget class, proves the tap took effect.
+                tap(seek(r"^\s*(?:phí cao hơn|higher fees)\s*$",action=True))
+                seek(r"[−-]9[,.]075")
+                tap(seek(r"^\s*(?:hàng chờ dài hơn|longer queue)\s*$",action=True))
+                seek(r"^\s*(?:không khớp|no fill)\s*$")
+                # A closed HTML select exposes its associated label, not the
+                # selected option, in the API 35 WebView. Its static label has
+                # the same name; touch only the enabled, clickable control.
+                tap(seek(r"^\s*(?:chọn kịch bản giả lập|choose a synthetic scenario)\s*$",
+                         action=True, clickable=True))
+                tap(node(r"^\s*(?:đổi qua ba cặp spot|convert through three spot pairs)\s*$"))
+                tap(seek(r"chạy kịch bản|run scenario",klass="android.widget.Button",action=True))
+                seek(r"\+2[,.]485511 CASH")
+                seek(r"[−-]6[,.]479326288 CASH")
+                seek(r"không còn lãi|positive difference disappears")
+                shot(target.with_name("android-workbench-triangle.png"))
                 tab("Tin tức|News")
                 seek(r"mẫu kiểm thử|nguồn cũ|dữ liệu cũ|mock fixture|stale|not real news")
                 seek(r"synthetic Android QA only")

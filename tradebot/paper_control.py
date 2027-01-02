@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from .dashboard import _demo_result, _policy, _snapshot
+from . import lab_scenarios
 from .brand_art import BRAND_ART, load_brand_art
 from .futures_dashboard import read_futures_snapshot
 from .experiment_config import _reject_constant, _unique_object
@@ -132,6 +133,8 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
     market_html = market_doc()
     lab = mount_doc(files("tradebot").joinpath("resources", "strategy_lab.html").read_text(encoding="utf-8"),
                     "lab", {"/lab/catalog": "/api/lab/catalog", "/lab/backtest": "/api/lab/backtest",
+                            "/lab/scenarios": lab_scenarios.CATALOG_PATH,
+                            "/lab/scenarios/run": lab_scenarios.RUN_PATH,
                             **RESEARCH_MOUNT_ROUTES})
     news = mount_doc(files("tradebot").joinpath("resources", "market_news.html").read_text(encoding="utf-8"),
                      "news", {"/news/feed": "/api/news"})
@@ -215,6 +218,10 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
                 return self.write(403)
             if not self.authorized():
                 return self.write(401)
+            if self.path == lab_scenarios.CATALOG_PATH:
+                return self.write(200, lab_scenarios.catalog_payload())
+            if self.path.startswith((lab_scenarios.CATALOG_PATH + "/", lab_scenarios.CATALOG_PATH + "?")):
+                return self.write(400, {"error": "invalid-scenario-request"})
             try:
                 if self.path == "/api/lab/catalog":
                     return self.write(200, catalog_payload(lab_catalog))
@@ -251,10 +258,48 @@ def create_control(root, *, supervisor, port=8770, public_origin=None, announce=
 
         do_HEAD = do_GET
 
+        def run_scenario(self):
+            if not self.authorized():
+                return self.write(401)
+            if self.path != lab_scenarios.RUN_PATH:
+                return self.write(400, {"error": "invalid-scenario-request"})
+            if self.headers.get_all("Content-Type", []) != ["application/json"]:
+                return self.write(415)
+            lengths = self.headers.get_all("Content-Length", [])
+            if (len(lengths) != 1 or not re.fullmatch(r"[0-9]{1,5}", lengths[0])
+                    or int(lengths[0]) > lab_scenarios.MAX_BODY
+                    or self.headers.get_all("Transfer-Encoding", [])):
+                return self.write(413)
+            try:
+                length = int(lengths[0])
+                raw = self.rfile.read(length)
+                if len(raw) != length:
+                    raise ValueError("incomplete request")
+                body = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object,
+                                  parse_constant=_reject_constant)
+            except (OSError, ValueError, RecursionError):
+                return self.write(400, {"error": "invalid-scenario-request"})
+            scenario_id = lab_scenarios.requested_scenario(body)
+            if scenario_id is None:
+                return self.write(400, {"error": "invalid-scenario-request"})
+            if not lab_slot.acquire(blocking=False):
+                return self.write(429, {"error": "one-paper-replay-at-a-time"})
+            try:
+                response = 200, lab_scenarios.run(scenario_id)
+            except lab_scenarios.ScenarioUnavailable:
+                response = 503, {"error": lab_scenarios.UNAVAILABLE}
+            finally:
+                lab_slot.release()
+            return self.write(*response)
+
         def do_POST(self):
             origin = self.origin()
             if not origin or self.headers.get_all("Origin", []) != [origin]:
                 return self.write(403)
+            if self.path.partition("?")[0] in (lab_scenarios.CATALOG_PATH, lab_scenarios.RUN_PATH):
+                if self.headers.get("Sec-Fetch-Site") == "cross-site":
+                    return self.write(403)
+                return self.run_scenario()
             if self.headers.get_all("Content-Type", []) != ["application/json"]:
                 return self.write(415)
             lengths = self.headers.get_all("Content-Length", [])

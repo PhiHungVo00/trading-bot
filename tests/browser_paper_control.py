@@ -152,6 +152,21 @@ def main():
                             assert js("return document.querySelector('#localNav').getBoundingClientRect().bottom <= document.querySelector('#paper-app-nav').getBoundingClientRect().top + 1")
                             click("#navSetup");wait(lambda:is_vis("#dataset"))
                             click("#navResults");wait(lambda:is_vis("#results"))
+                        # Actual Chromium, actually served by the installed wheel (Ubuntu)
+                        # or the embedded portable interpreter (Windows), with no route mocks.
+                        click("#scenarios > summary")
+                        wait(lambda:js("return document.querySelector('#scenarioRun').getAttribute('aria-disabled') === 'false'"))
+                        click("#scenarioRun")
+                        def scenario_has(text):
+                            return js("return document.querySelector('#scenarioResult').innerText.includes(arguments[0])",text)
+                        wait(lambda:scenario_has("−8,985"))
+                        click('[data-scenario-view="cost_stress"]');wait(lambda:scenario_has("−9,075"))
+                        click('[data-scenario-view="queue_stress"]');wait(lambda:scenario_has("Không khớp"))
+                        click('#scenarioChoice option[value="spot_triangle_v1"]')
+                        click("#scenarioRun")
+                        wait(lambda:scenario_has("+2,485511 CASH") and scenario_has("−6,479326288 CASH"))
+                        assert js("return document.querySelector('#scenarioVerdict').innerText.includes('Không còn lãi')")
+                        assert js("return document.documentElement.scrollWidth<=innerWidth")
                         click('#paper-app-nav [data-app-tab="news"]')
                         wait(lambda:js("return location.pathname==='/news/'"))
                         wait(lambda:js("return document.querySelector('#visibleCount')?.textContent.includes('2 / 2')"))
@@ -193,7 +208,7 @@ def main():
                         assert js("return location.pathname==='/' && location.hash==='#bot'")
                         extent=js("return [document.documentElement.scrollWidth,innerWidth,document.documentElement.clientWidth]")
                         assert extent[0]<=extent[1], (width,extent)
-                        print(f"PASS {width}px: paired real host, configured, ran, paused, read ledger, ran paired Lab, filtered stale News, changed preferences, revoked session")
+                        print(f"PASS {width}px: paired real host, configured, ran, paused, read ledger, ran paired Lab and both offline scenarios, filtered stale News, changed preferences, revoked session")
                     finally:
                         server.shutdown();loop.join(timeout=3);do("DELETE","")
         finally:

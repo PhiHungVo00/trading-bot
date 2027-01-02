@@ -1,0 +1,2 @@
+include examples/maker_replay_synthetic.json
+include examples/spot_triangle_synthetic.json

@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 from pathlib import Path
+from runpy import run_path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +28,8 @@ def build(source, output):
         raise ValueError("PSF runtime hash mismatch; refusing to package")
     if not (ROOT / "tradebot/paper_supervisor.py").is_file():
         raise ValueError("full Paper Lab source requires the paper supervisor")
+    manifest = run_path(str(ROOT / "tradebot" / "_lab_scenario_fixtures.py"))
+    scenario_fixtures = manifest["verified_build_inputs"](ROOT)
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(source) as runtime, zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as out:
         for f in runtime.namelist():
@@ -38,6 +41,8 @@ def build(source, output):
         for src in sorted((ROOT / "tradebot").rglob("*")):
             if src.is_file() and "__pycache__" not in src.parts and src.suffix in {".py",".csv",".png",".js",".webmanifest",".html",".svg",".webp"}:
                 out.write(src, "Paper-Lab/app/" + src.relative_to(ROOT).as_posix())
+        for src in scenario_fixtures:
+            out.write(src, "Paper-Lab/app/" + src.relative_to(ROOT).as_posix())
         news_launch = LAUNCH.replace("--worker --open", "--worker --open --collect-news")
         for filename, command in (
             ("Vua Cờ Bạc.cmd", LAUNCH),

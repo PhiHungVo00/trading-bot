@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
       - name: Pair, configure, run, pause and inspect real SQLite ledgers in Chrome
         run: |
           export PATH="${CHROMEWEBDRIVER:-/usr/local/bin}:$PATH"
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
       - name: Build and verify native debug APK with installed Android SDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" >/dev/null
@@ -52,7 +52,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: Paper-Lab-Android-debug
@@ -109,6 +109,8 @@ jobs:
             ${{ runner.temp }}/android-control-after-pair.mp4
             ${{ runner.temp }}/android-market.png
             ${{ runner.temp }}/android-lab.png
+            ${{ runner.temp }}/android-workbench-maker.png
+            ${{ runner.temp }}/android-workbench-triangle.png
             ${{ runner.temp }}/android-news.png
             ${{ runner.temp }}/android-settings.png
             ${{ runner.temp }}/android-news-disabled.png
@@ -122,7 +124,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
       - name: Build portable standalone distribution with verified PSF runtime
         shell: pwsh
         run: |

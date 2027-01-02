@@ -44,6 +44,94 @@ runpy.run_module("tradebot", run_name="__main__")
 """
 
 
+# Run the real mounted Control handlers from the installed wheel. Permit only
+# HTTP to the ephemeral loopback server and fail on any attempt to open SQLite.
+SCENARIO_FIXTURE = """
+from decimal import Decimal
+from http.client import HTTPConnection
+import json
+from pathlib import Path
+import sys
+from threading import Thread
+
+
+def offline(event, args):
+    if (event in ("socket.connect", "socket.getaddrinfo", "socket.gethostbyname")
+            and (args[1][0] if event == "socket.connect" else args[0]) != "127.0.0.1"):
+        raise RuntimeError("scenario attempted a non-loopback connection")
+    if event == "sqlite3.connect":
+        raise RuntimeError("scenario attempted to open SQLite")
+
+
+sys.addaudithook(offline)
+from tradebot.paper_control import create_control
+
+codes = []
+root = Path("unused-scenario-ledger")
+with create_control(root, supervisor=object(), port=0, announce=codes.append) as server:
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def request(method, path, body=None, headers=None):
+        connection = HTTPConnection("127.0.0.1", server.server_port, timeout=4)
+        try:
+            connection.request(method, path, body, headers or {})
+            reply = connection.getresponse()
+            assert reply.getheader("Cache-Control") == "no-store"
+            assert reply.getheader("Access-Control-Allow-Origin") is None
+            return reply.status, reply.read()
+        finally:
+            connection.close()
+
+    try:
+        catalog_path = "/api/lab/scenarios"
+        run_path = catalog_path + "/run"
+        assert request("GET", catalog_path)[0] == 401
+        headers = {"Origin": f"http://127.0.0.1:{server.server_port}", "Content-Type": "application/json"}
+        status, payload = request("POST", "/api/pair", json.dumps({"code": codes[-1]}), headers)
+        assert status == 200
+        headers["Authorization"] = "Bearer " + json.loads(payload)["session"]
+        status, payload = request("GET", "/lab/", headers=headers)
+        assert status == 200 and b'"/lab/scenarios/run": "/api/lab/scenarios/run"' in payload
+        status, payload = request("GET", catalog_path, headers=headers)
+        assert status == 200 and json.loads(payload) == {
+            "schema": "paper.lab.scenarios.v1",
+            "scenarios": [
+                {"id": "maker_queue_v1", "available": True, "reason": None},
+                {"id": "spot_triangle_v1", "available": True, "reason": None},
+            ],
+        }
+        for scenario_id in ("maker_queue_v1", "spot_triangle_v1"):
+            body = json.dumps({"schema": "paper.lab.scenario-run.v1", "id": scenario_id})
+            status, payload = request("POST", run_path, body, headers)
+            assert status == 200 and len(payload) <= 32768
+            report = json.loads(payload)
+            assert report["id"] == scenario_id and report["schema"] == "paper.lab.scenario-result.v1"
+            assert report["evidence"] == "synthetic" and report["winRate"] is None and report["actualFills"] == 0
+            result = report["result"]
+            if scenario_id == "maker_queue_v1":
+                assert Decimal(result["base"]["filled_quantity"]) == Decimal("1.5")
+                assert Decimal(result["base"]["marked_net_pnl"]) == Decimal("-8.985")
+                assert Decimal(result["cost_stress"]["marked_net_pnl"]) == Decimal("-9.075")
+                assert Decimal(result["queue_stress"]["filled_quantity"]) == 0
+            else:
+                assert Decimal(result["nominal"]["conditional_net_start"]) == Decimal("2.485511")
+                assert Decimal(result["adverse"]["conditional_net_start"]) == Decimal("-6.479326288")
+                assert result["verdict"] == "not_feasible_or_not_positive"
+        assert request("POST", run_path, " " * 513, headers)[0] == 413
+        assert request("POST", run_path, "{}", headers)[0] == 400
+        assert request("POST", run_path, "{}", {**headers, "Content-Type": "text/plain"})[0] == 415
+        assert request("POST", run_path, "{}", {**headers, "Origin": "https://unrelated.invalid"})[0] == 403
+        assert request("GET", catalog_path + "?token=unaccepted", headers=headers)[0] == 400
+        assert request("POST", "/api/logout", "{}", headers)[0] == 200
+        assert request("GET", catalog_path, headers=headers)[0] == 401
+        assert not root.exists()
+    finally:
+        server.shutdown()
+        thread.join(4)
+"""
+
+
 def check(condition, message):
     if not condition:
         raise RuntimeError(message)
@@ -149,6 +237,7 @@ def smoke(wheel, root, env):
     check(report("resume", "--db", ledger)["halted"] is False, "resume did not clear halt")
 
     dashboard_smoke(python, root, env)
+    run([python, "-I", "-c", SCENARIO_FIXTURE], root, env)
 
     research = json.loads(run([cli, "research-catalog"], root, env))
     check(research["schema"] == "tradebot.research-catalog.v1"
@@ -208,7 +297,7 @@ def main():
     env["PIP_CONFIG_FILE"] = os.devnull
     with tempfile.TemporaryDirectory(prefix="tradebot-smoke-") as tmp:
         smoke(wheel, Path(tmp), env)
-    print("PASS: installed-wheel demo, paper restart, loopback dashboard, research catalog, and synthetic watch restart.")
+    print("PASS: installed-wheel demo, paper restart, loopback dashboard, research catalog, offline Control scenarios, and synthetic watch restart.")
 
 
 if __name__ == "__main__":
