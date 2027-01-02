@@ -1,0 +1,39 @@
+1
+00:00:00,250 --> 00:00:05,457
+Bản mô phỏng Sương Mai đã được gộp. Bốn phần sau vẫn ở nhánh thử nghiệm, chưa có trong bản chính.
+
+2
+00:00:05,557 --> 00:00:13,574
+Em mở công cụ chẩn đoán trong thư mục trống. Giao diện đã đóng gói đủ. Dịch vụ chưa chạy, và công cụ không hề kiểm tra kết nối với sàn.
+
+3
+00:00:13,824 --> 00:00:20,424
+Trước khi xem dữ liệu mới, ta chốt chiến lược và khoảng thời gian kiểm tra. Em dùng kế hoạch mẫu, không dùng giá thị trường thật.
+
+4
+00:00:20,524 --> 00:00:27,660
+Lệnh đăng ký đã nhận biên nhận từ bước trước. Đăng ký thành công chỉ có nghĩa là kế hoạch đã được ghi nhận, chứ chưa có kết quả giao dịch.
+
+5
+00:00:27,910 --> 00:00:33,360
+Đây là phép thử đổi qua ba tài sản rồi quay về tài sản ban đầu. Vốn giả lập là một nghìn đơn vị.
+
+6
+00:00:33,460 --> 00:00:41,988
+Ở điều kiện danh nghĩa, mô hình lãi khoảng hai phẩy bốn chín. Khi tăng chi phí và độ trễ, nó lại lỗ khoảng sáu phẩy bốn tám. Phép thử không đạt.
+
+7
+00:00:42,238 --> 00:00:48,919
+Một chiến lược có thể trông rất tốt nếu ta chỉ nhìn kết quả đẹp nhất. Vì vậy em chạy công cụ rà lại dữ liệu của bốn nhóm thử nghiệm.
+
+8
+00:00:49,019 --> 00:00:56,085
+Bảy mươi sáu kết quả dùng lại hai bộ dữ liệu. Hai mươi kết quả không đóng lệnh nào. Đây không phải bảy mươi sáu lần kiểm tra độc lập.
+
+9
+00:00:56,335 --> 00:01:02,598
+Vậy bot đã đạt tỷ lệ thắng chín mươi phần trăm chưa? Chưa. Chưa có quan sát độc lập trên dữ liệu mới trong báo cáo này.
+
+10
+00:01:02,698 --> 00:01:11,041
+Bước có giá trị tiếp theo là kiểm tra trên giai đoạn chưa từng dùng để chọn chiến lược, tính cả phí và lệnh lỗ. Bot vẫn chỉ mô phỏng, không đặt lệnh thật.
