@@ -285,26 +285,63 @@ def assert_nav(page, *, mounted):
     assert page.locator("[aria-current=page]").count() >= 1
 
 
-def controller_error_recovery(page, origin):
+def controller_error_recovery(page, origin, ledger_path, digest):
+    # The host is paused and the saved synthetic ledger is populated. A failed
+    # status read cannot attest that either is still current; this must be
+    # visibly unknown, fail closed, and recover from a successful read only.
+    expect(page.locator("#phase")).to_have_text("Paused")
+    expect(page.locator("#openLedger")).to_be_visible()
+    expect(page.locator("#equity")).to_contain_text("1,234")
+    expect(page.locator("#ledgerMarket")).to_have_value("BTCUSDT")
+
+    def disconnected():
+        expect(page.locator("#msg")).to_contain_text("Connection failed")
+        expect(page.locator("#phase")).to_have_text("Unknown")
+        expect(page.locator("#worker")).to_have_text("Unknown")
+        expect(page.locator("#start")).to_be_visible()
+        expect(page.locator("#start")).to_be_disabled()
+        expect(page.locator("#stop")).to_be_disabled()
+        expect(page.locator("#ledgerMarket")).to_be_disabled()
+        expect(page.locator("#ledgerState")).to_have_attribute("data-state", "error")
+        expect(page.locator("#noLedger")).to_be_visible()
+        expect(page.locator("#openLedger")).to_be_hidden()
+        for selector in ("#equity", "#change", "#reportSource", "#reportDate", "#plot"):
+            expect(page.locator(selector)).to_be_empty()
+        assert page.locator("#ledgerLink").get_attribute("href") is None
+        assert hashlib.sha256(ledger_path.read_bytes()).digest() == digest
+
+    def recovered():
+        status = click_response(page, "#refresh", "/api/status", 200)
+        assert not status["enabled"] and not status["configurable"]
+        assert status["markets"][0]["has_snapshot"]
+        expect(page.locator("#msg")).to_be_empty()
+        expect(page.locator("#phase")).to_have_text("Paused")
+        expect(page.locator("#start")).to_be_enabled()
+        expect(page.locator("#stop")).to_be_disabled()
+        expect(page.locator("#ledgerMarket")).to_be_enabled()
+        expect(page.locator("#ledgerMarket")).to_have_value("BTCUSDT")
+        expect(page.locator("#openLedger")).to_be_visible()
+        expect(page.locator("#noLedger")).to_be_hidden()
+        expect(page.locator("#equity")).to_contain_text("1,234")
+        expect(page.locator("#ledgerLink")).to_have_attribute("href", "/market/BTCUSDT/")
+        assert hashlib.sha256(ledger_path.read_bytes()).digest() == digest
+
     page.context.set_offline(True)
     try:
         page.locator("#refresh").click()
-        expect(page.locator("#msg")).to_contain_text("Connection failed")
-        expect(page.locator("#phase")).to_have_text("Paused")
+        disconnected()
     finally:
         page.context.set_offline(False)
-    click_response(page, "#refresh", "/api/status", 200)
-    expect(page.locator("#msg")).to_be_empty()
+    recovered()
     def unavailable(route):
         route.fulfill(status=503, json={"error":"synthetic acceptance fault"})
     page.route("**/api/status", unavailable)
     try:
         click_response(page, "#refresh", "/api/status", 503)
-        expect(page.locator("#msg")).to_contain_text("Connection failed")
+        disconnected()
     finally:
         page.unroute("**/api/status", unavailable)
-    click_response(page, "#refresh", "/api/status", 200)
-    expect(page.locator("#msg")).to_be_empty()
+    recovered()
     assert page.url.startswith(origin)
 
 
@@ -370,7 +407,7 @@ def test_controller(size, launch, open_page, tmp_path):
         wait_worker(page,origin,lambda s:s["worker"]=="idle","idle")
         assert (state/"BTCUSDT.sqlite").is_file()
         digest = hashlib.sha256((state/"BTCUSDT.sqlite").read_bytes()).digest()
-        controller_error_recovery(page, origin)
+        controller_error_recovery(page, origin, state / "BTCUSDT.sqlite", digest)
         root_tab(page,"settings")
         expect(page.locator("#pairs")).to_be_disabled()
         old_token=token_headers(page)
