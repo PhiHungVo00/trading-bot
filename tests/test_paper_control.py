@@ -508,3 +508,237 @@ def test_paired_research_catalog_authenticated_readonly_and_exact_routes(service
         assert ledger.read_bytes()==before
         assert call("/api/logout",method="POST",body={},headers=h)[0]==200
         assert call(endpoint,headers=h)[0]==401
+
+
+SCENARIOS = "/api/lab/scenarios"
+RUN_SCENARIO = SCENARIOS + "/run"
+MAKER_REQUEST = {"schema": "paper.lab.scenario-run.v1", "id": "maker_queue_v1"}
+TRIANGLE_REQUEST = {**MAKER_REQUEST, "id": "spot_triangle_v1"}
+
+
+@pytest.fixture
+def scenario_client(service):
+    call, codes, _, _ = service
+    code, data, _ = call("/api/pair", method="POST", body={"code": codes[-1]})
+    assert code == 200
+    token = json.loads(data)["session"]
+
+    def authorized(path, **kwargs):
+        headers = {"Authorization": "Bearer " + token, **kwargs.pop("headers", {})}
+        return call(path, headers=headers, **kwargs)
+
+    return authorized
+
+
+def test_scenario_catalog_and_both_real_engines(service, scenario_client, monkeypatch):
+    from importlib.resources import files
+    from decimal import Decimal
+
+    from tradebot import maker_replay, spot_triangle_paper
+
+    def unexpected(*_args, **_kwargs):
+        pytest.fail("scenario contacted the supervisor or ledger")
+
+    monkeypatch.setattr(service[2], "status", unexpected)
+    monkeypatch.setattr(m.sqlite3, "connect", unexpected)
+    catalog_status, catalog, headers = scenario_client(SCENARIOS)
+    assert catalog_status == 200 and headers["Cache-Control"] == "no-store"
+    assert json.loads(catalog) == {
+        "schema": "paper.lab.scenarios.v1",
+        "scenarios": [{"id": request["id"], "available": True, "reason": None}
+                      for request in (MAKER_REQUEST, TRIANGLE_REQUEST)],
+    }
+    for request, engine in ((MAKER_REQUEST, maker_replay.replay), (TRIANGLE_REQUEST, spot_triangle_paper.evaluate)):
+        code, raw, headers = scenario_client(RUN_SCENARIO, method="POST", body=request)
+        assert code == 200 and headers["Cache-Control"] == "no-store"
+        assert len(raw) <= 32 * 1024
+        response = json.loads(raw)
+        filename, digest = m.lab_scenarios.FIXTURES[request["id"]]
+        assert {key: value for key, value in response.items() if key != "result"} == {
+            "schema": "paper.lab.scenario-result.v1", "id": request["id"],
+            "evidence": "synthetic", "fixtureSha256": digest, "winRate": None, "actualFills": 0,
+        }
+        fixture = files("tradebot").joinpath("resources", "scenarios", filename).read_bytes()
+        original = engine(json.loads(fixture))
+        result = response["result"]
+        if request == MAKER_REQUEST:
+            assert result.keys() == {"base", "queue_stress", "cost_stress"}
+            for name, case in result.items():
+                assert case["status"] == original["scenarios"][name]["status"]
+                assert case["quote_unit"] == "synthetic_quote"
+                for key in ("filled_quantity", "unfilled_quantity", "marked_net_pnl"):
+                    assert isinstance(case[key], str)
+                    assert Decimal(case[key]) == original["scenarios"][name][key]
+            assert Decimal(result["base"]["marked_net_pnl"]) == Decimal("-8.985")
+            assert Decimal(result["cost_stress"]["marked_net_pnl"]) == Decimal("-9.075")
+            assert Decimal(result["queue_stress"]["filled_quantity"]) == 0
+        else:
+            for key in ("route", "start_asset", "start_amount", "verdict"):
+                assert result[key] == original[key]
+            for key in ("nominal", "adverse"):
+                assert result[key] == {**original[key], "blocked_leg": None}
+            assert Decimal(result["nominal"]["conditional_net_start"]) == Decimal("2.485511")
+            assert Decimal(result["adverse"]["conditional_net_start"]) == Decimal("-6.479326288")
+            assert result["verdict"] == "not_feasible_or_not_positive"
+
+
+def test_scenario_session_and_origin(service, scenario_client, monkeypatch):
+    call, _, _, _ = service
+    for verb, path, body in (("GET", SCENARIOS, None), ("POST", RUN_SCENARIO, MAKER_REQUEST)):
+        assert call(path, method=verb, body=body)[0] == 401
+        for headers in ({"Origin": "https://unrelated.invalid"}, {"Host": "unrelated.invalid"},
+                        {"Sec-Fetch-Site": "cross-site"}):
+            assert scenario_client(path, method=verb, body=body, headers=headers)[0] == 403
+        for dup, expected in ((("Origin", "https://paper.example"), 403), (("Authorization", "Bearer x"), 401)):
+            assert scenario_client(path, method=verb, body=body, duplicates=[dup])[0] == expected
+        assert scenario_client(path + "?token=unaccepted", method=verb, body=body)[0] == 400
+    assert call(SCENARIOS + "?token=unaccepted")[0] == 401
+    assert scenario_client(SCENARIOS, method="HEAD")[1] == b""
+    assert scenario_client("/lab/")[1].count(b'"/lab/scenarios": "/api/lab/scenarios"') == 1
+    monkeypatch.setattr(m.Pairing, "authorized", lambda _self, _header: False)
+    for verb, path, body in (("GET", SCENARIOS, None), ("POST", RUN_SCENARIO, MAKER_REQUEST)):
+        assert scenario_client(path, method=verb, body=body)[0] == 401
+
+
+@pytest.mark.parametrize("raw", [
+    b"null", b"[]", b"{", b"{}", b'{"schema":[],"id":"maker_queue_v1"}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":"unknown"}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":["maker_queue_v1"]}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":"../maker_queue_v1"}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":"maker_queue_v1","parameters":{}}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":"maker_queue_v1","id":"maker_queue_v1"}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":"maker_queue_v1"} {}',
+    b'{"schema":"paper.lab.scenario-run.v1","id":NaN}',
+    b"\xff",
+])
+def test_scenario_rejects_invalid_body(scenario_client, raw):
+    code, _, headers = scenario_client(RUN_SCENARIO, method="POST", raw=raw)
+    assert code == 400 and headers["Cache-Control"] == "no-store"
+
+
+def test_scenario_request_limits(scenario_client):
+    valid = json.dumps(MAKER_REQUEST).encode().ljust(512)
+    for raw, headers, duplicates, expected in [
+        (valid, {}, [], 200),
+        (valid + b" ", {}, [], 413),
+        (b"{}", {"Content-Type": "text/plain"}, [], 415),
+        (b"{}", {"Transfer-Encoding": "chunked"}, [], 413),
+        (b"{}", {}, [("Content-Length", "2")], 413),
+        (b"{", {"Content-Length": "0"}, [], 400),
+    ]:
+        assert scenario_client(RUN_SCENARIO, method="POST", raw=raw, headers=headers, duplicates=duplicates)[0] == expected
+
+
+def test_scenario_shared_permit_and_error_recovery(scenario_client, monkeypatch):
+    entered, release = threading.Event(), threading.Event()
+    original = m.lab_scenarios.run
+
+    def admitted(scenario_id):
+        entered.set()
+        if not release.wait(2):
+            raise RuntimeError("timed out in test")
+        return original(scenario_id)
+
+    statuses = []
+    with monkeypatch.context() as patch:
+        patch.setattr(m.lab_scenarios, "run", admitted)
+        thread = threading.Thread(target=lambda: statuses.append(
+            scenario_client(RUN_SCENARIO, method="POST", body=MAKER_REQUEST)[0]))
+        thread.start()
+        try:
+            assert entered.wait(2)
+            assert scenario_client(RUN_SCENARIO, method="POST", body=TRIANGLE_REQUEST)[0] == 429
+            assert scenario_client("/api/lab/backtest", method="POST", body={})[0] == 429
+        finally:
+            release.set()
+            thread.join(3)
+    assert statuses == [200]
+
+    for deadline in ([10, 12], [10, 10.1, 12], [10, 10.1, 10.2, 12]):
+        with monkeypatch.context() as patch:
+            ticks = iter(deadline)
+            patch.setattr(m.lab_scenarios, "monotonic", lambda: next(ticks))
+            code, body, _ = scenario_client(RUN_SCENARIO, method="POST", body=MAKER_REQUEST)
+            assert code == 503 and json.loads(body) == {"error": "scenario-unavailable"}
+        assert scenario_client(RUN_SCENARIO, method="POST", body=TRIANGLE_REQUEST)[0] == 200
+    with monkeypatch.context() as patch:
+        patch.setattr(m.lab_scenarios, "MAX_RESPONSE", 10)
+        assert scenario_client(RUN_SCENARIO, method="POST", body=TRIANGLE_REQUEST)[0] == 503
+    assert scenario_client(RUN_SCENARIO, method="POST", body=TRIANGLE_REQUEST)[0] == 200
+
+
+def test_scenario_corrupt_missing_or_incompatible_fixture(scenario_client, monkeypatch, tmp_path):
+    from hashlib import sha256
+    from importlib.resources import files
+
+    adapter = m.lab_scenarios
+    name, digest = adapter.FIXTURES[MAKER_REQUEST["id"]]
+    triangle_name, _ = adapter.FIXTURES[TRIANGLE_REQUEST["id"]]
+    source = files("tradebot").joinpath("resources", "scenarios")
+    target = tmp_path / "resources" / "scenarios"
+    target.mkdir(parents=True)
+    monkeypatch.setattr(adapter, "files", lambda _: tmp_path)
+    (target / triangle_name).write_bytes(source.joinpath(triangle_name).read_bytes())
+
+    def check_unavailable():
+        availability = json.loads(scenario_client(SCENARIOS)[1])["scenarios"]
+        assert availability[0] == {"id": "maker_queue_v1", "available": False, "reason": "scenario-unavailable"}
+        assert availability[1]["available"] is True
+        code, body, _ = scenario_client(RUN_SCENARIO, method="POST", body=MAKER_REQUEST)
+        assert code == 503 and json.loads(body) == {"error": "scenario-unavailable"}
+
+    check_unavailable()
+    for raw in (b"{}", b" " * (32 * 1024 + 1)):
+        (target / name).write_bytes(raw)
+        check_unavailable()
+    original = source.joinpath(name).read_bytes()
+    fixture = json.loads(original)
+    for change in (None, {**fixture, "schema": "wrong"}, {**fixture, "frames": fixture["frames"] * 10},
+                   {**fixture, "frames": [{**fixture["frames"][0], "bids": [[1, 1]] * 17}] * 2}):
+        raw = json.dumps(change).encode()
+        (target / name).write_bytes(raw)
+        monkeypatch.setitem(adapter.FIXTURES, MAKER_REQUEST["id"], (name, sha256(raw).hexdigest()))
+        check_unavailable()
+
+    (target / name).write_bytes(original)
+    monkeypatch.setitem(adapter.FIXTURES, MAKER_REQUEST["id"], (name, digest))
+    with monkeypatch.context() as patch:
+        patch.setitem(adapter._ENGINES, MAKER_REQUEST["id"], (".maker_replay", "missing"))
+        check_unavailable()
+        patch.setitem(adapter._ENGINES, MAKER_REQUEST["id"], (".missing_scenario_engine", "replay"))
+        check_unavailable()
+    assert scenario_client(RUN_SCENARIO, method="POST", body=MAKER_REQUEST)[0] == 200
+
+
+def test_scenario_triangle_preserves_blocked_legs_and_inventory(scenario_client, monkeypatch):
+    from decimal import Decimal
+    from copy import deepcopy
+    from tradebot import spot_triangle_paper
+
+    original = spot_triangle_paper.evaluate
+
+    def with_quote(issue):
+        def evaluate(document):
+            fixture = deepcopy(document)
+            if issue == "depth":
+                fixture["books"][1]["ask_size"] = "0.01"
+                fixture["books"][1]["bid_size"] = "0.01"
+            else:
+                fixture["books"][0]["received_ms"] = fixture["decision_ms"] + 1
+            return original(fixture)
+        return evaluate
+
+    for issue, reason, leg in (("depth", "insufficient_haircut_depth", 2),
+                               ("time", "future_or_impossible_timestamp", None)):
+        monkeypatch.setattr(spot_triangle_paper, "evaluate", with_quote(issue))
+        code, raw, _ = scenario_client(RUN_SCENARIO, method="POST", body=TRIANGLE_REQUEST)
+        assert code == 200
+        result = json.loads(raw)["result"]
+        for variant in ("nominal", "adverse"):
+            case = result[variant]
+            assert case["state"] == "blocked" and case["reason"] == reason
+            assert case["blocked_leg"] == leg and case["conditional_net_start"] is None
+            if leg is None:
+                assert not case["steps"] and case["conditional_balances"] == {"CASH": "1000"}
+            else:
+                assert len(case["steps"]) == 1 and Decimal(case["conditional_balances"]["ALPHA"]) > 0

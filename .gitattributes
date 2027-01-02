@@ -1,2 +1,5 @@
 # Keep the packaged artifact bytes identical to their pinned source revision.
 tradebot/resources/research/* text eol=lf
+examples/maker_replay_synthetic.json text eol=lf
+examples/spot_triangle_synthetic.json text eol=lf
+tradebot/resources/scenarios/*.json text eol=lf

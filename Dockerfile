@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 FROM python:3.12-slim AS wheel
 WORKDIR /build
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md setup.py MANIFEST.in ./
+COPY examples/maker_replay_synthetic.json examples/spot_triangle_synthetic.json ./examples/
 COPY tradebot/ ./tradebot/
 RUN python -m pip wheel --no-cache-dir --no-deps --wheel-dir /wheels .
 
